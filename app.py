@@ -10,7 +10,7 @@ st.html("""<style>
 /* 選択肢に分数があるとき, 上下の選択肢と重ならないようにする */
 [data-testid="stRadio"] label:has(.mfrac) { padding-top: .45rem; padding-bottom: .45rem; }
 /* 箇条書きの分数が上下の行と重ならないようにする */
-[data-testid="stMarkdownContainer"] li:has(.mfrac) { margin: .5rem 0; }
+[data-testid="stMarkdownContainer"] li:has(.mfrac) { margin-top: .5rem; margin-bottom: .5rem; }
 /* 幅が狭い画面では, 独立した行の数式を = や + の位置で折り返す */
 @media (max-width: 1100px) {
   .katex-display > .katex { white-space: normal; }
@@ -33,7 +33,7 @@ st.html("""<style>
 </style>""")
 
 from common import is_phone  # noqa: E402
-from topics import diff_chain, diff_function, diff_coef, diff_derivative, diff_function_extra, diff_limit, diff_exp, diff_trig, ex_chain, ex_derivative, ex_exp, ex_function, ex_limit, ex_trig  # noqa: E402
+from topics import diff_chain, diff_function, diff_coef, diff_cont, diff_derivative, diff_function_extra, diff_limit, diff_exp, diff_invtrig, diff_trig, ex_chain, ex_cont, ex_derivative, ex_exp, ex_function, ex_invtrig, ex_limit, ex_trig  # noqa: E402
 
 # 科目 → 章 → 節 → [(項の名前, 描画する関数)](教科書の目次の順。None は準備中)
 CURRICULUM = {
@@ -63,9 +63,12 @@ CURRICULUM = {
                 ("演習(対数関数の性質を用いた微分法)", ex_chain.tab_log),
                 ("3. 逆関数の導関数", diff_chain.tab_inverse),
                 ("演習(逆関数の導関数)", ex_chain.tab_inv),
-                ("4. 逆三角関数とその導関数", None),
-                ("5. 関数の連続", None),
-                ("コラム 二分法とニュートン法", None),
+                ("4. 逆三角関数とその導関数", diff_invtrig.tab_invtrig),
+                ("演習(逆三角関数とその導関数)", ex_invtrig.tab),
+                ("5. 関数の連続", diff_cont.tab_continuity),
+                ("演習(関数の連続)", ex_cont.tab_cont),
+                ("コラム 二分法とニュートン法", diff_cont.tab_solve),
+                ("演習(二分法とニュートン法)", ex_cont.tab_num),
             ],
         },
         "2章 微分の応用": {

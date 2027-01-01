@@ -34,7 +34,7 @@ document.getElementById("print").addEventListener("click", () => window.print())
 
 // ---------------------------------------------------------------- グラフ
 function compile(expr, names = ["x"]) {
-  return new Function(...names, `const {sqrt,sin,cos,tan,log,exp,PI}=Math, Abs=Math.abs; return ${expr};`);
+  return new Function(...names, `const {sqrt,sin,cos,tan,asin,acos,atan,log,exp,PI}=Math, Abs=Math.abs; return ${expr};`);
 }
 const num = (v, d = 4) => !Number.isFinite(v) ? "なし" : (Object.is(v, -0) || Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "").replace("-", "−");
 const piText = v => `${num(v, 2)} (${num(v * 180 / Math.PI, 0)}°)`;
@@ -213,7 +213,7 @@ const KINDS = {
       plot.render();
     };
     const [lo, hi] = g.dom || (g.sym ? [0, g.x[1]] : g.x);
-    const sl = slider(row, { label: g.var || "x", min: lo, max: hi, step: (hi - lo) / 200, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
+    const sl = slider(row, { label: g.var || "x", min: lo, max: hi, step: hi - lo >= 4 ? 0.05 : (hi - lo) / 200, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
     plot.draw = p => {
       if (g.overlay) { p.curve(fs[0], COL.main, { width: 6 }); p.curve(fs[1], COL.orange, { dash: [7, 5] }); p.dot(t, fs[0](t), COL.red); return; }
       const f = fs[k];
@@ -262,7 +262,7 @@ const KINDS = {
     t = sl.get(); upd();
   },
   inverse(host, g) {
-    const f = compile(g.e), d = compile(g.d), R = g.r;
+    const f0 = compile(g.e), dom = g.dom || [-Infinity, Infinity], f = x => x < dom[0] - 1e-3 || x > dom[1] + 1e-3 ? NaN : f0(x), d = compile(g.d), R = g.r;
     let t = g.t;
     const row = part(host, "row"), plot = new Plot(host, [-R, R, -R, R], { equal: true }), out = part(host, "out");
     const upd = () => {
@@ -270,7 +270,7 @@ const KINDS = {
       out.textContent = Number.isFinite(q) ? `もとの関数(青)の点 (${num(t, 2)}, ${num(q, 2)}) での傾き ${num(m, 3)}　逆関数(緑)の点 (${num(q, 2)}, ${num(t, 2)}) での傾き ${Math.abs(m) < 1e-9 ? "なし" : num(1 / m, 3)}` : "この点では値がない";
       plot.render();
     };
-    slider(row, { label: "x", min: -Math.min(R, 5), max: Math.min(R, 5), step: 0.05, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
+    slider(row, { label: "x", min: Math.max(-Math.min(R, 5), dom[0]), max: Math.min(R, 5, dom[1]), step: g.dom ? 0.01 : 0.05, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
     plot.draw = p => {
       const c = p.cx, B = p.v[1];
       p.seg(-B, -B, B, B, COL.gray, 1, [4, 4]); p.curve(f);
@@ -285,16 +285,48 @@ const KINDS = {
     upd();
   },
   params(host, g) {
-    const names = g.params.map(p => p.name), F = compile(g.curve, ["x", ...names]), val = g.params.map(p => p.init);
+    const names = g.params.map(p => p.name), F = compile(g.curve, ["x", ...names]), G = g.curve2 && compile(g.curve2, ["x", ...names]), val = g.params.map(p => p.init);
     const base = g.base && compile(g.base);
     part(host, "note").textContent = g.note;
     const row = part(host, "row"), plot = new Plot(host, g.view, { pi: g.pi });
     g.params.forEach((p, i) => slider(row, { label: p.name, min: p.min, max: p.max, step: p.step, value: p.init, show: v => p.pi ? piText(v) : num(v, 2), on: v => { val[i] = v; plot.render(); } }));
     plot.draw = p => {
       if (base) p.curve(base, COL.main, { width: 6 });
+      if (G) {
+        p.curve(x => F(x, ...val), COL.main, { width: 3, to: g.at }); p.curve(x => G(x, ...val), COL.orange, { width: 3, from: g.at });
+        p.dot(g.at, F(g.at, ...val), COL.main); p.dot(g.at, G(g.at, ...val), COL.orange); return;
+      }
       p.curve(x => F(x, ...val), COL.orange, base ? { dash: [7, 5] } : {});
       if (g.target) p.dot(...g.target, COL.red, true);
     };
+  },
+  bisect(host, g) {
+    const f = compile(g.e), S = [[g.a, g.b]];
+    for (let i = 0; i < 12; i++) { const [a, b] = S[i], c = (a + b) / 2; S.push((f(a) < 0) === (f(c) < 0) ? [c, b] : [a, c]); }
+    let n = 0;
+    const w = g.b - g.a, row = part(host, "row"), plot = new Plot(host, [g.a - 0.15 * w, g.b + 0.15 * w, ...autoY([f], g.a, g.b, [0])]), out = part(host, "out");
+    const upd = () => { const [a, b] = S[n]; out.textContent = `${n}回後: ${num(a, 5)} < x < ${num(b, 5)}　幅 ${num(b - a, 5)}　中点での値 ${num(f((a + b) / 2), 5)}`; plot.render(); };
+    slider(row, { label: "回数", min: 0, max: 12, step: 1, value: 0, show: v => v, on: v => { n = v; upd(); } });
+    plot.draw = p => {
+      const [a, b] = S[n], c = p.cx; c.fillStyle = "rgba(44,160,44,.15)"; c.fillRect(p.X(a), 0, Math.max(2, p.X(b) - p.X(a)), p.h);
+      p.curve(f); p.dot(a, f(a), COL.green); p.dot(b, f(b), COL.green); p.dot((a + b) / 2, f((a + b) / 2), COL.red, true);
+    };
+    upd();
+  },
+  newton(host, g) {
+    const f = compile(g.e), d = compile(g.d), X = [g.x0];
+    for (let i = 0; i < 6; i++) X.push(X[i] - f(X[i]) / d(X[i]));
+    let n = 1;
+    const y0 = f(g.x0), y1 = f(X[1]), M = Math.max(Math.abs(y0), Number.isFinite(y1) ? Math.min(Math.abs(y1), 4 * Math.abs(y0)) : 0, 1) * 1.3;
+    const row = part(host, "row"), plot = new Plot(host, [Math.min(g.x[0], X[1] - 0.5), Math.max(g.x[1], g.x0 + 0.5), -M, M]), out = part(host, "out");
+    const upd = () => { out.textContent = X.slice(0, n + 1).map((v, i) => `x${"₀₁₂₃₄₅₆"[i]} = ${num(v, 8)}`).join("　"); plot.render(); };
+    slider(row, { label: "回数", min: 0, max: 6, step: 1, value: 1, show: v => v, on: v => { n = v; upd(); } });
+    plot.draw = p => {
+      p.curve(f);
+      for (let i = 0; i < n; i++) { p.seg(X[i], 0, X[i], f(X[i]), COL.gray, 1, [3, 3]); p.seg(X[i], f(X[i]), X[i + 1], 0, COL.orange, 2); }
+      for (let i = 0; i <= n; i++) p.dot(X[i], f(X[i]), COL.red);
+    };
+    upd();
   },
   circle(host, g) {
     const a = g.angles.map(x => x[1]), cols = g.combos.length === 1 ? [COL.red] : g.combos.length === 2 ? [COL.main, COL.red] : [COL.main, COL.green, COL.red];
