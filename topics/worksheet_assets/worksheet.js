@@ -250,7 +250,7 @@ const KINDS = {
     const f = compile(g.e), d = compile(g.d);
     let t = g.t;
     if (g.note) part(host, "note").textContent = g.note;
-    const row = part(host, "row"), plot = new Plot(host, [...g.x, ...autoY([f, d], ...g.x, [0])], { pi: g.pi }), out = part(host, "out");
+    const row = part(host, "row"), plot = new Plot(host, [...g.x, ...(g.y || autoY([f, d], ...g.x, [0]))], { pi: g.pi }), out = part(host, "out");
     const upd = () => { out.textContent = `x = ${num(t, 2)} のとき, 青い曲線の接線(緑)の傾きは ${num(d(t))}. 橙の破線(導関数)の高さと等しい.`; plot.render(); };
     const sl = slider(row, { label: "x", min: Math.round(g.x[0] * 20) / 20, max: g.x[1], step: 0.05, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
     plot.draw = p => {
@@ -260,6 +260,29 @@ const KINDS = {
       p.seg(t, y, t, k, COL.gray, 1, [3, 3]); p.dot(t, y, COL.red); p.dot(t, k, COL.orange);
     };
     t = sl.get(); upd();
+  },
+  inverse(host, g) {
+    const f = compile(g.e), d = compile(g.d), R = g.r;
+    let t = g.t;
+    const row = part(host, "row"), plot = new Plot(host, [-R, R, -R, R], { equal: true }), out = part(host, "out");
+    const upd = () => {
+      const q = f(t), m = d(t);
+      out.textContent = Number.isFinite(q) ? `もとの関数(青)の点 (${num(t, 2)}, ${num(q, 2)}) での傾き ${num(m, 3)}　逆関数(緑)の点 (${num(q, 2)}, ${num(t, 2)}) での傾き ${Math.abs(m) < 1e-9 ? "なし" : num(1 / m, 3)}` : "この点では値がない";
+      plot.render();
+    };
+    slider(row, { label: "x", min: -Math.min(R, 5), max: Math.min(R, 5), step: 0.05, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
+    plot.draw = p => {
+      const c = p.cx, B = p.v[1];
+      p.seg(-B, -B, B, B, COL.gray, 1, [4, 4]); p.curve(f);
+      c.strokeStyle = COL.green; c.lineWidth = 2.5; c.beginPath();
+      for (let i = 0, on = false; i <= 1200; i++) { const s = -R + 2 * R * i / 1200, y = f(s); if (!Number.isFinite(y) || Math.abs(y) > 2 * B) { on = false; continue; } if (on) c.lineTo(p.X(y), p.Y(s)); else c.moveTo(p.X(y), p.Y(s)); on = true; }
+      c.stroke();
+      const q = f(t), m = d(t), w = R * 0.35 / Math.hypot(1, m);
+      if (!Number.isFinite(q)) return;
+      p.seg(t - w, q - m * w, t + w, q + m * w, COL.orange, 3); p.seg(q - m * w, t - w, q + m * w, t + w, COL.orange, 3);
+      p.dot(t, q, COL.red); p.dot(q, t, COL.red);
+    };
+    upd();
   },
   params(host, g) {
     const names = g.params.map(p => p.name), F = compile(g.curve, ["x", ...names]), val = g.params.map(p => p.init);

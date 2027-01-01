@@ -7,7 +7,8 @@
            overlay: 全部重ねる, dom: 定義域, y: 縦の範囲)
   params : 曲線の定数を動かす(curve, params, view。base: 目標の曲線, target: 目標の点)
   secant : 2点を通る直線を接線に近づける(e, a, h, slope: 微分係数。m, n, r: {f(a+mh)-f(a-nh)}/(rh) を調べるとき)
-  deriv  : 接点を動かし, 接線の傾きと導関数のグラフを比べる(e, d, x, t)
+  deriv  : 接点を動かし, 接線の傾きと導関数のグラフを比べる(e, d, x, t, y: 縦の範囲)
+  inverse: もとの関数と逆関数の接線を並べて動かす(e, d, t: もとのグラフの点の x 座標, r: 図の半分の幅)
   circle : 単位円の角を動かす(angles=[[名前, 最初の値], ...], combos=[[名前, 係数], ...])
 """
 import html
