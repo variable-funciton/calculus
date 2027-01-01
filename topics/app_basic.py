@@ -177,7 +177,7 @@ def _scene(fig, xr, r, height=420):
     ax = dict(showbackground=False, zeroline=False, gridcolor="#dddddd")
     fig.update_layout(height=height, margin=dict(l=0, r=0, t=10, b=0), showlegend=False,
                       scene=dict(xaxis=dict(title="x", range=list(xr), **ax), yaxis=dict(title="", range=[-r, r], **ax), zaxis=dict(title="", range=[-r, r], **ax),
-                                 aspectmode="manual", aspectratio=dict(x=1.6 * L / m, y=1.6 * 2 * r / m, z=1.6 * 2 * r / m), camera=dict(eye=dict(x=0.9, y=-1.6, z=0.7))))
+                                 aspectmode="manual", aspectratio=dict(x=1.15 * L / m, y=1.15 * 2 * r / m, z=1.15 * 2 * r / m), camera=dict(eye=dict(x=1.1, y=-1.9, z=0.8))))
 
 
 # 底面の円 x²+y²=1 の弦(長さ 2h, h=√(1−x²))を1辺とする切り口。名前 → (切り口の周の点 (y/h, z/h), 切り口の面積/h², 説明)
