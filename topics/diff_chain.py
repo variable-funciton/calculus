@@ -241,7 +241,7 @@ def _inverse_rule():
     with c1:
         name = st.radio("もとの関数", list(INVERSES), key="iv_f")
         f, df, lo, hi, rg, memo = INVERSES[name]
-        t = st.slider("もとのグラフの点の $x$ 座標 $p$", lo, hi, 1.0, 0.1, key=f"iv_t_{name}")
+        t = st.slider("もとのグラフの点の $x$ 座標 $p$", lo, hi, 1.5, 0.1, key=f"iv_t_{name}")
         st.markdown(memo)
     p, q, m = t, float(f(t)), float(df(t))
     with c2:
