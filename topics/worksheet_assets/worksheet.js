@@ -262,6 +262,24 @@ const KINDS = {
     };
     t = sl.get(); upd();
   },
+  concave(host, g) {
+    const f = compile(g.e), h = (g.x[1] - g.x[0]) * 1e-3, d = x => (f(x + h) - f(x - h)) / (2 * h), dd = x => (f(x + h) - 2 * f(x) + f(x - h)) / (h * h);
+    let t = g.t;
+    const st = g.x[1] - g.x[0] >= 4 ? 0.05 : 0.01;
+    const row = part(host, "row"), plot = new Plot(host, [...g.x, ...autoY([f], ...g.x, [0])]), out = part(host, "out");
+    const upd = () => {
+      const k = dd(t), w = !Number.isFinite(k) ? "この点では値がない" : Math.abs(k) < 1e-5 ? "f ″(x) は 0" : k > 0 ? "f ″(x) > 0 で, 下に凸(緑)" : "f ″(x) < 0 で, 上に凸(青)";
+      out.textContent = `x = ${num(t, 2)} のとき f(x) = ${num(f(t))}, 接線の傾き ${num(d(t), 3)}. ${w}`; plot.render();
+    };
+    const sl = slider(row, { label: "x", min: Math.ceil(g.x[0] / st) * st, max: g.x[1], step: st, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
+    plot.draw = p => {
+      p.curve(x => dd(x) >= 0 ? f(x) : NaN, COL.green, { width: 4 }); p.curve(x => dd(x) <= 0 ? f(x) : NaN, COL.main, { width: 4 });
+      const y = f(t), m = d(t), w = (p.v[1] - p.v[0]) * 0.18;
+      if (Number.isFinite(y) && Number.isFinite(m)) p.seg(t - w, y - m * w, t + w, y + m * w, COL.orange, 2.5);
+      p.dot(t, y, COL.red);
+    };
+    t = sl.get(); upd();
+  },
   inverse(host, g) {
     const f0 = compile(g.e), dom = g.dom || [-Infinity, Infinity], f = x => x < dom[0] - 1e-3 || x > dom[1] + 1e-3 ? NaN : f0(x), d = compile(g.d), R = g.r;
     let t = g.t;

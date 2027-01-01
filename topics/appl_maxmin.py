@@ -54,10 +54,10 @@ def _closed():
     layout(fig, height=380, xlab="x", ylab="y")
     show(fig, key="mx_fig")
 
-    def where(v):
-        return "区間の端" if min(abs(v - a), abs(v - b)) < 1e-9 else "極値の点"
-    st.markdown(f"- 最大値 ${M + 0.0:.3f}$ ($x={', '.join(f'{v:.2f}' for v in xM)}$, {where(xM[0])})\n"
-                f"- 最小値 ${m + 0.0:.3f}$ ($x={', '.join(f'{v:.2f}' for v in xm)}$, {where(xm[0])})")
+    def where(vs):
+        return ", ".join(f"$x={v:.2f}$ は{'区間の端' if min(abs(v - a), abs(v - b)) < 1e-9 else '極値の点'}" for v in vs)
+    st.markdown(f"- 最大値 ${M + 0.0:.3f}$ ({where(xM)})\n"
+                f"- 最小値 ${m + 0.0:.3f}$ ({where(xm)})")
     st.caption("区間を動かすと, 最大・最小をとる点が, 極値の点から区間の端に移ることがある.")
 
 
