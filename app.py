@@ -44,9 +44,9 @@ from common import is_phone  # noqa: E402
 # 更新の直後は, 前の版のモジュールが残っていて ImportError になることがある. そのときは読み直して, 1回だけやり直す
 try:
     from topics import (  # noqa: E402
-        app_basic, appl_curve, appl_extrema, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
+        app_basic, app_various, appl_curve, appl_extrema, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
         diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, ex_appl1, ex_appl2, ex_chain,
-        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_invtrig, ex_limit, ex_motion, ex_trig,
+        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_trig,
         int_basic, int_tech)
 except ImportError:
     for name in [n for n in sys.modules if n.split(".")[0] in ("topics", "common")]:
@@ -161,11 +161,15 @@ CURRICULUM = {
                 ("演習(立体の体積)", ex_intapp1.tab_volume),
             ],
             "2 いろいろな応用": [
-                ("1. 媒介変数表示による図形", None),
-                ("2. 極座標による図形", None),
-                ("3. 広義積分", None),
-                ("4. 変化率と積分", None),
-                ("コラム ニュートンによるケプラーの3法則の証明", None),
+                ("1. 媒介変数表示による図形", app_various.tab_param),
+                ("演習(媒介変数表示による図形)", ex_intapp2.tab_param),
+                ("2. 極座標による図形", app_various.tab_polar),
+                ("演習(極座標による図形)", ex_intapp2.tab_polar),
+                ("3. 広義積分", app_various.tab_improper),
+                ("演習(広義積分)", ex_intapp2.tab_improper),
+                ("4. 変化率と積分", app_various.tab_rate),
+                ("演習(変化率と積分)", ex_intapp2.tab_rate),
+                ("コラム ニュートンによるケプラーの3法則の証明", app_various.tab_column),
             ],
         },
     },
