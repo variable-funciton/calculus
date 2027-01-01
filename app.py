@@ -31,7 +31,7 @@ st.html("""<style>
 </style>""")
 
 from common import is_phone  # noqa: E402
-from topics import diff_function, diff_function_extra, diff_limit, ex_function, ex_limit  # noqa: E402
+from topics import diff_function, diff_coef, diff_derivative, diff_function_extra, diff_limit, ex_derivative, ex_function, ex_limit  # noqa: E402
 
 # 科目 → 章 → 節 → [(項の名前, 描画する関数)](教科書の目次の順。None は準備中)
 CURRICULUM = {
@@ -43,9 +43,11 @@ CURRICULUM = {
                 ("演習(関数とその性質)", ex_function.tab),
                 ("2. 関数の極限", diff_limit.tab_limit),
                 ("演習(関数の極限)", ex_limit.tab),
-                ("3. 微分係数", None),
-                ("4. 導関数", None),
-                ("5. 導関数の性質", None),
+                ("3. 微分係数", diff_coef.tab_coef),
+                ("4. 導関数", diff_derivative.tab_derivative),
+                ("演習(微分係数と導関数)", ex_derivative.tab_def),
+                ("5. 導関数の性質", diff_derivative.tab_rules),
+                ("演習(導関数の性質)", ex_derivative.tab_rule),
                 ("6. 三角関数の導関数", None),
                 ("7. 指数関数と対数関数の導関数", None),
                 ("8. ネピアの数 e の性質", None),
