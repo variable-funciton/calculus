@@ -38,9 +38,9 @@ from common import is_phone  # noqa: E402
 # 更新の直後は, 前の版のモジュールが残っていて ImportError になることがある. そのときは読み直して, 1回だけやり直す
 try:
     from topics import (  # noqa: E402
-        appl_extrema, appl_maxmin, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
+        appl_curve, appl_extrema, appl_maxmin, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
         diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, ex_appl1, ex_appl2, ex_chain,
-        ex_cont, ex_derivative, ex_exp, ex_function, ex_invtrig, ex_limit, ex_trig)
+        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_invtrig, ex_limit, ex_trig)
 except ImportError:
     for name in [n for n in sys.modules if n.split(".")[0] in ("topics", "common")]:
         del sys.modules[name]
@@ -100,9 +100,12 @@ CURRICULUM = {
                 ("演習(不定形の極限)", ex_appl2.tab_lim),
             ],
             "2 いろいろな応用": [
-                ("1. 高次導関数", None),
-                ("2. 曲線の凹凸", None),
-                ("3. いろいろな関数のグラフ", None),
+                ("1. 高次導関数", appl_curve.tab_higher),
+                ("演習(高次導関数)", ex_curve.tab_hi),
+                ("2. 曲線の凹凸", appl_curve.tab_concave),
+                ("演習(曲線の凹凸)", ex_curve.tab_cc),
+                ("3. いろいろな関数のグラフ", appl_curve.tab_graph),
+                ("演習(いろいろな関数のグラフ)", ex_curve.tab_gr),
                 ("4. 媒介変数表示と微分法", None),
                 ("5. 速度と加速度", None),
                 ("6. 平均値の定理", None),
