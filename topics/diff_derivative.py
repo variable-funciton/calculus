@@ -4,6 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
+from topics.diff_function import PI_TICKS
 
 # 名前 → (関数, 導関数, 図の左端, 右端, 導関数の式)
 FUNCS = {
@@ -24,12 +25,13 @@ def _definition():
     st.markdown("$x=a$ での微分係数 $f'(a)$ は, 導関数 $f'(x)$ に $x=a$ を代入した値である.")
 
 
-def _trace():
+def trace(funcs, key, text, pi=False):
+    """接線の傾きをたどって導関数のグラフをつくる図(6, 7 の項でも使う)。funcs は FUNCS と同じ形"""
     st.subheader("接線の傾きから導関数のグラフをつくる")
-    st.markdown("$x$ を動かすと, 左の図の接線の傾きが, 右の図の点の高さになる. 点を左から右に動かして, 導関数のグラフが現れるようすを見よう.")
-    name = st.radio("関数 $f(x)$", list(FUNCS), horizontal=True, key="dd_f")
-    f, df, lo, hi, tex = FUNCS[name]
-    t = st.slider("$x$", lo, hi, min(1.0, hi), 0.05 if lo == -2.5 else 0.1, key=f"dd_t_{name}")
+    st.markdown(text)
+    name = st.radio("関数 $f(x)$", list(funcs), horizontal=True, key=f"{key}_f")
+    f, df, lo, hi, tex = funcs[name]
+    t = st.slider("$x$", lo, hi, min(1.0, hi), 0.05 if hi - lo <= 5 else 0.1, key=f"{key}_t_{name}")
     x = np.linspace(lo, hi, 400)
     m = float(df(t))
     c1, c2 = st.columns(2)
@@ -42,7 +44,9 @@ def _trace():
         y = f(x)
         pad = 0.15 * float(np.max(y) - np.min(y))
         layout(fig, height=360, xlab="x", ylab="y", xrange=(lo, hi), yrange=(float(np.min(y)) - pad, float(np.max(y)) + pad))
-        show(fig, key="dd_fig1")
+        if pi:
+            fig.update_xaxes(**PI_TICKS)
+        show(fig, key=f"{key}_fig1")
     with c2:
         u = x[x <= t]
         fig = go.Figure()
@@ -53,7 +57,9 @@ def _trace():
         y = df(x)
         pad = 0.15 * float(np.max(y) - np.min(y))
         layout(fig, height=360, xlab="x", ylab="接線の傾き", xrange=(lo, hi), yrange=(float(np.min(y)) - pad, float(np.max(y)) + pad))
-        show(fig, key="dd_fig2")
+        if pi:
+            fig.update_xaxes(**PI_TICKS)
+        show(fig, key=f"{key}_fig2")
     st.markdown(f"$x={t:g}$ のとき, 接線の傾きは ${m:.3f}$. 導関数は $f'(x)={tex}$.")
     st.caption("接線が右上がりのところでは導関数は正, 右下がりのところでは負, 水平なところでは 0 になる.")
 
@@ -106,7 +112,7 @@ def _practice_d():
 
 def tab_derivative():
     _definition()
-    _trace()
+    trace(FUNCS, "dd", "$x$ を動かすと, 左の図の接線の傾きが, 右の図の点の高さになる. 点を左から右に動かして, 導関数のグラフが現れるようすを見よう.")
     _power()
     _by_definition()
     _practice_d()
@@ -197,19 +203,44 @@ def _negative_power():
     st.markdown("**例** $\\left(\\dfrac{3}{x^2}\\right)'=(3x^{-2})'=-6x^{-3}=-\\dfrac{6}{x^3}$")
 
 
+def _rational_power():
+    st.subheader("指数が有理数のときの $x^r$")
+    st.markdown("$x>0$ のとき, 公式は**有理数**の指数 $r$ についても成り立つ.")
+    st.latex(r"(x^r)'=rx^{r-1}\quad(x>0,\ r\ \text{は有理数})")
+    st.markdown("**例**\n\n"
+                "- $(\\sqrt{x})'=(x^{\\frac12})'=\\dfrac12x^{-\\frac12}=\\dfrac{1}{2\\sqrt{x}}$\n"
+                "- $(\\sqrt[3]{x^2})'=(x^{\\frac23})'=\\dfrac23x^{-\\frac13}=\\dfrac{2}{3\\sqrt[3]{x}}$\n"
+                "- $\\left(\\dfrac{1}{\\sqrt{x}}\\right)'=(x^{-\\frac12})'=-\\dfrac12x^{-\\frac32}=-\\dfrac{1}{2x\\sqrt{x}}$")
+    st.caption("根号は, まず指数の形に直してから微分し, 最後に必要なら根号の形にもどす.")
+    with st.expander("公式の証明"):
+        st.markdown("$n$ を正の整数とする. **はじめに** $x^{\\frac1n}$ を微分する. $u=(x+h)^{\\frac1n}$, $v=x^{\\frac1n}$ とおくと, $h=u^n-v^n$ で")
+        st.latex(r"""\begin{aligned}
+&u^n-v^n\\
+&=(u-v)(u^{n-1}+u^{n-2}v+\cdots+v^{n-1})\\
+&\frac{u-v}{h}=\frac{1}{u^{n-1}+u^{n-2}v+\cdots+v^{n-1}}
+\end{aligned}""")
+        st.markdown("右辺の分母は $v^{n-1}$ 以上なので $|u-v|\\leqq\\dfrac{|h|}{v^{n-1}}$ となり, $h\\to 0$ のとき $u\\to v$. よって分母は $nv^{n-1}$ に近づき")
+        st.latex(r"(x^{\frac1n})'=\frac{1}{nv^{n-1}}=\frac1n\left(x^{\frac1n}\right)^{1-n}=\frac1nx^{\frac1n-1}")
+        st.markdown("**次に** $m$ を正の整数とし, $g(x)=x^{\\frac1n}$ とおく. 積の導関数の公式をくり返し使うと $\\{g(x)^m\\}'=m\\,g(x)^{m-1}g'(x)$ なので")
+        st.latex(r"(x^{\frac mn})'=m\,x^{\frac{m-1}{n}}\cdot\frac1nx^{\frac1n-1}=\frac mnx^{\frac mn-1}")
+        st.markdown("**最後に**, 負の指数は $x^{-\\frac mn}=\\dfrac{1}{x^{\\frac mn}}$ として, 商の導関数の公式を使えばよい.")
+
+
 def _practice_r():
     st.subheader("練習問題")
     st.markdown(
         "次の関数を微分せよ.\n\n"
         "**問1** (1) $y=2x^4-3x^2+5x-1$　(2) $y=(x^2-3)(2x+1)$\n\n"
-        "**問2** (1) $y=\\dfrac{2x-1}{x+3}$　(2) $y=\\dfrac{1}{x^2+1}$　(3) $y=x-\\dfrac{2}{x^3}$\n\n"
+        "**問2** (1) $y=\\dfrac{2x-1}{x+3}$　(2) $y=\\dfrac{1}{x^2+1}$　(3) $y=x-\\dfrac{2}{x^3}$　(4) $y=x\\sqrt{x}$　(5) $y=\\dfrac{1}{\\sqrt[3]{x}}$\n\n"
         "**問3** $f(x)$, $g(x)$, $k(x)$ が微分可能なとき, $\\{f(x)g(x)k(x)\\}'$ を求めよ.")
     if st.toggle("解答・解説を表示", key="pr_dr"):
         st.markdown(
             "**答1** (1) $y'=8x^3-6x+5$. (2) $y'=2x(2x+1)+(x^2-3)\\cdot 2=6x^2+2x-6$.\n\n"
             "**答2** (1) $y'=\\dfrac{2(x+3)-(2x-1)}{(x+3)^2}=\\dfrac{7}{(x+3)^2}$. "
             "(2) $y'=-\\dfrac{2x}{(x^2+1)^2}$. "
-            "(3) $y=x-2x^{-3}$ より $y'=1+6x^{-4}=1+\\dfrac{6}{x^4}$.\n\n"
+            "(3) $y=x-2x^{-3}$ より $y'=1+6x^{-4}=1+\\dfrac{6}{x^4}$. "
+            "(4) $y=x^{\\frac32}$ より $y'=\\dfrac32x^{\\frac12}=\\dfrac32\\sqrt{x}$. "
+            "(5) $y=x^{-\\frac13}$ より $y'=-\\dfrac13x^{-\\frac43}=-\\dfrac{1}{3x\\sqrt[3]{x}}$.\n\n"
             "**答3** $f(x)g(x)$ を1つの関数とみて, 積の公式を2回使う. "
             "$f'(x)g(x)k(x)+f(x)g'(x)k(x)+f(x)g(x)k'(x)$.")
 
@@ -219,4 +250,5 @@ def tab_rules():
     _product_figure()
     _proof()
     _negative_power()
+    _rational_power()
     _practice_r()

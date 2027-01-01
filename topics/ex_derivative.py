@@ -1,7 +1,7 @@
 """数学IIA 1章 1節 の演習(3. 微分係数, 4. 導関数 / 5. 導関数の性質)
 
 REGISTRY_DEF(定義)  基本:平均変化率 / 微分係数 / 導関数の定義の式　標準:分数関数・無理関数の微分係数 / 微分係数で表す極限
-REGISTRY_RULE(性質) 基本:整式 / 積 / 商 / 負の指数　標準:分母が2次の商 / 値だけから求める / 係数の決定 / 接線の傾き
+REGISTRY_RULE(性質) 基本:整式 / 積 / 商 / 負の指数 / 有理数の指数　標準:分母が2次の商 / 値だけから求める / 係数の決定 / 接線の傾き
 meta は検算用, graph はダウンロード用 HTML の動かせるグラフ(worksheet.py)。
 """
 from fractions import Fraction
@@ -290,6 +290,30 @@ def g_neg(rng):
                    graph=deriv_graph(f"({b})*x**{m}+({a})/x**{n}", f"({m * b})*x**{m - 1}-({n * a})/x**{n + 1}", (-3, 3), 1))
 
 
+def g_rational(rng):
+    """x^(p/q) の微分"""
+    p, q = rng.choice([(1, 2), (3, 2), (5, 2), (1, 3), (2, 3), (4, 3), (-1, 2), (-3, 2), (-1, 3), (-2, 3), (3, 4)])
+    a = rng.choice([1, 1, 2, 3, 4, 6])
+    r = F(p, q)
+
+    def ep(e):
+        return "" if e == 1 else rf"^{{{'-' if e < 0 else ''}{abs(e) if e.denominator == 1 else rf'\frac{{{abs(e.numerator)}}}{{{e.denominator}}}'}}}"
+
+    def tex(v):
+        c, e = v
+        return "y'=" + ("" if c == 1 else "-" if c == -1 else tex_fr(c)) + "x" + ep(e)
+    root = (r"\sqrt" + (f"[{q}]" if q > 2 else "") + "{x" + (f"^{abs(p)}" if abs(p) > 1 else "") + "}")
+    f = (("" if a == 1 else str(a)) + root) if p > 0 else rf"\dfrac{{{a}}}{{{root}}}"
+    cands = [((a * r, r), "指数を1つ減らすのを忘れていないか. $(x^r)'=rx^{r-1}$."), ((F(a), r - 1), "指数 $r$ を前にかけるのを忘れていないか. $(x^r)'=rx^{r-1}$."),
+             ((a * r, r + 1), "指数は1つ増えるのではなく, 1つ減る."), ((a / r, F(q, p) - 1), rf"${root}=x{ep(abs(r))}$. 指数の分母と分子を確かめよう."), ((-a * r, r - 1), "符号を確かめよう.")]
+    return Problem("有理数の指数の微分", "基本", rf"関数 $y={f}$ $(x>0)$ を微分せよ.", pick((a * r, r - 1), cands, tex),
+                   hints=[rf"$y={'' if a == 1 else a}x{ep(r)}$ と書きかえる.", "$(x^r)'=rx^{r-1}$ ($r$ は有理数)."],
+                   solution=[rf"$y={'' if a == 1 else a}x{ep(r)}$ より, "
+                             rf"$$y'={'' if a == 1 else str(a) + chr(92) + 'cdot'}{chr(92) + 'left(' if p < 0 and a > 1 else ''}{tex_fr(r)}{chr(92) + 'right)' if p < 0 and a > 1 else ''}x^{{{tex_fr(r).replace('dfrac', 'frac')}-1}}={tex((a * r, r - 1))[3:]}$$"],
+                   meta=dict(kind="root", f=f"{a}*x**({p}/{q})"),
+                   graph=deriv_graph(f"{a}*x**({p}/{q})", f"({(a * r).numerator}/{(a * r).denominator})*x**({(r - 1).numerator}/{(r - 1).denominator})", (0, 5), 1))
+
+
 def g_quot2(rng):
     a, b, c = rng.choice([1, 2, 3, -1, -2]), rng.choice([0, 0, 1, 2, -1, 3]), rng.choice([1, 2, 3, 4, 5])
     num = (a * c, -2 * b, -a)                         # a(x²+c) - (ax+b)2x
@@ -405,6 +429,7 @@ REGISTRY_RULE = [
     ProblemType("dr_prod", "積の導関数", "基本", g_prod),
     ProblemType("dr_quot", "商の導関数", "基本", g_quot),
     ProblemType("dr_neg", "負の指数の微分", "基本", g_neg),
+    ProblemType("dr_rat", "有理数の指数の微分", "基本", g_rational),
     ProblemType("dr_quot2", "分母が2次の商の導関数", "標準", g_quot2),
     ProblemType("dr_val", "値だけから求める微分係数", "標準", g_values),
     ProblemType("dr_det", "条件から係数を決める", "標準", g_determine),

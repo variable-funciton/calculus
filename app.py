@@ -9,6 +9,8 @@ st.set_page_config(page_title="微分積分ラボ", page_icon="∫", layout="wid
 st.html("""<style>
 /* 選択肢に分数があるとき, 上下の選択肢と重ならないようにする */
 [data-testid="stRadio"] label:has(.mfrac) { padding-top: .45rem; padding-bottom: .45rem; }
+/* 箇条書きの分数が上下の行と重ならないようにする */
+[data-testid="stMarkdownContainer"] li:has(.mfrac) { margin: .5rem 0; }
 /* 幅が狭い画面では, 独立した行の数式を = や + の位置で折り返す */
 @media (max-width: 1100px) {
   .katex-display > .katex { white-space: normal; }
@@ -31,7 +33,7 @@ st.html("""<style>
 </style>""")
 
 from common import is_phone  # noqa: E402
-from topics import diff_function, diff_coef, diff_derivative, diff_function_extra, diff_limit, ex_derivative, ex_function, ex_limit  # noqa: E402
+from topics import diff_function, diff_coef, diff_derivative, diff_function_extra, diff_limit, diff_exp, diff_trig, ex_derivative, ex_exp, ex_function, ex_limit, ex_trig  # noqa: E402
 
 # 科目 → 章 → 節 → [(項の名前, 描画する関数)](教科書の目次の順。None は準備中)
 CURRICULUM = {
@@ -48,9 +50,11 @@ CURRICULUM = {
                 ("演習(微分係数と導関数)", ex_derivative.tab_def),
                 ("5. 導関数の性質", diff_derivative.tab_rules),
                 ("演習(導関数の性質)", ex_derivative.tab_rule),
-                ("6. 三角関数の導関数", None),
-                ("7. 指数関数と対数関数の導関数", None),
-                ("8. ネピアの数 e の性質", None),
+                ("6. 三角関数の導関数", diff_trig.tab_trig),
+                ("演習(三角関数の導関数)", ex_trig.tab),
+                ("7. 指数関数と対数関数の導関数", diff_exp.tab_exp),
+                ("8. ネピアの数 e の性質", diff_exp.tab_napier),
+                ("演習(指数関数・対数関数と e)", ex_exp.tab),
             ],
             "2 いろいろな関数の導関数": [
                 ("1. 合成関数の導関数", None),
