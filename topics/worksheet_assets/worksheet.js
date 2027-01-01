@@ -252,13 +252,54 @@ const KINDS = {
     let t = g.t;
     if (g.note) part(host, "note").textContent = g.note;
     const row = part(host, "row"), plot = new Plot(host, [...g.x, ...(g.y || autoY([f, d], ...g.x, [0]))], { pi: g.pi }), out = part(host, "out");
-    const upd = () => { out.textContent = `x = ${num(t, 2)} のとき, 青い曲線の接線(緑)の傾きは ${num(d(t))}. 橙の破線(導関数)の高さと等しい.`; plot.render(); };
-    const sl = slider(row, { label: "x", min: Math.round(g.x[0] * 20) / 20, max: g.x[1], step: 0.05, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
+    const upd = () => { out.textContent = `${g.var || "x"} = ${num(t, 2)} のとき, 青い曲線の接線(緑)の傾きは ${num(d(t))}. 橙の破線(導関数)の高さと等しい.`; plot.render(); };
+    const sl = slider(row, { label: g.var || "x", min: Math.round(g.x[0] * 20) / 20, max: g.x[1], step: 0.05, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
     plot.draw = p => {
       p.curve(f); p.curve(d, COL.orange, { width: 2, dash: [7, 5] });
       const y = f(t), k = d(t), w = (p.v[1] - p.v[0]) * 0.16;
       if (Number.isFinite(y) && Number.isFinite(k)) p.seg(t - w, y - k * w, t + w, y + k * w, COL.green, 2.5);
       p.seg(t, y, t, k, COL.gray, 1, [3, 3]); p.dot(t, y, COL.red); p.dot(t, k, COL.orange);
+    };
+    t = sl.get(); upd();
+  },
+  pcurve(host, g) {
+    const f = compile(g.fx, ["t"]), q = compile(g.fy, ["t"]), [lo, hi] = g.t, h = (hi - lo) * 1e-5, D = (F, t) => (F(t + h) - F(t - h)) / (2 * h);
+    let t = g.t0, a = Infinity, b = -Infinity, c = Infinity, d = -Infinity;
+    for (let i = 0; i <= 600; i++) { const s = lo + (hi - lo) * i / 600, x = f(s), y = q(s); a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); }
+    const R = (g.vec ? 1.5 : 1) * Math.max((b - a) * 0.6, (d - c) * 1.45), mx = (a + b) / 2, my = (c + d) / 2;      // 縦と横の目盛りの幅をそろえて全体が入る範囲
+    const row = part(host, "row"), plot = new Plot(host, [mx - R, mx + R, my - R / 2, my + R / 2], { square: true }), out = part(host, "out");
+    const upd = () => {
+      const u = D(f, t), v = D(q, t), z = 1e-4 * (Math.abs(u) + Math.abs(v)) + 1e-6;
+      out.textContent = `t = ${num(t, 2)} のとき (x, y) = (${num(f(t), 3)}, ${num(q(t), 3)}), dx/dt = ${num(u, 3)}, dy/dt = ${num(v, 3)}, ` + (g.vec ? `速さ ${num(Math.hypot(u, v), 3)}` : `dy/dx = ${Math.abs(u) < z ? "なし" : num(v / u, 3)}`);
+      plot.render();
+    };
+    const sl = slider(row, { label: "t", min: lo, max: hi, step: hi - lo >= 4 ? 0.05 : 0.01, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
+    plot.draw = p => {
+      const X = p.cx; X.strokeStyle = COL.main; X.lineWidth = 2.5; X.beginPath();
+      for (let i = 0; i <= 800; i++) { const s = lo + (hi - lo) * i / 800; X[i ? "lineTo" : "moveTo"](p.X(f(s)), p.Y(q(s))); }
+      X.stroke();
+      const x = f(t), y = q(t), u = D(f, t), v = D(q, t), L = Math.hypot(u, v), w = (p.v[1] - p.v[0]) * 0.15;
+      if (L > 1e-6) {
+        const k = g.vec ? Math.min(1, 1.5 * w / L) : w / L;
+        p.seg(g.vec ? x : x - u * k, g.vec ? y : y - v * k, x + u * k, y + v * k, COL.orange, 2.5);
+        if (g.vec) for (const s of [0.5, -0.5]) p.seg(x + u * k, y + v * k, x + u * k - (u - s * v) / L * w * 0.25, y + v * k - (v + s * u) / L * w * 0.25, COL.orange, 2.5);
+      }
+      p.dot(x, y, COL.red);
+    };
+    t = sl.get(); upd();
+  },
+  mvt(host, g) {
+    const f = compile(g.e), { a, b } = g, h = (b - a) * 1e-5, d = x => (f(x + h) - f(x - h)) / (2 * h), m = (f(b) - f(a)) / (b - a);
+    let t = a + (b - a) * 0.15;
+    part(host, "note").textContent = "接点を動かして, 灰色の直線 AB に平行な接線をさがそう.";
+    const row = part(host, "row"), plot = new Plot(host, [...g.x, ...autoY([f], ...g.x, [f(a), f(b)])]), out = part(host, "out");
+    const upd = () => { out.textContent = `直線 AB の傾き ${num(m, 3)}　x = ${num(t, 3)} での接線の傾き ${num(d(t), 3)}`; plot.render(); };
+    const sl = slider(row, { label: "x", min: a + (b - a) / 200, max: b - (b - a) / 200, step: (b - a) / 200, value: t, show: v => num(v, 3), on: v => { t = v; upd(); } });
+    plot.draw = p => {
+      p.curve(f); p.seg(a, f(a), b, f(b), COL.gray, 2, [6, 4]);
+      const w = (p.v[1] - p.v[0]) * 0.2, y = f(t), k = d(t);
+      p.seg(t - w, y - k * w, t + w, y + k * w, COL.orange, 2.5);
+      p.dot(a, f(a), COL.gray); p.dot(b, f(b), COL.gray); p.dot(t, y, COL.red);
     };
     t = sl.get(); upd();
   },

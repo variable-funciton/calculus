@@ -38,9 +38,9 @@ from common import is_phone  # noqa: E402
 # 更新の直後は, 前の版のモジュールが残っていて ImportError になることがある. そのときは読み直して, 1回だけやり直す
 try:
     from topics import (  # noqa: E402
-        appl_curve, appl_extrema, appl_maxmin, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
+        appl_curve, appl_extrema, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
         diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, ex_appl1, ex_appl2, ex_chain,
-        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_invtrig, ex_limit, ex_trig)
+        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_invtrig, ex_limit, ex_motion, ex_trig)
 except ImportError:
     for name in [n for n in sys.modules if n.split(".")[0] in ("topics", "common")]:
         del sys.modules[name]
@@ -106,10 +106,13 @@ CURRICULUM = {
                 ("演習(曲線の凹凸)", ex_curve.tab_cc),
                 ("3. いろいろな関数のグラフ", appl_curve.tab_graph),
                 ("演習(いろいろな関数のグラフ)", ex_curve.tab_gr),
-                ("4. 媒介変数表示と微分法", None),
-                ("5. 速度と加速度", None),
-                ("6. 平均値の定理", None),
-                ("コラム リサジュー曲線", None),
+                ("4. 媒介変数表示と微分法", appl_motion.tab_param),
+                ("演習(媒介変数表示と微分法)", ex_motion.tab_par),
+                ("5. 速度と加速度", appl_motion.tab_velocity),
+                ("演習(速度と加速度)", ex_motion.tab_vel),
+                ("6. 平均値の定理", appl_mvt.tab_mvt),
+                ("演習(平均値の定理)", ex_motion.tab_mvt),
+                ("コラム リサジュー曲線", appl_motion.tab_lissajous),
             ],
         },
         "3章 積分法": {
