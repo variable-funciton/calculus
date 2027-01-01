@@ -110,9 +110,12 @@ def _basic():
     with fold("指数と対数の計算の復習"):
         st.markdown("$a>0$, $a\\neq 1$, $M>0$, $N>0$ とする. 対数は $\\ y=\\log_a x\\iff x=a^y\\ $ で定められる.")
         st.latex(r"""\begin{aligned}
-&a^{p}a^{q}=a^{p+q},\quad (a^{p})^{q}=a^{pq},\quad a^{-p}=\frac{1}{a^{p}},\quad a^{\frac{m}{n}}=\sqrt[n]{a^{m}}\\
-&\log_a MN=\log_a M+\log_a N,\quad \log_a\frac{M}{N}=\log_a M-\log_a N\\
-&\log_a M^{p}=p\log_a M,\quad \log_a M=\frac{\log_b M}{\log_b a}\ (b>0,\ b\neq 1)
+&a^{p}a^{q}=a^{p+q},\quad (a^{p})^{q}=a^{pq}\\
+&a^{-p}=\frac{1}{a^{p}},\quad a^{\frac{m}{n}}=\sqrt[n]{a^{m}}\\
+&\log_a MN=\log_a M+\log_a N\\
+&\log_a\frac{M}{N}=\log_a M-\log_a N\\
+&\log_a M^{p}=p\log_a M\\
+&\log_a M=\frac{\log_b M}{\log_b a}\quad(b>0,\ b\neq 1)
 \end{aligned}""")
 
 

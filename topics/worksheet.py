@@ -6,6 +6,8 @@
   trace  : グラフの上の点を動かす(fs=[[式, TeX], ...], x=[左, 右], t=最初の値。choose: 関数を切りかえる, sym: −x の点も出す,
            overlay: 全部重ねる, dom: 定義域, y: 縦の範囲)
   params : 曲線の定数を動かす(curve, params, view。base: 目標の曲線, target: 目標の点)
+  secant : 2点を通る直線を接線に近づける(e, a, h, slope: 微分係数。m, n, r: {f(a+mh)-f(a-nh)}/(rh) を調べるとき)
+  deriv  : 接点を動かし, 接線の傾きと導関数のグラフを比べる(e, d, x, t)
   circle : 単位円の角を動かす(angles=[[名前, 最初の値], ...], combos=[[名前, 係数], ...])
 """
 import html
@@ -60,6 +62,7 @@ def worksheet_html(problems, title, seed, course):
 <header><h1>{html.escape(f'{course.name} {title} 演習')}</h1>
 <p class="meta">セット番号 {seed}<span class="name">{course.grade}年　　　科　　　番　氏名　　　　　　　　　　　</span></p>
 <div class="bar"><span id="score">答えを選ぶと, すぐに正誤がわかります.</span><button type="button" id="print">印刷する</button></div>
+<p class="net">このページの数式を正しく表示するには, インターネット接続が必要です. グラフと答え合わせは, 接続がなくても使えます.</p>
 <p id="offline" hidden>数式を表示できませんでした. インターネットにつないで, 開きなおしてください.</p></header>
 <main>{''.join(_question(i, p) for i, p in enumerate(problems, 1))}</main>
 <section class="answers"><h1>解答・解説</h1>{''.join(_answer(i, p) for i, p in enumerate(problems, 1))}</section>

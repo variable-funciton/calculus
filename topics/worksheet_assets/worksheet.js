@@ -225,6 +225,42 @@ const KINDS = {
     t = sl.get();                                 // 目盛りに丸めた値にそろえる
     upd();
   },
+  secant(host, g) {
+    const f = compile(g.e), m = g.m || 1, n = g.n || 0, r = g.r || 1, a = g.a, fa = f(a);
+    let h = g.h;
+    const R = Math.max(2.5, Math.abs(g.h) * 1.3);
+    if (g.note) part(host, "note").textContent = g.note;
+    const row = part(host, "row"), plot = new Plot(host, [a - R, a + R, ...autoY([f], a - R, a + R, [fa])]), out = part(host, "out");
+    const pts = () => [a + m * h, a - n * h], quot = () => (f(pts()[0]) - f(pts()[1])) / (r * h);
+    const upd = () => { out.textContent = `h = ${num(h, 3)} のとき, ${g.m ? "式の値" : "2点を通る直線の傾き"}は ${num(quot())}　接線の傾きは ${num(g.slope)}`; plot.render(); };
+    // h = 0 をとばして, 0 の近くほど細かく動かす
+    const sgn = Math.sign(g.h), H = [5, 4, 3, 2, 1, 0.5, 0.2, 0.1, 0.01, 0.001].filter(v => v <= Math.abs(g.h));
+    const V = [...H.map(v => v * sgn), ...H.slice().reverse().map(v => -v * sgn)];
+    slider(row, { label: "h", min: 0, max: V.length - 1, step: 1, value: 0, show: i => num(V[i], 3), on: i => { h = V[i]; upd(); } });
+    plot.draw = p => {
+      p.curve(f);
+      const [x1, x0] = pts(), k = (f(x1) - f(x0)) / (x1 - x0), [lo, hi] = p.v;
+      p.seg(lo, fa + g.slope * (lo - a), hi, fa + g.slope * (hi - a), COL.orange, 2, [7, 5]);
+      if (Number.isFinite(k)) p.seg(lo, f(x0) + k * (lo - x0), hi, f(x0) + k * (hi - x0), COL.green, 2);
+      p.dot(a, fa, COL.red); p.dot(x1, f(x1), COL.green); if (n) p.dot(x0, f(x0), COL.green);
+    };
+    upd();
+  },
+  deriv(host, g) {
+    const f = compile(g.e), d = compile(g.d);
+    let t = g.t;
+    if (g.note) part(host, "note").textContent = g.note;
+    const row = part(host, "row"), plot = new Plot(host, [...g.x, ...autoY([f, d], ...g.x, [0])]), out = part(host, "out");
+    const upd = () => { out.textContent = `x = ${num(t, 2)} のとき, 青い曲線の接線(緑)の傾きは ${num(d(t))}. 橙の破線(導関数)の高さと等しい.`; plot.render(); };
+    const sl = slider(row, { label: "x", min: Math.round(g.x[0] * 20) / 20, max: g.x[1], step: 0.05, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
+    plot.draw = p => {
+      p.curve(f); p.curve(d, COL.orange, { width: 2, dash: [7, 5] });
+      const y = f(t), k = d(t), w = (p.v[1] - p.v[0]) * 0.16;
+      if (Number.isFinite(y) && Number.isFinite(k)) p.seg(t - w, y - k * w, t + w, y + k * w, COL.green, 2.5);
+      p.seg(t, y, t, k, COL.gray, 1, [3, 3]); p.dot(t, y, COL.red); p.dot(t, k, COL.orange);
+    };
+    t = sl.get(); upd();
+  },
   params(host, g) {
     const names = g.params.map(p => p.name), F = compile(g.curve, ["x", ...names]), val = g.params.map(p => p.init);
     const base = g.base && compile(g.base);
