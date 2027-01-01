@@ -46,8 +46,8 @@ try:
     from topics import (  # noqa: E402
         appl_curve, appl_extrema, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
         diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, ex_appl1, ex_appl2, ex_chain,
-        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_int1, ex_invtrig, ex_limit, ex_motion, ex_trig,
-        int_basic)
+        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_invtrig, ex_limit, ex_motion, ex_trig,
+        int_basic, int_tech)
 except ImportError:
     for name in [n for n in sys.modules if n.split(".")[0] in ("topics", "common")]:
         del sys.modules[name]
@@ -140,11 +140,15 @@ CURRICULUM = {
                 ("演習(いろいろな不定積分の公式)", ex_int1.tab_formulas),
             ],
             "2 積分の計算": [
-                ("1. 置換積分法", None),
-                ("2. 部分積分法", None),
-                ("3. 置換積分法・部分積分法の応用", None),
-                ("4. いろいろな関数の積分", None),
-                ("コラム 区分求積法と微分積分学の基本定理", None),
+                ("1. 置換積分法", int_tech.tab_subst),
+                ("演習(置換積分法)", ex_int2.tab_subst),
+                ("2. 部分積分法", int_tech.tab_parts),
+                ("演習(部分積分法)", ex_int2.tab_parts),
+                ("3. 置換積分法・部分積分法の応用", int_tech.tab_applied),
+                ("演習(置換積分法・部分積分法の応用)", ex_int2.tab_applied),
+                ("4. いろいろな関数の積分", int_tech.tab_various),
+                ("演習(いろいろな関数の積分)", ex_int2.tab_various),
+                ("コラム 区分求積法と微分積分学の基本定理", int_tech.tab_column),
             ],
         },
         "4章 積分の応用": {
