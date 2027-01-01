@@ -33,7 +33,7 @@ st.html("""<style>
 </style>""")
 
 from common import is_phone  # noqa: E402
-from topics import diff_chain, diff_function, diff_coef, diff_cont, diff_derivative, diff_function_extra, diff_limit, diff_exp, diff_invtrig, diff_trig, ex_chain, ex_cont, ex_derivative, ex_exp, ex_function, ex_invtrig, ex_limit, ex_trig  # noqa: E402
+from topics import appl_extrema, appl_tangent, diff_chain, diff_function, diff_coef, diff_cont, diff_derivative, diff_function_extra, diff_limit, diff_exp, diff_invtrig, diff_trig, ex_appl1, ex_chain, ex_cont, ex_derivative, ex_exp, ex_function, ex_invtrig, ex_limit, ex_trig  # noqa: E402
 
 # 科目 → 章 → 節 → [(項の名前, 描画する関数)](教科書の目次の順。None は準備中)
 CURRICULUM = {
@@ -73,9 +73,12 @@ CURRICULUM = {
         },
         "2章 微分の応用": {
             "1 関数の変動": [
-                ("1. 接線と法線", None),
-                ("2. 関数の増減", None),
-                ("3. 極大と極小", None),
+                ("1. 接線と法線", appl_tangent.tab_tangent),
+                ("演習(接線と法線)", ex_appl1.tab_tan),
+                ("2. 関数の増減", appl_extrema.tab_increase),
+                ("演習(関数の増減)", ex_appl1.tab_inc),
+                ("3. 極大と極小", appl_extrema.tab_extrema),
+                ("演習(極大と極小)", ex_appl1.tab_ext),
                 ("4. 関数の最大・最小", None),
                 ("5. 不定形の極限", None),
             ],

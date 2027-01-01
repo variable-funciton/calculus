@@ -57,8 +57,8 @@ function autoY(fs, x0, x1, must = []) {
 }
 
 class Plot {
-  constructor(host, view, { equal = false, pi = false } = {}) {
-    this.host = host; this.home = view.slice(); this.view = view.slice(); this.equal = equal; this.pi = pi; this.draw = () => {};
+  constructor(host, view, { equal = false, pi = false, square = false } = {}) {
+    this.host = host; this.square = square; this.home = view.slice(); this.view = view.slice(); this.equal = equal; this.pi = pi; this.draw = () => {};
     this.cv = document.createElement("canvas");
     this.cv.setAttribute("role", "img"); this.cv.setAttribute("aria-label", "グラフ");
     host.append(this.cv);
@@ -66,7 +66,7 @@ class Plot {
     new ResizeObserver(() => this.render()).observe(this.cv);
     if (!equal) {
       let drag = null;
-      this.cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY, this.view.slice()]; this.cv.setPointerCapture(e.pointerId); });
+      this.cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY, this.v.slice()]; this.cv.setPointerCapture(e.pointerId); });
       this.cv.addEventListener("pointermove", e => {
         if (!drag) return;
         const [a, b, c, d] = drag[2], dx = (e.clientX - drag[0]) / this.w * (b - a), dy = (e.clientY - drag[1]) / this.h * (d - c);
@@ -95,6 +95,7 @@ class Plot {
     this.cv.width = Math.round(r.width * k); this.cv.height = Math.round(r.height * k);
     this.v = this.view.slice();
     if (this.equal) { const half = (this.v[3] - this.v[2]) / 2 * this.w / this.h; this.v[0] = -half; this.v[1] = half; }
+    if (this.square) { const m = (this.v[2] + this.v[3]) / 2, half = (this.v[1] - this.v[0]) / 2 * this.h / this.w; this.v[2] = m - half; this.v[3] = m + half; }   // 縦と横の目盛りの幅をそろえる
     const c = this.cx; c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, this.w, this.h);
     this.axes(); this.draw(this);
   }
@@ -299,6 +300,48 @@ const KINDS = {
       p.curve(x => F(x, ...val), COL.orange, base ? { dash: [7, 5] } : {});
       if (g.target) p.dot(...g.target, COL.red, true);
     };
+  },
+  tangent(host, g) {
+    const f = compile(g.e), d = compile(g.d), cx0 = g.t, w = (g.x[1] - g.x[0]) / 2;
+    let t = g.t;
+    const eq = !!g.normal, mid = f(cx0), must = [f(cx0), ...(g.P ? [g.P[1]] : [])];
+    const note = part(host, "note"), row = part(host, "row");
+    if (g.P) note.textContent = `接点を動かして, 接線が点 (${num(g.P[0])}, ${num(g.P[1])}) を通るところをさがそう.`;
+    if (g.goal !== undefined) note.textContent = `接点を動かして, 傾きが ${num(g.goal)} になるところをさがそう.`;
+    const view = eq ? null : [...g.x, ...autoY([f], ...g.x, must)];
+    const plot = new Plot(host, view || [cx0 - w, cx0 + w, mid - w * 0.45, mid + w * 0.45], { square: eq }), out = part(host, "out");
+    const lin = (m, k) => {
+      const a = num(m, 3), b = num(Math.abs(k), 3), mx = a === "0" ? "" : a === "1" ? "x" : a === "−1" ? "−x" : `${a}x`;
+      return "y = " + (!mx ? (k < 0 && b !== "0" ? "−" : "") + b : b === "0" ? mx : `${mx} ${k < 0 ? "−" : "+"} ${b}`);
+    };
+    const upd = () => {
+      const y = f(t), m = d(t);
+      out.textContent = `接点 (${num(t, 2)}, ${num(y, 3)})　接線 ${lin(m, y - m * t)}` + (eq ? (Math.abs(m) < 1e-9 ? `　法線 x = ${num(t, 2)}` : `　法線 ${lin(-1 / m, y + t / m)}`) : "")
+        + (g.P ? `　x = ${num(g.P[0])} での接線の高さ ${num(y + m * (g.P[0] - t), 3)}` : "");
+      plot.render();
+    };
+    const sl = slider(row, { label: "接点の x 座標", min: Math.round(g.x[0] * 20) / 20, max: g.x[1], step: 0.05, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
+    plot.draw = p => {
+      p.curve(f);
+      const y = f(t), m = d(t), R = 2 * (p.v[1] - p.v[0]);
+      if (!Number.isFinite(y) || !Number.isFinite(m)) return;
+      const l = R / Math.hypot(1, m);
+      p.seg(t - R, y - m * R, t + R, y + m * R, COL.orange, 2.5);
+      if (eq) p.seg(t + m * l, y - l, t - m * l, y + l, COL.green, 2.5);
+      if (g.P) p.dot(...g.P, COL.green);
+      p.dot(t, y, COL.red);
+    };
+    t = sl.get(); upd();
+  },
+  level(host, g) {
+    const f = compile(g.e), pad = (g.hi - g.lo) * 0.5 + 1;
+    let k = (g.lo + g.hi) / 2;
+    const row = part(host, "row"), plot = new Plot(host, [...g.x, g.lo - pad, g.hi + pad]), out = part(host, "out");
+    const roots = () => { const r = [], N = 20000, a = -50, b = 50; let p = f(a) - k; for (let i = 1; i <= N; i++) { const x = a + (b - a) * i / N, y = f(x) - k; if (y === 0 || p * y < 0) r.push(x); p = y === 0 ? 0 : y; } return r; };
+    const upd = () => { const e = 1e-9, n = Math.abs(k - g.lo) < e || Math.abs(k - g.hi) < e ? 2 : k > g.lo && k < g.hi ? 3 : 1; out.textContent = `k = ${num(k, 2)} のとき, 異なる実数解は ${n} 個`; plot.render(); };
+    const sl = slider(row, { label: "k", min: Math.floor(g.lo - pad * 0.8), max: Math.ceil(g.hi + pad * 0.8), step: 0.5, value: k, show: v => num(v, 2), on: v => { k = v; upd(); } });
+    plot.draw = p => { p.curve(f); p.seg(p.v[0], k, p.v[1], k, COL.orange, 2.5); for (const x of roots()) p.dot(x, k, COL.red); };
+    k = sl.get(); upd();
   },
   bisect(host, g) {
     const f = compile(g.e), S = [[g.a, g.b]];
