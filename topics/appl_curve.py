@@ -256,8 +256,8 @@ GR = {
         first="定義域は実数全体. $f(-x)=-f(x)$ なので**奇関数**で, グラフは原点について対称. $x\\to\\pm\\infty$ のとき $f(x)\\to 0$ なので, $x$ 軸が漸近線.",
         d1=r"f'(x)=\frac{1-x^2}{(x^2+1)^2}", d2=r"f''(x)=\frac{2x(x^2-3)}{(x^2+1)^3}",
         ext_t="$x=-1$ で極小値 $-\\dfrac12$, $x=1$ で極大値 $\\dfrac12$.", inf_t="変曲点は $\\left(-\\sqrt3,\\ -\\dfrac{\\sqrt3}{4}\\right)$, $(0,\\ 0)$, $\\left(\\sqrt3,\\ \\dfrac{\\sqrt3}{4}\\right)$.",
-        table=curve_table([r"-\sqrt3", "-1", "0", "1", r"\sqrt3"], [-1, -1, 1, 1, -1, -1], [-1, 1, 1, -1, -1, 1],
-                          [("-", "0", r"-\frac{\sqrt3}{4}"), ("0", "+", r"-\frac12"), ("+", "0", "0"), ("0", "-", r"\frac12"), ("-", "0", r"\frac{\sqrt3}{4}")])),
+        memo="奇関数なので, 表は $x\\geqq 0$ の部分だけでよい. ",
+        table=curve_table(["0", "1", r"\sqrt3"], [1, -1, -1], [-1, -1, 1], [("+", "0", "0"), ("0", "-", r"\frac12"), ("-", "0", r"\frac{\sqrt3}{4}")], left=False)),
     "$e^{-x^2}$": dict(
         f=lambda x: np.exp(-x * x), x=(-3, 3), y=(-0.2, 1.25), vert=[], lines=[(0, 0)], ext=[(0, 1)], inf=[(-1 / math.sqrt(2), math.exp(-0.5)), (1 / math.sqrt(2), math.exp(-0.5))],
         first="定義域は実数全体. $f(-x)=f(x)$ なので**偶関数**で, グラフは $y$ 軸について対称. つねに $f(x)>0$ で, $x\\to\\pm\\infty$ のとき $f(x)\\to 0$ なので, $x$ 軸が漸近線.",
@@ -333,6 +333,8 @@ def _gr_figure():
         st.latex(g["d2"])
         st.markdown(g["inf_t"])
     else:
+        if "memo" in g:
+            st.markdown(g["memo"])
         st.latex(g["table"])
         st.caption(TABLE_NOTE + " 「/」は, 定義されないことを表す.")
     st.caption("次の段階へ進む前に, 点と漸近線だけからグラフの形を予想して, ノートにかいてみよう.")
