@@ -183,9 +183,9 @@ const KINDS = {
     upd();
   },
   far(host, g) {
-    const f = compile(g.e), s = g.sign, E = [10, 20, 50, 100, 500, 1000, 10000];
+    const f = compile(g.e), s = g.sign, E = [5, 10, 20, 50, 100, 500, 1000, 10000].filter(v => v <= (g.M || 10000) && (v > 5 || g.M <= 20));
     let M = E[0];
-    const L = f(s * 1e6);
+    const L = g.inf ? NaN : f(s * (g.M || 1e6));      // 発散するときは, 端の値を図の範囲に入れない
     const range = () => { const near = [s * M / 10, s * M].sort((a, b) => a - b); const y = autoY([f], ...near, [L, 0]); return s > 0 ? [-0.08 * M, M * 1.05, ...y] : [-M * 1.05, 0.08 * M, ...y]; };
     const row = part(host, "row"), plot = new Plot(host, range()), out = part(host, "out");
     const upd = () => { out.textContent = `x = ${num(s * M, 0)} のとき ${num(f(s * M), 5)}`; plot.setHome(range()); };
