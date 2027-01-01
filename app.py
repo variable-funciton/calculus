@@ -33,7 +33,7 @@ st.html("""<style>
 </style>""")
 
 from common import is_phone  # noqa: E402
-from topics import diff_function, diff_coef, diff_derivative, diff_function_extra, diff_limit, diff_exp, diff_trig, ex_derivative, ex_exp, ex_function, ex_limit, ex_trig  # noqa: E402
+from topics import diff_chain, diff_function, diff_coef, diff_derivative, diff_function_extra, diff_limit, diff_exp, diff_trig, ex_chain, ex_derivative, ex_exp, ex_function, ex_limit, ex_trig  # noqa: E402
 
 # 科目 → 章 → 節 → [(項の名前, 描画する関数)](教科書の目次の順。None は準備中)
 CURRICULUM = {
@@ -57,9 +57,12 @@ CURRICULUM = {
                 ("演習(指数関数・対数関数と e)", ex_exp.tab),
             ],
             "2 いろいろな関数の導関数": [
-                ("1. 合成関数の導関数", None),
-                ("2. 対数関数の性質を用いた微分法", None),
-                ("3. 逆関数の導関数", None),
+                ("1. 合成関数の導関数", diff_chain.tab_chain),
+                ("演習(合成関数の導関数)", ex_chain.tab_chain),
+                ("2. 対数関数の性質を用いた微分法", diff_chain.tab_log),
+                ("演習(対数関数の性質を用いた微分法)", ex_chain.tab_log),
+                ("3. 逆関数の導関数", diff_chain.tab_inverse),
+                ("演習(逆関数の導関数)", ex_chain.tab_inv),
                 ("4. 逆三角関数とその導関数", None),
                 ("5. 関数の連続", None),
                 ("コラム 二分法とニュートン法", None),
