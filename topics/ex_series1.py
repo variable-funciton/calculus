@@ -184,7 +184,7 @@ def dec(v):
 
 def g_apv(rng):
     kind = rng.choice([F(1, 2), F(-1, 2), F(1, 2), "exp", "log", F(-1), F(3, 2)])
-    x = rng.choice([F(1, 10), F(-1, 10), F(1, 5), F(-1, 5), F(1, 25), F(1, 20), F(3, 10)])
+    x = rng.choice([F(1, 10), F(-1, 10), F(1, 5), F(-1, 5), F(1, 25), F(1, 20)])
     c = coefs(kind, 1, 2)
     f, _ = fun(kind, 1)
     t = dec(1 + x)
