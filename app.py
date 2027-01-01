@@ -1,0 +1,165 @@
+# pandas は図(Plotly)と表(Streamlit)が裏で使う。読み込みの途中で図を描くと
+# 「partially initialized module 'pandas'」のエラーになるので, 最初に読み終えておく。
+import pandas  # noqa: F401
+import streamlit as st
+
+st.set_page_config(page_title="微分積分ラボ", page_icon="∫", layout="wide")
+
+# スマートフォン(幅 640px 以下)だけに効く表示の調整。PC の表示は変えない。
+st.html("""<style>
+@media (max-width: 640px) {
+  /* 表は表の中だけ横に動かす(ページ全体が横に動くのを防ぐ) */
+  [data-testid="stMarkdownContainer"] table { display: block; max-width: 100%; overflow-x: auto; }
+  /* 独立した行の数式は = や + の位置で折り返す。折り返せない分は, 数式の中だけ横に動かせる */
+  .katex-display > .katex { white-space: normal; font-size: 1.05em; }
+  .katex-display > .katex > .katex-html > .base { margin-top: .18em; margin-bottom: .18em; }
+  /* 見出しの大きさと, 上の余白 */
+  [data-testid="stMain"] h1 { font-size: 1.75rem; padding: .4rem 0; }
+  [data-testid="stMain"] h2 { font-size: 1.45rem; }
+  [data-testid="stMain"] h3 { font-size: 1.2rem; }
+  [data-testid="stMainBlockContainer"] { padding-top: 3.5rem; }
+  /* key が row3_ で始まる container の中の列は, 縦に積まずに横に並べる(成分のスライダー用) */
+  [class*="st-key-row3_"] [data-testid="stHorizontalBlock"] { flex-wrap: nowrap; gap: .8rem; }
+  [class*="st-key-row3_"] [data-testid="stColumn"] { min-width: 0; flex: 1 1 0; }
+}
+</style>""")
+
+from common import is_phone  # noqa: E402
+from topics import diff_function, diff_limit, ex_limit  # noqa: E402
+
+# 科目 → 章 → 節 → [(項の名前, 描画する関数)](教科書の目次の順。None は準備中)
+CURRICULUM = {
+    "数学IIA": {
+        "1章 微分法": {
+            "1 関数の極限と導関数": [
+                ("1. 関数とその性質", diff_function.tab_function),
+                ("2. 関数の極限", diff_limit.tab_limit),
+                ("演習(関数と極限)", ex_limit.tab),
+                ("3. 微分係数", None),
+                ("4. 導関数", None),
+                ("5. 導関数の性質", None),
+                ("6. 三角関数の導関数", None),
+                ("7. 指数関数と対数関数の導関数", None),
+                ("8. ネピアの数 e の性質", None),
+            ],
+            "2 いろいろな関数の導関数": [
+                ("1. 合成関数の導関数", None),
+                ("2. 対数関数の性質を用いた微分法", None),
+                ("3. 逆関数の導関数", None),
+                ("4. 逆三角関数とその導関数", None),
+                ("5. 関数の連続", None),
+                ("コラム 二分法とニュートン法", None),
+            ],
+        },
+        "2章 微分の応用": {
+            "1 関数の変動": [
+                ("1. 接線と法線", None),
+                ("2. 関数の増減", None),
+                ("3. 極大と極小", None),
+                ("4. 関数の最大・最小", None),
+                ("5. 不定形の極限", None),
+            ],
+            "2 いろいろな応用": [
+                ("1. 高次導関数", None),
+                ("2. 曲線の凹凸", None),
+                ("3. いろいろな関数のグラフ", None),
+                ("4. 媒介変数表示と微分法", None),
+                ("5. 速度と加速度", None),
+                ("6. 平均値の定理", None),
+                ("コラム リサジュー曲線", None),
+            ],
+        },
+        "3章 積分法": {
+            "1 不定積分と定積分": [
+                ("1. 不定積分", None),
+                ("2. 定積分の定義", None),
+                ("3. 微分積分学の基本定理", None),
+                ("4. 定積分の計算", None),
+                ("5. いろいろな不定積分の公式", None),
+            ],
+            "2 積分の計算": [
+                ("1. 置換積分法", None),
+                ("2. 部分積分法", None),
+                ("3. 置換積分法・部分積分法の応用", None),
+                ("4. いろいろな関数の積分", None),
+                ("コラム 区分求積法と微分積分学の基本定理", None),
+            ],
+        },
+        "4章 積分の応用": {
+            "1 面積・曲線の長さ・体積": [
+                ("1. 図形の面積", None),
+                ("2. 曲線の長さ", None),
+                ("3. 立体の体積", None),
+            ],
+            "2 いろいろな応用": [
+                ("1. 媒介変数表示による図形", None),
+                ("2. 極座標による図形", None),
+                ("3. 広義積分", None),
+                ("4. 変化率と積分", None),
+                ("コラム ニュートンとケプラー", None),
+            ],
+        },
+    },
+}
+
+
+def ready(items):
+    """公開している項だけを返す"""
+    return [(name, fn) for name, fn in items if fn is not None]
+
+
+def open_sections(course):
+    """{章: {節: [公開している項]}}。公開している項がない章・節は除く"""
+    out = {}
+    for ch, secs in CURRICULUM[course].items():
+        found = {sec: ready(items) for sec, items in secs.items() if ready(items)}
+        if found:
+            out[ch] = found
+    return out
+
+
+def forget_exercise_state(page):
+    """別のページに移ったら, 演習の「類題の番号・開いたヒント・作った PDF」を消す。
+    Streamlit はウィジェットの値を自動で消すが, これらは残るので, 戻ったときに
+    「セット番号は 1 なのに類題 3 が出る」のような食い違いが起きるのを防ぐ。"""
+    if st.session_state.get("nav_page") != page:
+        st.session_state["nav_page"] = page
+        for k in [k for k in st.session_state if isinstance(k, str) and k.startswith("ex_")]:
+            del st.session_state[k]
+
+
+with st.sidebar:
+    st.title("微分積分ラボ")
+    course = st.radio("科目", ["ホーム"] + list(CURRICULUM), key="nav_course")
+    if course != "ホーム":
+        opened = open_sections(course)
+        chapter = st.radio("章", list(opened), key=f"nav_ch_{course}")
+        section = st.radio("節", list(opened[chapter]), key=f"nav_sec_{course}_{chapter}")
+    st.divider()
+    st.caption("スライダーを動かして, 式とグラフの変化を観察しよう. 各ページの最後に練習問題があります.")
+    if is_phone():
+        st.caption("画面に入りきらない数式や表は, 指で横に動かすと続きが見えます.")
+
+if course == "ホーム":
+    st.title("微分積分ラボ")
+    st.caption("微分積分を, 数式・グラフ・演習で学ぶ")
+    st.info("左のメニューで科目・章・節を選び, 上に並ぶ項目を選んでください. スマートフォンでは左上の「>」でメニューが開きます.")
+    for cname, chapters in CURRICULUM.items():
+        st.header(cname)
+        st.caption("灰色の項目は準備中です.")
+        cols = st.columns(2)
+        for i, (ch, secs) in enumerate(chapters.items()):
+            with cols[i % 2]:
+                st.subheader(ch)
+                for sec, items in secs.items():
+                    st.markdown(f"**{sec}**")
+                    st.markdown("\n".join(f"- {name}" if fn else f"- :gray[{name}]" for name, fn in items))
+else:
+    items = opened[chapter][section]
+    st.title(chapter)
+    st.caption(f"{course}　{section}")
+    names = [name for name, _ in items]
+    page = st.radio("項目", names, horizontal=True, key=f"nav_page_{course}_{chapter}_{section}", label_visibility="collapsed")
+    forget_exercise_state((course, chapter, section, page))
+    st.header(page)
+    dict(items)[page]()
