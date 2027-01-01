@@ -13,6 +13,12 @@ st.html("""<style>
 [data-testid="stRadio"] label:has(.mfrac) { padding-top: .45rem; padding-bottom: .45rem; }
 /* 箇条書きの分数が上下の行と重ならないようにする */
 [data-testid="stMarkdownContainer"] li:has(.mfrac) { margin-top: .5rem; margin-bottom: .5rem; }
+/* 増減表の曲がった矢印(lb: 減少・下に凸, lt: 増加・上に凸, rb: 増加・下に凸, rt: 減少・上に凸) */
+.cv { display: inline-block; width: 1.5em; height: 1.5em; vertical-align: middle; background: currentColor; -webkit-mask: var(--a) center / contain no-repeat; mask: var(--a) center / contain no-repeat; }
+.cv.lb { --a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2A16 16 0 0 0 18 18'/%3E%3Cpath d='M14.2 14.6L19 18L14.2 21.4'/%3E%3C/svg%3E"); }
+.cv.lt { --a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 20A16 16 0 0 1 18 4'/%3E%3Cpath d='M14.2 .6L19 4L14.2 7.4'/%3E%3C/svg%3E"); }
+.cv.rb { --a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 20A16 16 0 0 0 18 4'/%3E%3Cpath d='M14.6 7.8L18 3L21.4 7.8'/%3E%3C/svg%3E"); }
+.cv.rt { --a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2A16 16 0 0 1 18 18'/%3E%3Cpath d='M14.6 14.2L18 19L21.4 14.2'/%3E%3C/svg%3E"); }
 /* 幅が狭い画面では, 独立した行の数式を = や + の位置で折り返す */
 @media (max-width: 1100px) {
   .katex-display > .katex { white-space: normal; }
@@ -40,7 +46,8 @@ try:
     from topics import (  # noqa: E402
         appl_curve, appl_extrema, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
         diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, ex_appl1, ex_appl2, ex_chain,
-        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_invtrig, ex_limit, ex_motion, ex_trig)
+        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_int1, ex_invtrig, ex_limit, ex_motion, ex_trig,
+        int_basic)
 except ImportError:
     for name in [n for n in sys.modules if n.split(".")[0] in ("topics", "common")]:
         del sys.modules[name]
@@ -121,11 +128,16 @@ CURRICULUM = {
         },
         "3章 積分法": {
             "1 不定積分と定積分": [
-                ("1. 不定積分", None),
-                ("2. 定積分の定義", None),
-                ("3. 微分積分学の基本定理", None),
-                ("4. 定積分の計算", None),
-                ("5. いろいろな不定積分の公式", None),
+                ("1. 不定積分", int_basic.tab_indefinite),
+                ("演習(不定積分)", ex_int1.tab_indefinite),
+                ("2. 定積分の定義", int_basic.tab_definite),
+                ("演習(定積分の定義)", ex_int1.tab_definite),
+                ("3. 微分積分学の基本定理", int_basic.tab_ftc),
+                ("演習(微分積分学の基本定理)", ex_int1.tab_ftc),
+                ("4. 定積分の計算", int_basic.tab_calc),
+                ("演習(定積分の計算)", ex_int1.tab_calc),
+                ("5. いろいろな不定積分の公式", int_basic.tab_formulas),
+                ("演習(いろいろな不定積分の公式)", ex_int1.tab_formulas),
             ],
             "2 積分の計算": [
                 ("1. 置換積分法", None),

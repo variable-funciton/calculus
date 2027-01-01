@@ -144,6 +144,22 @@ class Plot {
     const c = this.cx; c.save(); c.strokeStyle = col; c.lineWidth = width; c.setLineDash(dash);
     c.beginPath(); c.moveTo(this.X(x0), this.Y(y0)); c.lineTo(this.X(x1), this.Y(y1)); c.stroke(); c.restore();
   }
+  fill(f, a, b) {                       // 曲線と x 軸の間。上側は緑, 下側は赤
+    const c = this.cx, n = 400, o = this.Y(0);
+    c.save();
+    for (const [s, col] of [[1, "rgba(44,160,44,.28)"], [-1, "rgba(214,39,40,.25)"]]) {
+      c.fillStyle = col; c.beginPath(); c.moveTo(this.X(a), o);
+      for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = f(x); c.lineTo(this.X(x), Number.isFinite(y) && y * s > 0 ? this.Y(y) : o); }
+      c.lineTo(this.X(b), o); c.closePath(); c.fill();
+    }
+    c.restore();
+  }
+  rect(x0, x1, y, edge = true) {
+    const c = this.cx, p = this.X(x0), q = this.X(x1), o = this.Y(0), r = this.Y(y);
+    c.save(); c.fillStyle = y < 0 ? "rgba(214,39,40,.25)" : "rgba(44,160,44,.28)"; c.fillRect(p, Math.min(o, r), q - p, Math.abs(o - r));
+    if (edge) { c.strokeStyle = y < 0 ? COL.red : COL.green; c.lineWidth = 1; c.strokeRect(p, Math.min(o, r), q - p, Math.abs(o - r)); }
+    c.restore();
+  }
   dot(x, y, col, open = false) {
     if (!Number.isFinite(y)) return;
     const c = this.cx; c.beginPath(); c.arc(this.X(x), this.Y(y), 6, 0, 7); c.fillStyle = open ? "#fff" : col; c.fill();
@@ -301,6 +317,37 @@ const KINDS = {
       p.seg(t - w, y - k * w, t + w, y + k * w, COL.orange, 2.5);
       p.dot(a, f(a), COL.gray); p.dot(b, f(b), COL.gray); p.dot(t, y, COL.red);
     };
+    t = sl.get(); upd();
+  },
+  area(host, g) {
+    const f = compile(g.e), { a, b } = g, st = (b - a) / 200;
+    const sum = (t, h) => { const n = 400, d = (t - a) / n; let s = 0; for (let i = 0; i <= n; i++) s += (i % n ? (i % 2 ? 4 : 2) : 1) * h(f(a + i * d)); return s * d / 3; };   // シンプソンの公式
+    let t = a + (b - a) * 0.4;
+    part(host, "note").textContent = g.note || "上端 t を動かして, 定積分の値を見よう. 緑は x 軸の上側, 赤は下側.";
+    const row = part(host, "row"), plot = new Plot(host, [...g.x, ...autoY([f], a, b, [0, f(a), f(b)])]), out = part(host, "out");
+    const upd = () => { out.textContent = `${num(a, 2)} から t = ${num(t, 2)} までの定積分: ${num(sum(t, v => v), 3)}` + (g.area ? `　面積: ${num(sum(t, Math.abs), 3)}` : ""); plot.render(); };
+    const sl = slider(row, { label: "t", min: a, max: b, step: st, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
+    plot.draw = p => { p.fill(f, a, t); p.curve(f); p.seg(t, 0, t, f(t), COL.orange, 2.5); p.dot(t, f(t), COL.orange); };
+    t = sl.get(); upd();
+  },
+  riemann(host, g) {
+    const f = compile(g.e), { a, b } = g, N = [...new Set([1, 2, 3, 4, 6, 10, 20, 50, 100, g.n])].sort((p, q) => p - q);
+    let n = g.n;
+    const row = part(host, "row"), m = (b - a) * 0.1, plot = new Plot(host, [a - m, b + m, ...autoY([f], a, b, [0, f(a), f(b)])]), out = part(host, "out");
+    const upd = () => { const d = (b - a) / n; let s = 0; for (let k = 0; k < n; k++) s += f(a + (k + g.r) * d) * d; out.textContent = `n = ${n} のとき, 長方形の面積の和: ${num(s)}`; plot.render(); };
+    slider(row, { label: "分ける数 n", min: 0, max: N.length - 1, step: 1, value: N.indexOf(n), show: i => N[i], on: i => { n = N[i]; upd(); } });
+    plot.draw = p => { const d = (b - a) / n; for (let k = 0; k < n; k++) p.rect(a + k * d, a + (k + 1) * d, f(a + (k + g.r) * d), n <= 50); p.curve(f); };
+    upd();
+  },
+  mean(host, g) {
+    const f = compile(g.e), { a, b } = g, n = 2000, d = (b - a) / n;
+    let K = 0, t = a + (b - a) * 0.25;
+    for (let i = 0; i < n; i++) K += f(a + (i + 0.5) * d) / n;
+    part(host, "note").textContent = "c を動かして, 長方形の面積が定積分と等しくなるところをさがそう.";
+    const row = part(host, "row"), m = (b - a) * 0.08, plot = new Plot(host, [a - m, b + m, ...autoY([f], a, b, [0, f(b)])]), out = part(host, "out");
+    const upd = () => { out.textContent = `長方形の面積 ${num(f(t) * (b - a), 2)}　定積分 ${num(K * (b - a), 2)}`; plot.render(); };
+    const sl = slider(row, { label: "c", min: a, max: b, step: (b - a) / 300, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
+    plot.draw = p => { p.fill(f, a, b); p.curve(f); const y = f(t); p.seg(a, y, b, y, COL.orange, 2.5); p.seg(a, 0, a, y, COL.orange, 2.5); p.seg(b, 0, b, y, COL.orange, 2.5); p.dot(t, y, COL.red); };
     t = sl.get(); upd();
   },
   concave(host, g) {
