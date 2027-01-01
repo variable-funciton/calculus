@@ -162,11 +162,11 @@ function part(host, cls) { const d = document.createElement("div"); d.className 
 
 const KINDS = {
   near(host, g) {
-    const f = compile(g.e), H = [1, 0.5, 0.2, 0.1, 0.05, 0.01, 0.001];
+    const f = compile(g.e), H = [1, 0.5, 0.2, 0.1, 0.05, 0.01, 0.001].filter(v => v <= (g.w || 4) / 2);   // 図に入る距離だけ
     let h = H[0];
     const lim = s => f(g.a + s * 1e-5);
-    const view = [g.a - 4, g.a + 4, ...autoY([f], g.a - 2, g.a + 2, [lim(1), lim(-1)])];
-    const row = part(host, "row"), plot = new Plot(host, view), out = part(host, "out");
+    const R = g.w || 4, view = [g.a - R, g.a + R, ...autoY([f], g.a - R / 2, g.a + R / 2, [lim(1), lim(-1)])];
+    const row = part(host, "row"), plot = new Plot(host, view, { pi: g.pi }), out = part(host, "out");
     const upd = () => {
       out.textContent = [[-1, "左"], [1, "右"]].filter(([s]) => !g.side || s === g.side)
         .map(([s, n]) => `${n}: x = ${num(g.a + s * h)} のとき ${num(f(g.a + s * h), 5)}`).join("　");
@@ -250,7 +250,7 @@ const KINDS = {
     const f = compile(g.e), d = compile(g.d);
     let t = g.t;
     if (g.note) part(host, "note").textContent = g.note;
-    const row = part(host, "row"), plot = new Plot(host, [...g.x, ...autoY([f, d], ...g.x, [0])]), out = part(host, "out");
+    const row = part(host, "row"), plot = new Plot(host, [...g.x, ...autoY([f, d], ...g.x, [0])], { pi: g.pi }), out = part(host, "out");
     const upd = () => { out.textContent = `x = ${num(t, 2)} のとき, 青い曲線の接線(緑)の傾きは ${num(d(t))}. 橙の破線(導関数)の高さと等しい.`; plot.render(); };
     const sl = slider(row, { label: "x", min: Math.round(g.x[0] * 20) / 20, max: g.x[1], step: 0.05, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
     plot.draw = p => {

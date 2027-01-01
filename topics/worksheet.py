@@ -1,7 +1,7 @@
 """ダウンロード用の演習ページ(HTML 1ファイル)。答え合わせ・ヒント・動かせるグラフつき。印刷するとプリントになる。
 
 グラフの種類(Problem.graph の kind)。式は Python と JavaScript の両方で読める書き方(x**2, sqrt(x), Abs(x) など)にする。
-  near   : x → a の極限。a からの距離 h を動かす(e, a, side)
+  near   : x → a の極限。a からの距離 h を動かす(e, a, side, w: 図の半分の幅)
   far    : x → ±∞ の極限。図の端を動かす(e, sign)
   trace  : グラフの上の点を動かす(fs=[[式, TeX], ...], x=[左, 右], t=最初の値。choose: 関数を切りかえる, sym: −x の点も出す,
            overlay: 全部重ねる, dom: 定義域, y: 縦の範囲)
