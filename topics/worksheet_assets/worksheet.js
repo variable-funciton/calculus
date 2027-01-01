@@ -391,6 +391,51 @@ const KINDS = {
     };
     t = sl.get(); upd();
   },
+  polar(host, g) {
+    const f = compile(g.e, ["t"]), { a, b } = g, h = (b - a) * 1e-6, d = t => (f(t + h) - f(t - h)) / (2 * h);
+    const sum = (F, t) => { const n = 1000, k = (t - a) / n; let s = 0; for (let i = 0; i < n; i++) s += F(a + (i + 0.5) * k); return s * k; };   // 中点の値による近似
+    let t = a + (b - a) * 0.4, x0 = 0, x1 = 0, y0 = 0, y1 = 0;
+    for (let i = 0; i <= 800; i++) { const s = a + (b - a) * i / 800, r = f(s), x = r * Math.cos(s), y = r * Math.sin(s); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const R = Math.max((x1 - x0) * 0.6, (y1 - y0) * 1.25), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    part(host, "note").textContent = "θ を動かして, 動径(橙)が通った部分の面積と, 曲線の長さを見よう.";
+    const row = part(host, "row"), plot = new Plot(host, [mx - R, mx + R, my - R / 2, my + R / 2], { square: true }), out = part(host, "out");
+    const upd = () => { out.textContent = `θ = ${piText(t)} のとき r = ${num(f(t), 3)}　ここまでの面積: ${num(sum(s => f(s) ** 2 / 2, t), 3)}　長さ: ${num(sum(s => Math.hypot(f(s), d(s)), t), 3)}`; plot.render(); };
+    const sl = slider(row, { label: "θ", min: a, max: b, step: (b - a) / 200, value: t, show: piText, on: v => { t = v; upd(); } });
+    plot.draw = p => {
+      const c = p.cx, path = (u, v) => { for (let i = 0; i <= 800; i++) { const s = u + (v - u) * i / 800, r = f(s); c[i ? "lineTo" : "moveTo"](p.X(r * Math.cos(s)), p.Y(r * Math.sin(s))); } };
+      c.save(); c.fillStyle = "rgba(44,160,44,.28)"; c.beginPath(); path(a, t); c.lineTo(p.X(0), p.Y(0)); c.closePath(); c.fill();
+      c.strokeStyle = COL.main; c.lineWidth = 2.5; c.beginPath(); path(a, b); c.stroke(); c.restore();
+      const r = f(t); p.seg(0, 0, r * Math.cos(t), r * Math.sin(t), COL.orange, 2.5); p.dot(r * Math.cos(t), r * Math.sin(t), COL.red);
+    };
+    t = sl.get(); upd();
+  },
+  ppoint(host, g) {
+    const R = Math.ceil(g.r * 1.3), st = 0.05;
+    let r = R / 2, d = 15;
+    part(host, "note").textContent = "r と θ を動かして, 赤い丸の点に合わせよう.";
+    const row = part(host, "row"), plot = new Plot(host, [-2 * R, 2 * R, -R, R], { square: true }), out = part(host, "out"), th = () => d * Math.PI / 180;
+    const upd = () => { out.textContent = `極座標 (r, θ) = (${num(r, 2)}, ${d}°)　直交座標 (x, y) = (${num(r * Math.cos(th()), 3)}, ${num(r * Math.sin(th()), 3)})`; plot.render(); };
+    const a = slider(row, { label: "r", min: 0, max: R, step: st, value: r, show: v => num(v, 2), on: v => { r = v; upd(); } });
+    slider(row, { label: "θ", min: 0, max: 345, step: 15, value: d, show: v => `${v}°`, on: v => { d = v; upd(); } });
+    plot.draw = p => {
+      const c = p.cx; c.save(); c.strokeStyle = COL.gray; c.setLineDash([4, 4]); c.beginPath(); c.arc(p.X(0), p.Y(0), Math.abs(p.X(r) - p.X(0)), 0, 7); c.stroke(); c.restore();
+      const x = r * Math.cos(th()), y = r * Math.sin(th());
+      p.seg(0, 0, x, y, COL.orange, 3); p.dot(x, y, COL.orange); p.dot(g.r * Math.cos(g.th), g.r * Math.sin(g.th), COL.red, true);
+    };
+    r = a.get(); upd();
+  },
+  impr(host, g) {
+    const f = compile(g.e), F = compile(g.F), inf = g.side === "inf", w = g.b - g.a;
+    const S = inf ? [1, 2, 5, 10, 100, 1000, 10000].map(v => g.a + v * Math.max(1, Math.abs(g.a))) : [0.5, 0.2, 0.1, 0.01, 0.001, 0.0001, 0.000001].map(v => g.side === "a" ? g.a + v * w : g.b - v * w);
+    let k = 1;
+    const rng = () => g.side === "a" ? [S[k], g.b] : [g.sym ? -S[k] : g.a, S[k]];
+    part(host, "note").textContent = inf ? "端 b を大きくして, 定積分の値がどうなるか見よう." : "端を, 定義されない点に近づけて, 定積分の値がどうなるか見よう.";
+    const row = part(host, "row"), plot = new Plot(host, g.view), out = part(host, "out");
+    const upd = () => { const [u, v] = rng(); out.textContent = `${num(u, 6)} から ${num(v, 6)} までの定積分: ${num(F(v) - F(u), 5)}`; plot.render(); };
+    slider(row, { label: inf ? "b" : "端", min: 0, max: S.length - 1, step: 1, value: k, show: i => num(S[i], 6), on: i => { k = i; upd(); } });
+    plot.draw = p => { const [u, v] = rng(), lo = Math.max(u, p.v[0]), hi = Math.min(v, p.v[1]); if (hi > lo) p.fill(f, lo, hi); p.curve(f); };
+    upd();
+  },
   riemann(host, g) {
     const f = compile(g.e), { a, b } = g, N = [...new Set([1, 2, 3, 4, 6, 10, 20, 50, 100, g.n])].sort((p, q) => p - q);
     let n = g.n;
