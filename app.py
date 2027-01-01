@@ -44,9 +44,9 @@ from common import is_phone  # noqa: E402
 # 更新の直後は, 前の版のモジュールが残っていて ImportError になることがある. そのときは読み直して, 1回だけやり直す
 try:
     from topics import (  # noqa: E402
-        appl_curve, appl_extrema, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
+        app_basic, appl_curve, appl_extrema, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
         diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, ex_appl1, ex_appl2, ex_chain,
-        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_invtrig, ex_limit, ex_motion, ex_trig,
+        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_invtrig, ex_limit, ex_motion, ex_trig,
         int_basic, int_tech)
 except ImportError:
     for name in [n for n in sys.modules if n.split(".")[0] in ("topics", "common")]:
@@ -153,9 +153,12 @@ CURRICULUM = {
         },
         "4章 積分の応用": {
             "1 面積・曲線の長さ・体積": [
-                ("1. 図形の面積", None),
-                ("2. 曲線の長さ", None),
-                ("3. 立体の体積", None),
+                ("1. 図形の面積", app_basic.tab_area),
+                ("演習(図形の面積)", ex_intapp1.tab_area),
+                ("2. 曲線の長さ", app_basic.tab_length),
+                ("演習(曲線の長さ)", ex_intapp1.tab_length),
+                ("3. 立体の体積", app_basic.tab_volume),
+                ("演習(立体の体積)", ex_intapp1.tab_volume),
             ],
             "2 いろいろな応用": [
                 ("1. 媒介変数表示による図形", None),
