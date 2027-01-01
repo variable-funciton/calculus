@@ -436,6 +436,48 @@ const KINDS = {
     plot.draw = p => { const [u, v] = rng(), lo = Math.max(u, p.v[0]), hi = Math.min(v, p.v[1]); if (hi > lo) p.fill(f, lo, hi); p.curve(f); };
     upd();
   },
+  taylor(host, g) {
+    const f = compile(g.e), c = g.c, P = (x, n) => { let s = 0; for (let k = n; k >= 0; k--) s = s * (x - g.a) + c[k]; return s; };
+    let n = Math.min(1, c.length - 1);
+    part(host, "note").textContent = "次数 n を上げて, 近似式(橙)がもとの関数(青)に近づく様子を見よう." + (g.R ? " 点線は収束する範囲の端." : "");
+    const Y = autoY([f], ...g.x, [f(g.a)]), row = part(host, "row"), plot = new Plot(host, [...g.x, ...Y]), out = part(host, "out");
+    const upd = () => { const t = g.a + 0.3 * (g.x[1] - g.a); out.textContent = `${n} 次までの式.　x = ${num(t, 2)} での値: 近似式 ${num(P(t, n), 5)}, もとの関数 ${num(f(t), 5)}`; plot.render(); };
+    slider(row, { label: "次数 n", min: 0, max: c.length - 1, step: 1, value: n, show: v => v, on: v => { n = v; upd(); } });
+    plot.draw = p => {
+      if (g.R) for (const s of [-1, 1]) p.seg(g.a + s * g.R, p.v[2], g.a + s * g.R, p.v[3], COL.gray, 1.5, [4, 4]);
+      p.curve(f, COL.main, { width: 4 }); p.curve(x => P(x, n), COL.orange); p.dot(g.a, f(g.a), COL.red);
+    };
+    upd();
+  },
+  seq(host, g) {
+    const f = compile(g.e, ["n"]), M = g.N || 60, A = Array.from({ length: M }, (_, i) => f(i + 1)), S = []; A.reduce((s, v, i) => S[i] = s + v, 0);
+    const top = Math.min(M, 20);
+    let N = Math.min(8, top);
+    part(host, "note").textContent = g.sum ? "項の数を増やして, 部分和(赤)がどうなるか見よう. 緑は各項の値." : "n を大きくして, 数列の値がどうなるか見よう.";
+    const B = g.sum ? S : A, vals = n => [...B.slice(0, n), ...(g.sum ? A.slice(0, n) : []), 0, ...(g.L === undefined ? [] : [g.L])];
+    const view = () => { const v = vals(N), lo = Math.min(...v), hi = Math.max(...v), d = (hi - lo || 1) * 0.15; return [-0.05 * N, N + 1, lo - d, hi + d]; };
+    const row = part(host, "row"), plot = new Plot(host, view()), out = part(host, "out");
+    const upd = () => { out.textContent = `n = ${N} のとき ${g.sum ? `項 ${num(A[N - 1], 5)}, 部分和 ${num(S[N - 1], 5)}` : num(A[N - 1], 5)}`; plot.setHome(view()); };
+    slider(row, { label: "n", min: 1, max: M, step: 1, value: N, show: v => v, on: v => { N = v; upd(); } });
+    plot.draw = p => {
+      if (g.L !== undefined) p.seg(p.v[0], g.L, p.v[1], g.L, COL.orange, 2, [6, 4]);
+      for (let i = 0; i < N; i++) { if (g.sum) p.seg(i + 1, 0, i + 1, A[i], COL.green, 3); p.dot(i + 1, B[i], i === N - 1 ? COL.red : COL.main); }
+    };
+    upd();
+  },
+  cpow(host, g) {
+    const R = 1.3 * Math.max(1, g.r ** g.n, g.r), z = k => [g.r ** k * Math.cos(k * g.th), g.r ** k * Math.sin(k * g.th)];
+    let n = 1;
+    part(host, "note").textContent = g.n > 1 ? "累乗するごとに, 絶対値は何倍になり, 角はどれだけ増えるか見よう." : "複素数平面の上の位置と, 絶対値, 角を確かめよう.";
+    const row = part(host, "row"), plot = new Plot(host, [-2 * R, 2 * R, -R, R], { square: true }), out = part(host, "out");
+    const upd = () => { const [x, y] = z(n); out.textContent = `${n} 乗: 絶対値 ${num(g.r ** n, 3)}, 角 ${num(n * g.th * 180 / Math.PI, 1)}°, 実部 ${num(x, 3)}, 虚部 ${num(y, 3)}`; plot.render(); };
+    if (g.n > 1) slider(row, { label: "何乗", min: 1, max: g.n, step: 1, value: 1, show: v => v, on: v => { n = v; upd(); } });
+    plot.draw = p => {
+      const c = p.cx; c.save(); c.strokeStyle = COL.gray; c.setLineDash([4, 4]); c.beginPath(); c.arc(p.X(0), p.Y(0), Math.abs(p.X(1) - p.X(0)), 0, 7); c.stroke(); c.restore();
+      for (let k = 1; k <= n; k++) { const [x, y] = z(k); p.seg(0, 0, x, y, k === n ? COL.orange : COL.gray, k === n ? 3 : 1); p.dot(x, y, k === n ? COL.red : COL.main); }
+    };
+    upd();
+  },
   riemann(host, g) {
     const f = compile(g.e), { a, b } = g, N = [...new Set([1, 2, 3, 4, 6, 10, 20, 50, 100, g.n])].sort((p, q) => p - q);
     let n = g.n;
