@@ -154,6 +154,23 @@ class Plot {
     }
     c.restore();
   }
+  band(f, g, a, b) {                    // 2つの曲線の間。f が上なら緑, g が上なら赤
+    const c = this.cx, n = 400, P = [];
+    for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, u = f(x), v = g(x); if (Number.isFinite(u) && Number.isFinite(v)) P.push([x, u, v]); }
+    c.save();
+    for (const [s, col] of [[1, "rgba(44,160,44,.28)"], [-1, "rgba(214,39,40,.25)"]]) {
+      c.fillStyle = col; c.beginPath();
+      P.forEach(([x, u, v], i) => c[i ? "lineTo" : "moveTo"](this.X(x), this.Y(s * (u - v) > 0 ? u : v)));
+      for (const [x, , v] of P.slice().reverse()) c.lineTo(this.X(x), this.Y(v));
+      c.closePath(); c.fill();
+    }
+    c.restore();
+  }
+  oval(x, r, col) {                     // 横から見た切り口の円
+    if (!Number.isFinite(r)) return;
+    const c = this.cx, h = Math.abs(this.Y(0) - this.Y(r));
+    c.save(); c.strokeStyle = col; c.lineWidth = 2.5; c.beginPath(); c.ellipse(this.X(x), this.Y(0), h * 0.18, h, 0, 0, 7); c.stroke(); c.restore();
+  }
   rect(x0, x1, y, edge = true) {
     const c = this.cx, p = this.X(x0), q = this.X(x1), o = this.Y(0), r = this.Y(y);
     c.save(); c.fillStyle = y < 0 ? "rgba(214,39,40,.25)" : "rgba(44,160,44,.28)"; c.fillRect(p, Math.min(o, r), q - p, Math.abs(o - r));
@@ -328,6 +345,50 @@ const KINDS = {
     const upd = () => { out.textContent = `${num(a, 2)} から t = ${num(t, 2)} までの定積分: ${num(sum(t, v => v), 3)}` + (g.area ? `　面積: ${num(sum(t, Math.abs), 3)}` : ""); plot.render(); };
     const sl = slider(row, { label: "t", min: a, max: b, step: st, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
     plot.draw = p => { p.fill(f, a, t); p.curve(f); p.seg(t, 0, t, f(t), COL.orange, 2.5); p.dot(t, f(t), COL.orange); };
+    t = sl.get(); upd();
+  },
+  between(host, g) {
+    const f = compile(g.e), h = compile(g.e2), { a, b } = g;
+    const sum = t => { const n = 600, d = (t - a) / n; let s = 0; for (let i = 0; i < n; i++) s += Math.abs(f(a + (i + 0.5) * d) - h(a + (i + 0.5) * d)); return s * d; };   // 中点の値による近似
+    let t = a + (b - a) * 0.4;
+    part(host, "note").textContent = "t を動かして, 2つの曲線の間の面積をためよう. 緑は青い曲線が上, 赤は橙の曲線が上の部分.";
+    const row = part(host, "row"), plot = new Plot(host, [...g.x, ...autoY([f, h], a, b, [f(a), f(b), h(a), h(b)])]), out = part(host, "out");
+    const upd = () => { out.textContent = `x = ${num(a, 2)} から t = ${num(t, 2)} までの面積: ${num(sum(t), 3)}`; plot.render(); };
+    const sl = slider(row, { label: "t", min: a, max: b, step: (b - a) / 200, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
+    plot.draw = p => { p.band(f, h, a, t); p.curve(f); p.curve(h, COL.orange); p.seg(t, f(t), t, h(t), COL.gray, 3); };
+    t = sl.get(); upd();
+  },
+  polyline(host, g) {
+    const f = compile(g.e), { a, b } = g, N = [...new Set([1, 2, 3, 4, 6, 8, 12, 20, 50, g.n])].sort((p, q) => p - q);
+    const len = n => { const d = (b - a) / n; let s = 0; for (let i = 0; i < n; i++) s += Math.hypot(d, f(a + (i + 1 === n ? b - a : (i + 1) * d)) - f(a + i * d)); return s; };
+    let n = g.n;
+    const row = part(host, "row"), m = (b - a) * 0.1, plot = new Plot(host, [a - m, b + m, ...autoY([f], a, b, [f(a), f(b)])]), out = part(host, "out");
+    const upd = () => { out.textContent = `線分 ${n} 本の折れ線の長さ: ${num(len(n))}`; plot.render(); };
+    slider(row, { label: "線分の数", min: 0, max: N.length - 1, step: 1, value: N.indexOf(n), show: i => N[i], on: i => { n = N[i]; upd(); } });
+    plot.draw = p => {
+      p.curve(f, COL.main, { width: 4, from: a, to: b });
+      const d = (b - a) / n, X = i => i === n ? b : a + i * d;
+      for (let i = 0; i < n; i++) p.seg(X(i), f(X(i)), X(i + 1), f(X(i + 1)), COL.orange, 2);
+      if (n <= 20) for (let i = 0; i <= n; i++) p.dot(X(i), f(X(i)), COL.orange);
+    };
+    upd();
+  },
+  revolve(host, g) {
+    const f = compile(g.e), h = g.e2 ? compile(g.e2) : () => 0, { a, b } = g;
+    const sum = t => { const n = 1000, d = (t - a) / n; let s = 0; for (let i = 0; i < n; i++) { const x = a + (i + 0.5) * d; s += f(x) ** 2 - h(x) ** 2; } return Math.PI * s * d; };   // 中点の値による近似
+    let t = a + (b - a) * 0.5, R = 0;
+    for (let i = 0; i <= 200; i++) { const y = Math.abs(f(a + (b - a) * i / 200)); if (Number.isFinite(y)) R = Math.max(R, y); }
+    part(host, "note").textContent = "回転体を横から見た図. t を動かして, 切り口(橙)の面積と, そこまでの体積を見よう.";
+    const row = part(host, "row"), m = (b - a) * 0.15, plot = new Plot(host, [a - m, b + m, -R * 1.15, R * 1.15]), out = part(host, "out");
+    const upd = () => { out.textContent = `t = ${num(t, 2)} での切り口の面積: ${num(Math.PI * (f(t) ** 2 - h(t) ** 2), 3)}　x = ${num(a, 2)} から t までの体積: ${num(sum(t), 3)}`; plot.render(); };
+    const sl = slider(row, { label: "t", min: a, max: b, step: (b - a) / 200, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
+    plot.draw = p => {
+      const o = { from: a, to: b };
+      p.band(f, h, a, t); p.band(x => -h(x), x => -f(x), a, t);
+      p.curve(f, COL.main, o); p.curve(x => -f(x), COL.main, { ...o, dash: [6, 4] });
+      if (g.e2) { p.curve(h, COL.red, o); p.curve(x => -h(x), COL.red, { ...o, dash: [6, 4] }); }
+      p.oval(t, f(t), COL.orange); if (g.e2) p.oval(t, h(t), COL.red);
+    };
     t = sl.get(); upd();
   },
   riemann(host, g) {
