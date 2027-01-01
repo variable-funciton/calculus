@@ -9,6 +9,8 @@
   secant : 2点を通る直線を接線に近づける(e, a, h, slope: 微分係数。m, n, r: {f(a+mh)-f(a-nh)}/(rh) を調べるとき)
   deriv  : 接点を動かし, 接線の傾きと導関数のグラフを比べる(e, d, x, t, y: 縦の範囲)
   inverse: もとの関数と逆関数の接線を並べて動かす(e, d, t: もとのグラフの点の x 座標, r: 図の半分の幅, dom: もとの関数の定義域)
+  tangent: 接線を動かす(e, d, t, x。normal: 法線もかく, P: 通ってほしい点, goal: めざす傾き)
+  level  : 直線 y = k を動かして共有点を数える(e, x, lo, hi)
   bisect : 二分法(e, a, b)
   newton : ニュートン法(e, d, x0, x)
   circle : 単位円の角を動かす(angles=[[名前, 最初の値], ...], combos=[[名前, 係数], ...])
