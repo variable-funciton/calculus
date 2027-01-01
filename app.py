@@ -5,8 +5,14 @@ import streamlit as st
 
 st.set_page_config(page_title="微分積分ラボ", page_icon="∫", layout="wide")
 
-# スマートフォン(幅 640px 以下)だけに効く表示の調整。PC の表示は変えない。
+# 表示の調整(スマートフォンは幅 640px 以下)
 st.html("""<style>
+/* 選択肢に分数があるとき, 上下の選択肢と重ならないようにする */
+[data-testid="stRadio"] label:has(.mfrac) { padding-top: .45rem; padding-bottom: .45rem; }
+/* 幅が狭い画面では, 独立した行の数式を = や + の位置で折り返す */
+@media (max-width: 1100px) {
+  .katex-display > .katex { white-space: normal; }
+}
 @media (max-width: 640px) {
   /* 表は表の中だけ横に動かす(ページ全体が横に動くのを防ぐ) */
   [data-testid="stMarkdownContainer"] table { display: block; max-width: 100%; overflow-x: auto; }
@@ -25,7 +31,7 @@ st.html("""<style>
 </style>""")
 
 from common import is_phone  # noqa: E402
-from topics import diff_function, diff_limit, ex_limit  # noqa: E402
+from topics import diff_function, diff_function_extra, diff_limit, ex_function, ex_limit  # noqa: E402
 
 # 科目 → 章 → 節 → [(項の名前, 描画する関数)](教科書の目次の順。None は準備中)
 CURRICULUM = {
@@ -33,8 +39,10 @@ CURRICULUM = {
         "1章 微分法": {
             "1 関数の極限と導関数": [
                 ("1. 関数とその性質", diff_function.tab_function),
+                ("1+. 関数の補足(代入・値域・偶奇・平行移動)", diff_function_extra.tab_extra),
+                ("演習(関数とその性質)", ex_function.tab),
                 ("2. 関数の極限", diff_limit.tab_limit),
-                ("演習(関数と極限)", ex_limit.tab),
+                ("演習(関数の極限)", ex_limit.tab),
                 ("3. 微分係数", None),
                 ("4. 導関数", None),
                 ("5. 導関数の性質", None),
@@ -96,11 +104,16 @@ CURRICULUM = {
                 ("2. 極座標による図形", None),
                 ("3. 広義積分", None),
                 ("4. 変化率と積分", None),
-                ("コラム ニュートンとケプラー", None),
+                ("コラム ニュートンによるケプラーの3法則の証明", None),
             ],
         },
     },
 }
+
+
+def esc(name):
+    """箇条書きの中で「1. 」が番号つきリストとみなされて字下げされるのを防ぐ"""
+    return name.replace(". ", "\\. ", 1)
 
 
 def ready(items):
@@ -136,7 +149,7 @@ with st.sidebar:
         chapter = st.radio("章", list(opened), key=f"nav_ch_{course}")
         section = st.radio("節", list(opened[chapter]), key=f"nav_sec_{course}_{chapter}")
     st.divider()
-    st.caption("スライダーを動かして, 式とグラフの変化を観察しよう. 各ページの最後に練習問題があります.")
+    st.caption("スライダーを動かして, 式とグラフの変化を観察しよう. 各ページの最後に練習問題があります. 「+」のついた項は補足です.")
     if is_phone():
         st.caption("画面に入りきらない数式や表は, 指で横に動かすと続きが見えます.")
 
@@ -153,7 +166,7 @@ if course == "ホーム":
                 st.subheader(ch)
                 for sec, items in secs.items():
                     st.markdown(f"**{sec}**")
-                    st.markdown("\n".join(f"- {name}" if fn else f"- :gray[{name}]" for name, fn in items))
+                    st.markdown("\n".join(f"- {esc(name)}" if fn else f"- :gray[{esc(name)}]" for name, fn in items))
 else:
     items = opened[chapter][section]
     st.title(chapter)
