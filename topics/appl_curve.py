@@ -1,5 +1,6 @@
 """数学IIA 2章 2節 1. 高次導関数, 2. 曲線の凹凸, 3. いろいろな関数のグラフ"""
 import math
+import re
 
 import numpy as np
 import plotly.graph_objects as go
@@ -11,31 +12,39 @@ from topics.appl_extrema import _runs
 E = math.e
 
 
+# 曲がった矢印: (増加, 下に凸) → (app.py の CSS のクラス, 読み上げ用の説明)
+ARROWS = {(False, True): ("lb", "減少, 下に凸"), (True, False): ("lt", "増加, 上に凸"), (True, True): ("rb", "増加, 下に凸"), (False, False): ("rt", "減少, 上に凸")}
+
+
 def curve_table(xs, s1, s2, vals, left=True, right=True):
-    """凹凸まで入れた増減表の TeX。xs: 区切りの x, s1, s2: 区間ごとの f', f'' の符号, vals: [(f', f'', f の値), ...](TeX)
-    矢印の上の ∪ は下に凸, ∩ は上に凸"""
+    """凹凸まで入れた増減表(Markdown)。xs: 区切りの x, s1, s2: 区間ごとの f', f'' の符号, vals: [(f', f'', f の値), ...](TeX)
+    KaTeX では曲がった矢印がかけないので, 表は HTML にし, 矢印は CSS の図でかく。表示は show_table で行う"""
     rows = [[], [], [], []]
     k = 0
 
     def gap():
         nonlocal k
-        rows[0].append(r"\cdots")
-        rows[1].append("+" if s1[k] > 0 else "-")
-        rows[2].append("+" if s2[k] > 0 else "-")
-        rows[3].append(rf"\overset{{{chr(92)}{'cup' if s2[k] > 0 else 'cap'}}}{{{chr(92)}{'nearrow' if s1[k] > 0 else 'searrow'}}}")
+        up, cup = s1[k] > 0, s2[k] > 0
+        c, t = ARROWS[up, cup]
+        for r, v in zip(rows, (r"$\cdots$", "$+$" if up else "$-$", "$+$" if cup else "$-$", f'<span class="cv {c}" role="img" aria-label="{t}" title="{t}"></span>')):
+            r.append(v)
         k += 1
     if left:
         gap()
     for i, x in enumerate(xs):
         for r, v in zip(rows, (x, *vals[i])):
-            r.append(v)
+            r.append("$" + re.sub(r"^(-?)\\frac", r"\1\\dfrac", v) + "$")
         if i < len(xs) - 1 or right:
             gap()
-    head = ("x", "f'(x)", "f''(x)", r"\rule{0pt}{1.9em}f(x)")      # \rule は, ∪ や ∩ が罫線に触れないための高さ
-    return (rf"\begin{{array}}{{c|{'c' * len(rows[0])}}}" + r"\\\hline ".join(h + "&" + "&".join(r) for h, r in zip(head, rows)) + r"\end{array}")
+    lines = [f"| ${h}$ | " + " | ".join(r) + " |" for h, r in zip(("x", "f'(x)", "f''(x)", "f(x)"), rows)]
+    return "\n".join([lines[0], "|" + ":-:|" * (len(rows[0]) + 1), *lines[1:]])
 
 
-TABLE_NOTE = "表の矢印の上の記号は, ∪ が下に凸, ∩ が上に凸を表す. 教科書では, 曲がった矢印で表している."
+def show_table(t):
+    st.markdown(t, unsafe_allow_html=True)
+
+
+TABLE_NOTE = "曲がった矢印は, 増減と凹凸をまとめて表している."
 
 
 def _line(x, y, name=None, color=C1, width=3, dash="solid"):
@@ -208,7 +217,7 @@ def _cc_examples():
     st.subheader("凹凸の調べ方")
     with st.container(border=True):
         st.markdown("**例1** $f(x)=x^3-6x^2+9x+2$. $f'(x)=3(x-1)(x-3)$, $f''(x)=6(x-2)$ より")
-        st.latex(curve_table(["1", "2", "3"], [1, -1, -1, 1], [-1, -1, 1, 1], [("0", "-", "6"), ("-", "0", "4"), ("0", "+", "2")]))
+        show_table(curve_table(["1", "2", "3"], [1, -1, -1, 1], [-1, -1, 1, 1], [("0", "-", "6"), ("-", "0", "4"), ("0", "+", "2")]))
         st.caption(TABLE_NOTE)
         st.markdown("$x<2$ で上に凸, $2<x$ で下に凸. 変曲点は $(2,\\ 4)$.")
     with st.container(border=True):
@@ -341,7 +350,7 @@ def _gr_figure():
     else:
         if "memo" in g:
             st.markdown(g["memo"])
-        st.latex(g["table"])
+        show_table(g["table"])
         st.caption(TABLE_NOTE + " 「/」は, 定義されないことを表す.")
     st.caption("次の段階へ進む前に, 点と漸近線だけからグラフの形を予想して, ノートにかいてみよう.")
 
@@ -351,7 +360,7 @@ def _gr_example():
     with st.container(border=True):
         st.markdown("**例** $f(x)=\\dfrac{x^2}{x^2+3}$. 定義域は実数全体で, 偶関数である. $f(x)=1-\\dfrac{3}{x^2+3}$ と変形してから微分すると")
         st.latex(r"f'(x)=\frac{6x}{(x^2+3)^2},\qquad f''(x)=\frac{18(1-x^2)}{(x^2+3)^3}")
-        st.latex(curve_table(["-1", "0", "1"], [-1, -1, 1, 1], [-1, 1, 1, -1], [("-", "0", r"\frac14"), ("0", "+", "0"), ("+", "0", r"\frac14")]))
+        show_table(curve_table(["-1", "0", "1"], [-1, -1, 1, 1], [-1, 1, 1, -1], [("-", "0", r"\frac14"), ("0", "+", "0"), ("+", "0", r"\frac14")]))
         st.markdown("$x=0$ で極小値 $0$, 変曲点は $\\left(\\pm 1,\\ \\dfrac14\\right)$. $x\\to\\pm\\infty$ で $f(x)\\to 1$ なので, 漸近線は $y=1$.")
     st.info("分子の次数が分母の次数以上のときは, 割り算をして「整式+分数式」の形にすると, 極限が読みとりやすく, 微分も簡単になる.")
 
@@ -427,7 +436,7 @@ def _ob_example():
     with st.container(border=True):
         st.markdown("**例** $f(x)=\\dfrac{x^2}{x-1}$. 定義域は $x\\neq 1$. 分子を分母で割ると")
         st.latex(r"f(x)=x+1+\frac{1}{x-1},\qquad f'(x)=\frac{x(x-2)}{(x-1)^2},\qquad f''(x)=\frac{2}{(x-1)^3}")
-        st.latex(curve_table(["0", "1", "2"], [1, -1, -1, 1], [-1, -1, 1, 1], [("0", "-", "0"), ("/", "/", "/"), ("0", "+", "4")]))
+        show_table(curve_table(["0", "1", "2"], [1, -1, -1, 1], [-1, -1, 1, 1], [("0", "-", "0"), ("/", "/", "/"), ("0", "+", "4")]))
         st.markdown("$x=0$ で極大値 $0$, $x=2$ で極小値 $4$. $x\\to 1\\pm 0$ で $f(x)\\to\\pm\\infty$ (複号同順), $x\\to\\pm\\infty$ で $f(x)-(x+1)\\to 0$ なので, 漸近線は $x=1$ と $y=x+1$.")
 
 

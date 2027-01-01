@@ -19,7 +19,7 @@ button { font: inherit; color: inherit; background: #fff; border: 1px solid #9aa
 button:hover { border-color: var(--blue); }
 button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #8fc1e6; outline-offset: 2px; }
 .chs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .5rem; margin: .8rem 0; }
-.ch { text-align: left; padding: .55rem .8rem; overflow-x: auto; }
+.ch { position: relative; z-index: 1; text-align: left; padding: .55rem .8rem; overflow-x: auto; }
 .ch.ok { border: 2px solid var(--green); background: #eef7ee; }
 .ch.ng { border: 2px solid var(--red); background: #fdf0f0; }
 .right { color: var(--green); font-weight: bold; }
