@@ -31,7 +31,7 @@ def curve_table(xs, s1, s2, vals, left=True, right=True):
             r.append(v)
         if i < len(xs) - 1 or right:
             gap()
-    head = ("x", "f'(x)", "f''(x)", "f(x)")
+    head = ("x", "f'(x)", "f''(x)", r"\rule{0pt}{1.9em}f(x)")      # \rule は, ∪ や ∩ が罫線に触れないための高さ
     return (rf"\begin{{array}}{{c|{'c' * len(rows[0])}}}" + r"\\\hline ".join(h + "&" + "&".join(r) for h, r in zip(head, rows)) + r"\end{array}")
 
 
