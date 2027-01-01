@@ -1,0 +1,270 @@
+"use strict";
+const MATH = { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false };
+const COL = { main: "#1f77b4", red: "#d62728", green: "#2ca02c", orange: "#e07b00", gray: "#7a8794", grid: "#e6ebf0" };
+const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+
+function startMath() {
+  if (window.renderMathInElement) renderMathInElement(document.body, MATH);
+  else document.getElementById("offline").hidden = false;
+}
+
+// ---------------------------------------------------------------- 答え合わせ
+const firstTry = new Map();
+$$(".q").forEach((q, i) => {
+  const ok = q.dataset.ok;
+  $$(".ch", q).forEach(b => b.addEventListener("click", () => {
+    const good = b.dataset.k === ok;
+    if (!firstTry.has(i)) firstTry.set(i, good);
+    $$(".ch", q).forEach(c => { c.classList.remove("ok", "ng"); c.setAttribute("aria-pressed", c === b); });
+    b.classList.add(good ? "ok" : "ng");
+    q.querySelector(".right").hidden = !good;
+    $$(".why", q).forEach(w => { w.hidden = good || w.dataset.k !== b.dataset.k; });
+    const right = [...firstTry.values()].filter(Boolean).length;
+    document.getElementById("score").textContent = `${$$(".q").length}問中 ${firstTry.size}問に解答, 1回目で正解 ${right}問`;
+  }));
+  const hb = q.querySelector(".hb"), sb = q.querySelector(".sb"), sol = q.querySelector(".sol");
+  if (hb) hb.addEventListener("click", () => {
+    const rest = $$(".hint[hidden]", q);
+    if (rest.length) rest[0].hidden = false;
+    if (rest.length <= 1) hb.disabled = true; else hb.textContent = "次のヒントを見る";
+  });
+  sb.addEventListener("click", () => { sol.hidden = !sol.hidden; sb.textContent = sol.hidden ? "解答を見る" : "解答を閉じる"; });
+});
+document.getElementById("print").addEventListener("click", () => window.print());
+
+// ---------------------------------------------------------------- グラフ
+function compile(expr, names = ["x"]) {
+  return new Function(...names, `const {sqrt,sin,cos,tan,log,exp,PI}=Math, Abs=Math.abs; return ${expr};`);
+}
+const num = (v, d = 4) => !Number.isFinite(v) ? "なし" : (Object.is(v, -0) || Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "").replace("-", "−");
+const piText = v => `${num(v, 2)} (${num(v * 180 / Math.PI, 0)}°)`;
+
+function niceStep(span, count) {
+  const raw = span / count, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p;
+  return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
+}
+
+// 値の分布から縦の範囲を決める(漸近線のある関数では, 大きすぎる値を切る)
+function autoY(fs, x0, x1, must = []) {
+  const ys = [];
+  for (const f of fs) for (let i = 0; i <= 400; i++) { const y = f(x0 + (x1 - x0) * i / 400); if (Number.isFinite(y)) ys.push(y); }
+  ys.sort((a, b) => a - b);
+  const pts = must.filter(Number.isFinite);
+  let lo = Math.min(ys[Math.floor(ys.length * 0.04)] ?? -1, ...pts), hi = Math.max(ys[Math.ceil(ys.length * 0.96) - 1] ?? 1, ...pts);
+  if (hi - lo < 1e-6) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.18;
+  return [lo - pad, hi + pad];
+}
+
+class Plot {
+  constructor(host, view, { equal = false, pi = false } = {}) {
+    this.host = host; this.home = view.slice(); this.view = view.slice(); this.equal = equal; this.pi = pi; this.draw = () => {};
+    this.cv = document.createElement("canvas");
+    this.cv.setAttribute("role", "img"); this.cv.setAttribute("aria-label", "グラフ");
+    host.append(this.cv);
+    this.cx = this.cv.getContext("2d");
+    new ResizeObserver(() => this.render()).observe(this.cv);
+    if (!equal) {
+      let drag = null;
+      this.cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY, this.view.slice()]; this.cv.setPointerCapture(e.pointerId); });
+      this.cv.addEventListener("pointermove", e => {
+        if (!drag) return;
+        const [a, b, c, d] = drag[2], dx = (e.clientX - drag[0]) / this.w * (b - a), dy = (e.clientY - drag[1]) / this.h * (d - c);
+        this.view = [a - dx, b - dx, c + dy, d + dy]; this.render();
+      });
+      for (const ev of ["pointerup", "pointercancel"]) this.cv.addEventListener(ev, () => { drag = null; });
+      const row = document.createElement("div"); row.className = "row";
+      for (const [name, fn] of [["拡大", () => this.zoom(0.7)], ["縮小", () => this.zoom(1 / 0.7)], ["もとの範囲", () => { this.view = this.home.slice(); this.render(); }]]) {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.onclick = fn; row.append(b);
+      }
+      host.append(row);
+    }
+  }
+  zoom(k) {
+    const [a, b, c, d] = this.view, mx = (a + b) / 2, my = (c + d) / 2;
+    this.view = [mx - (mx - a) * k, mx + (b - mx) * k, my - (my - c) * k, my + (d - my) * k]; this.render();
+  }
+  setHome(v) { this.home = v.slice(); this.view = v.slice(); this.render(); }
+  X(x) { return (x - this.v[0]) / (this.v[1] - this.v[0]) * this.w; }
+  Y(y) { return (this.v[3] - y) / (this.v[3] - this.v[2]) * this.h; }
+  render() {
+    const r = this.cv.getBoundingClientRect();
+    if (!r.width) return;
+    const k = window.devicePixelRatio || 1;
+    this.w = r.width; this.h = r.height;
+    this.cv.width = Math.round(r.width * k); this.cv.height = Math.round(r.height * k);
+    this.v = this.view.slice();
+    if (this.equal) { const half = (this.v[3] - this.v[2]) / 2 * this.w / this.h; this.v[0] = -half; this.v[1] = half; }
+    const c = this.cx; c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, this.w, this.h);
+    this.axes(); this.draw(this);
+  }
+  axes() {
+    const c = this.cx, [a, b, lo, hi] = this.v;
+    c.font = "12px sans-serif"; c.lineWidth = 1;
+    const sx = this.pi && b - a < 30 ? (b - a > 7 ? Math.PI / 1 : Math.PI / 2) : niceStep(b - a, Math.max(4, this.w / 90)), sy = niceStep(hi - lo, 6);
+    const ax = Math.min(Math.max(this.Y(0), 0), this.h), ay = Math.min(Math.max(this.X(0), 0), this.w);
+    const line = (x0, y0, x1, y1, col) => { c.strokeStyle = col; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); };
+    c.fillStyle = COL.gray;
+    for (let i = Math.ceil(a / sx); i * sx <= b; i++) {
+      line(this.X(i * sx), 0, this.X(i * sx), this.h, COL.grid);
+      if (i === 0) continue;
+      let t = num(i * sx, 6);
+      if (this.pi && b - a < 30) { const h = Math.round(i * sx / (Math.PI / 2)), s = h < 0 ? "−" : "", m = Math.abs(h); t = m % 2 ? `${s}${m === 1 ? "" : m}π/2` : `${s}${m === 2 ? "" : m / 2}π`; }
+      const px = this.X(i * sx), half = c.measureText(t).width / 2;
+      if (px < half + 2 || px > this.w - half - 2) continue;
+      c.textAlign = "center"; c.fillText(t, px, Math.min(ax + 14, this.h - 4));
+    }
+    for (let i = Math.ceil(lo / sy); i * sy <= hi; i++) {
+      line(0, this.Y(i * sy), this.w, this.Y(i * sy), COL.grid);
+      if (i === 0) continue;
+      const right = ay > 40; c.textAlign = right ? "right" : "left";
+      if (this.Y(i * sy) < 8 || this.Y(i * sy) > this.h - 8) continue;
+      c.fillText(num(i * sy, 6), ay + (right ? -5 : 5), this.Y(i * sy) + 4);
+    }
+    if (lo <= 0 && hi >= 0) line(0, ax, this.w, ax, "#4a5763");
+    if (a <= 0 && b >= 0) line(ay, 0, ay, this.h, "#4a5763");
+  }
+  curve(f, col = COL.main, { width = 2.5, dash = [], from = -Infinity, to = Infinity } = {}) {
+    const c = this.cx, [a, b, lo, hi] = this.v, n = Math.round(this.w * 2), H = hi - lo;
+    c.save(); c.strokeStyle = col; c.lineWidth = width; c.setLineDash(dash); c.beginPath();
+    let prev = null;
+    for (let i = 0; i <= n; i++) {
+      const x = a + (b - a) * i / n, y = x < from || x > to ? NaN : f(x);
+      if (!Number.isFinite(y)) { prev = null; continue; }
+      const yy = Math.max(lo - 3 * H, Math.min(hi + 3 * H, y));
+      // 漸近線や, とびのあるところでは線をつながない
+      const jump = prev !== null && (Math.abs(yy - prev) > H || Math.abs(y - prev) > 0.02 * H && Math.abs(f(x - (b - a) / n * 0.5) - (y + prev) / 2) > 0.45 * Math.abs(y - prev));
+      if (prev === null || jump) c.moveTo(this.X(x), this.Y(yy)); else c.lineTo(this.X(x), this.Y(yy));
+      prev = yy;
+    }
+    c.stroke(); c.restore();
+  }
+  seg(x0, y0, x1, y1, col, width = 1.5, dash = []) {
+    const c = this.cx; c.save(); c.strokeStyle = col; c.lineWidth = width; c.setLineDash(dash);
+    c.beginPath(); c.moveTo(this.X(x0), this.Y(y0)); c.lineTo(this.X(x1), this.Y(y1)); c.stroke(); c.restore();
+  }
+  dot(x, y, col, open = false) {
+    if (!Number.isFinite(y)) return;
+    const c = this.cx; c.beginPath(); c.arc(this.X(x), this.Y(y), 6, 0, 7); c.fillStyle = open ? "#fff" : col; c.fill();
+    c.lineWidth = 2; c.strokeStyle = col; c.stroke();
+  }
+}
+
+function slider(host, { label, min, max, step, value, show, on }) {
+  const l = document.createElement("label"), s = document.createElement("span"), r = document.createElement("input");
+  Object.assign(r, { type: "range", min, max, step }); r.value = value;
+  const put = () => { s.textContent = `${label} = ${show(+r.value)}`; };
+  r.addEventListener("input", () => { put(); on(+r.value); });
+  put(); l.append(s, r); host.append(l);
+  return { get: () => +r.value };
+}
+function part(host, cls) { const d = document.createElement("div"); d.className = cls; host.append(d); return d; }
+
+const KINDS = {
+  near(host, g) {
+    const f = compile(g.e), H = [1, 0.5, 0.2, 0.1, 0.05, 0.01, 0.001];
+    let h = H[0];
+    const lim = s => f(g.a + s * 1e-5);
+    const view = [g.a - 4, g.a + 4, ...autoY([f], g.a - 2, g.a + 2, [lim(1), lim(-1)])];
+    const row = part(host, "row"), plot = new Plot(host, view), out = part(host, "out");
+    const upd = () => {
+      out.textContent = [[-1, "左"], [1, "右"]].filter(([s]) => !g.side || s === g.side)
+        .map(([s, n]) => `${n}: x = ${num(g.a + s * h)} のとき ${num(f(g.a + s * h), 5)}`).join("　");
+      plot.render();
+    };
+    slider(row, { label: `${num(g.a)} からの距離`, min: 0, max: H.length - 1, step: 1, value: 0, show: i => H[i], on: i => { h = H[i]; upd(); } });
+    plot.draw = p => {
+      p.curve(x => Math.abs(x - g.a) < 1e-9 ? NaN : f(x));
+      for (const s of [-1, 1]) p.dot(g.a, lim(s), COL.main, true);
+      if (g.side !== 1) p.dot(g.a - h, f(g.a - h), COL.green);
+      if (g.side !== -1) p.dot(g.a + h, f(g.a + h), COL.red);
+    };
+    upd();
+  },
+  far(host, g) {
+    const f = compile(g.e), s = g.sign, E = [10, 20, 50, 100, 500, 1000, 10000];
+    let M = E[0];
+    const L = f(s * 1e6);
+    const range = () => { const near = [s * M / 10, s * M].sort((a, b) => a - b); const y = autoY([f], ...near, [L, 0]); return s > 0 ? [-0.08 * M, M * 1.05, ...y] : [-M * 1.05, 0.08 * M, ...y]; };
+    const row = part(host, "row"), plot = new Plot(host, range()), out = part(host, "out");
+    const upd = () => { out.textContent = `x = ${num(s * M, 0)} のとき ${num(f(s * M), 5)}`; plot.setHome(range()); };
+    slider(row, { label: "x の端", min: 0, max: E.length - 1, step: 1, value: 0, show: i => num(s * E[i], 0), on: i => { M = E[i]; upd(); } });
+    plot.draw = p => { p.curve(f); p.dot(s * M, f(s * M), COL.red); };
+    upd();
+  },
+  trace(host, g) {
+    const fs = g.fs.map(([e]) => compile(e)), cols = [COL.main, COL.orange];
+    let k = 0, t = g.t;
+    const viewOf = i => [...g.x, ...(g.y || autoY(g.overlay ? fs : [fs[i]], ...g.x, [0]))];
+    if (g.choose) {
+      const row = part(host, "row");
+      g.fs.forEach(([, tex], i) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = `$${tex}$`; if (!i) b.className = "on";
+        b.onclick = () => { k = i; $$("button", row).forEach(c => c.classList.toggle("on", c === b)); plot.setHome(viewOf(i)); upd(); };
+        row.append(b);
+      });
+      if (window.renderMathInElement) renderMathInElement(row, MATH);
+    }
+    const row = part(host, "row"), plot = new Plot(host, viewOf(0), { pi: g.pi }), out = part(host, "out");
+    const upd = () => {
+      const f = fs[k];
+      out.textContent = g.overlay ? `青(太線, もとの式): ${num(fs[0](t))}　橙(破線, 正解の式): ${num(fs[1](t))}`
+        : g.sym ? `f(${num(t, 2)}) = ${num(f(t))}　f(${num(-t, 2)}) = ${num(f(-t))}` : `x = ${num(t, 2)} のとき ${num(f(t))}`;
+      plot.render();
+    };
+    const [lo, hi] = g.dom || (g.sym ? [0, g.x[1]] : g.x);
+    const sl = slider(row, { label: g.var || "x", min: lo, max: hi, step: (hi - lo) / 200, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
+    plot.draw = p => {
+      if (g.overlay) { p.curve(fs[0], COL.main, { width: 6 }); p.curve(fs[1], COL.orange, { dash: [7, 5] }); p.dot(t, fs[0](t), COL.red); return; }
+      const f = fs[k];
+      if (g.dom) { p.curve(f, COL.gray, { width: 1.5, dash: [4, 4] }); p.curve(f, COL.main, { width: 4, from: g.dom[0], to: g.dom[1] }); p.seg(0, f(t), t, f(t), COL.red, 1.5, [4, 4]); }
+      else p.curve(f, cols[0]);
+      if (g.sym) p.dot(-t, f(-t), COL.green);
+      p.dot(t, f(t), COL.red);
+    };
+    t = sl.get();                                 // 目盛りに丸めた値にそろえる
+    upd();
+  },
+  params(host, g) {
+    const names = g.params.map(p => p.name), F = compile(g.curve, ["x", ...names]), val = g.params.map(p => p.init);
+    const base = g.base && compile(g.base);
+    part(host, "note").textContent = g.note;
+    const row = part(host, "row"), plot = new Plot(host, g.view, { pi: g.pi });
+    g.params.forEach((p, i) => slider(row, { label: p.name, min: p.min, max: p.max, step: p.step, value: p.init, show: v => p.pi ? piText(v) : num(v, 2), on: v => { val[i] = v; plot.render(); } }));
+    plot.draw = p => {
+      if (base) p.curve(base, COL.main, { width: 6 });
+      p.curve(x => F(x, ...val), COL.orange, base ? { dash: [7, 5] } : {});
+      if (g.target) p.dot(...g.target, COL.red, true);
+    };
+  },
+  circle(host, g) {
+    const a = g.angles.map(x => x[1]), cols = g.combos.length === 1 ? [COL.red] : g.combos.length === 2 ? [COL.main, COL.red] : [COL.main, COL.green, COL.red];
+    const row = part(host, "row"), plot = new Plot(host, [-1.25, 1.25, -1.25, 1.25], { equal: true }), out = part(host, "out");
+    const ang = co => co.reduce((s, c, i) => s + c * a[i], 0);
+    const upd = () => {
+      out.replaceChildren(...g.combos.map(([n, co], i) => {
+        const t = ang(co), d = document.createElement("div"); d.style.color = cols[i];
+        d.textContent = `${n}: cos = ${num(Math.cos(t), 3)}, sin = ${num(Math.sin(t), 3)}, tan = ${Math.abs(Math.cos(t)) < 1e-4 ? "なし" : num(Math.tan(t), 3)}`; return d;
+      }));
+      plot.render();
+    };
+    g.angles.forEach(([n, v], i) => slider(row, { label: n, min: 0, max: 6.28, step: 0.001, value: v, show: piText, on: t => { a[i] = t; upd(); } }));
+    plot.draw = p => {
+      const c = p.cx; c.strokeStyle = COL.gray; c.lineWidth = 1.5; c.beginPath(); c.arc(p.X(0), p.Y(0), p.X(1) - p.X(0), 0, 7); c.stroke();
+      g.combos.forEach(([n, co], i) => {
+        const t = ang(co), x = Math.cos(t), y = Math.sin(t);
+        p.seg(x, 0, x, y, cols[i], 1.5, [4, 4]); p.seg(0, 0, x, y, cols[i], 3); p.dot(x, y, cols[i]);
+        c.fillStyle = cols[i]; c.font = "bold 15px sans-serif"; c.textAlign = "center"; c.fillText(n, p.X(x * 1.14), p.Y(y * 1.14) + 5);
+      });
+    };
+    upd();
+  },
+};
+
+$$("details.graph").forEach(d => d.addEventListener("toggle", () => {
+  const host = d.querySelector(".g");
+  if (!d.open || host.dataset.ready) return;
+  host.dataset.ready = "1";
+  const g = GRAPHS[+host.dataset.i];
+  KINDS[g.kind](host, g);
+}));

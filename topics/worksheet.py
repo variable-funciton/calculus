@@ -1,0 +1,71 @@
+"""ダウンロード用の演習ページ(HTML 1ファイル)。答え合わせ・ヒント・動かせるグラフつき。印刷するとプリントになる。
+
+グラフの種類(Problem.graph の kind)。式は Python と JavaScript の両方で読める書き方(x**2, sqrt(x), Abs(x) など)にする。
+  near   : x → a の極限。a からの距離 h を動かす(e, a, side)
+  far    : x → ±∞ の極限。図の端を動かす(e, sign)
+  trace  : グラフの上の点を動かす(fs=[[式, TeX], ...], x=[左, 右], t=最初の値。choose: 関数を切りかえる, sym: −x の点も出す,
+           overlay: 全部重ねる, dom: 定義域, y: 縦の範囲)
+  params : 曲線の定数を動かす(curve, params, view。base: 目標の曲線, target: 目標の点)
+  circle : 単位円の角を動かす(angles=[[名前, 最初の値], ...], combos=[[名前, 係数], ...])
+"""
+import html
+import json
+import re
+from pathlib import Path
+
+LABELS = ["(1)", "(2)", "(3)", "(4)"]
+KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist"
+
+
+def para(s):
+    """Markdown の文(数式は $..$, $$..$$)→ HTML の段落"""
+    s = re.sub(r"\s*(\$\$.+?\$\$)[ \t]*\n?", r"\n\n\1\n\n", s, flags=re.S).replace("**", "")
+    return "".join(f"<p>{html.escape(x.strip())}</p>" for x in re.split(r"\n{2,}", s) if x.strip())
+
+
+def _question(i, p):
+    ok = [c.correct for c in p.choices].index(True)
+    buttons = "".join(f'<button type="button" class="ch" data-k="{k}" aria-pressed="false">{LABELS[k]}&ensp;${html.escape(c.tex)}$</button>'
+                      for k, c in enumerate(p.choices))
+    whys = "".join(f'<div class="why" data-k="{k}" hidden>{para("不正解. " + c.why)}</div>' for k, c in enumerate(p.choices) if not c.correct)
+    hints = "".join(f'<div class="hint" hidden>{para(f"ヒント{j}: {h}")}</div>' for j, h in enumerate(p.hints, 1))
+    graph = (f'<details class="graph"><summary>グラフを動かして確かめる</summary><div class="g" data-i="{i - 1}"></div></details>'
+             if p.graph else "")
+    return f"""<section class="q" data-ok="{ok}">
+<h2><span class="n">{i}</span>{html.escape(p.title)}<small>{p.level}</small></h2>
+{para(p.statement)}
+<div class="chs">{buttons}</div>
+<div class="right" hidden><p>正解!</p></div>{whys}{hints}
+<div class="tools">{'<button type="button" class="hb">ヒントを見る</button>' if p.hints else ''}<button type="button" class="sb">解答を見る</button></div>
+<div class="sol" hidden><p>答: {LABELS[ok]} ${html.escape(p.choices[ok].tex)}$</p>{''.join(para(s) for s in p.solution)}</div>
+{graph}<div class="space"></div>
+</section>"""
+
+
+def _answer(i, p):
+    ok = [c.correct for c in p.choices].index(True)
+    return (f'<div class="a"><p><span class="n">{i}</span>答: {LABELS[ok]} ${html.escape(p.choices[ok].tex)}$</p>'
+            + "".join(para(s) for s in p.solution) + "</div>")
+
+
+def worksheet_html(problems, title, seed, course):
+    here = Path(__file__).with_name("worksheet_assets")
+    data = json.dumps([p.graph for p in problems], ensure_ascii=False).replace("<", "\\u003c")
+    return f"""<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(f'{course.name} {title} 演習 {seed}')}</title>
+<link rel="stylesheet" href="{KATEX}/katex.min.css">
+<style>
+{(here / 'worksheet.css').read_text(encoding='utf-8')}</style></head><body>
+<header><h1>{html.escape(f'{course.name} {title} 演習')}</h1>
+<p class="meta">セット番号 {seed}<span class="name">{course.grade}年　　　科　　　番　氏名　　　　　　　　　　　</span></p>
+<div class="bar"><span id="score">答えを選ぶと, すぐに正誤がわかります.</span><button type="button" id="print">印刷する</button></div>
+<p id="offline" hidden>数式を表示できませんでした. インターネットにつないで, 開きなおしてください.</p></header>
+<main>{''.join(_question(i, p) for i, p in enumerate(problems, 1))}</main>
+<section class="answers"><h1>解答・解説</h1>{''.join(_answer(i, p) for i, p in enumerate(problems, 1))}</section>
+<script>const GRAPHS = {data};
+{(here / 'worksheet.js').read_text(encoding='utf-8')}</script>
+<script src="{KATEX}/katex.min.js"></script>
+<script src="{KATEX}/contrib/auto-render.min.js"></script>
+<script>startMath();</script>
+</body></html>"""

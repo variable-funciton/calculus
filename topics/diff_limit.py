@@ -26,7 +26,7 @@ FAR = {
 
 def near_table(f, a, k):
     """a から距離 STEPS[0..k] の点での値の表(Markdown)"""
-    rows = ["| 距離 $h$ | $f(a-h)$ | $f(a+h)$ |", "|---|---|---|"]
+    rows = ["| $h$ | 左 $f(a-h)$ | 右 $f(a+h)$ |", "|---|---|---|"]
     rows += [f"| ${h:g}$ | ${float(f(a - h)):.5f}$ | ${float(f(a + h)):.5f}$ |" for h in STEPS[:k + 1]]
     return "\n".join(rows)
 
@@ -42,8 +42,6 @@ def _meaning():
         name = st.radio("関数 $f(x)$", list(NEAR), key="lm_near_f")
         f, a, lo, hi, R, L = NEAR[name]
         h = st.select_slider("$a$ からの距離 $h$", STEPS, value=0.5, key="lm_near_h")
-        st.markdown(f"$a={a:g}$ のとき")
-        st.markdown(near_table(f, a, STEPS.index(h)))
     with c2:
         gap = 1e-6
         fig = go.Figure()
@@ -56,6 +54,8 @@ def _meaning():
         fig.add_trace(go.Scatter(x=[a + h], y=[float(f(a + h))], mode="markers", marker=dict(color=C2, size=11), name="右から近づく点"))
         layout(fig, height=420, xlab="x", ylab="y")
         show(fig, key="lm_near_fig")
+    st.markdown(f"$a={a:g}$ からの距離 $h$ と, 左右の点での値")
+    st.markdown(near_table(f, a, STEPS.index(h)))
     if R == L:
         st.success(f"左からも右からも ${R:g}$ に近づくので, 極限値は ${R:g}$ である.")
     else:
@@ -66,8 +66,10 @@ def _rules():
     st.subheader("極限値の性質")
     st.markdown("極限値 $\\displaystyle\\lim_{x\\to a}f(x)=\\alpha$, $\\displaystyle\\lim_{x\\to a}g(x)=\\beta$ が**どちらもある**とき, 次が成り立つ.")
     st.latex(r"""\begin{aligned}
-&\lim_{x\to a}\{f(x)\pm g(x)\}=\alpha\pm\beta,\qquad \lim_{x\to a}c\,f(x)=c\,\alpha\ \ (c\ \text{は定数})\\
-&\lim_{x\to a}f(x)\,g(x)=\alpha\beta,\qquad \lim_{x\to a}\frac{f(x)}{g(x)}=\frac{\alpha}{\beta}\ \ (\beta\neq 0)
+&\lim_{x\to a}\{f(x)\pm g(x)\}=\alpha\pm\beta\\
+&\lim_{x\to a}c\,f(x)=c\,\alpha\quad (c\ \text{は定数})\\
+&\lim_{x\to a}f(x)\,g(x)=\alpha\beta\\
+&\lim_{x\to a}\frac{f(x)}{g(x)}=\frac{\alpha}{\beta}\quad (\beta\neq 0)
 \end{aligned}""")
     st.markdown("整式や, 分母が $0$ にならないところの分数式では, $x=a$ を代入した値が極限値になる. たとえば "
                 "$\\displaystyle\\lim_{x\\to 2}(x^2+3x)=4+6=10$.")
@@ -76,14 +78,13 @@ def _rules():
 def _zero_over_zero():
     st.subheader("代入すると分母も分子も 0 になる場合")
     st.markdown("$x\\to a$ では $x\\neq a$ なので, 共通の因数 $x-a$ で**約分してから**代入する.")
-    t1, t2 = st.columns(2)
-    with t1:
+    with st.container(border=True):
         st.markdown("**例1** 因数分解して約分する")
         st.latex(r"""\begin{aligned}
 \lim_{x\to 1}\frac{x^2+x-2}{x^2-1}&=\lim_{x\to 1}\frac{(x-1)(x+2)}{(x-1)(x+1)}\\
 &=\lim_{x\to 1}\frac{x+2}{x+1}=\frac{3}{2}
 \end{aligned}""")
-    with t2:
+    with st.container(border=True):
         st.markdown("**例2** 分子を有理化して約分する")
         st.latex(r"""\begin{aligned}
 \lim_{x\to 1}\frac{\sqrt{x+3}-2}{x-1}&=\lim_{x\to 1}\frac{(x+3)-4}{(x-1)(\sqrt{x+3}+2)}\\
@@ -102,7 +103,8 @@ def _one_sided():
     with c1:
         kind = st.radio("関数", ["$\\dfrac{1}{x}$", "$\\dfrac{1}{x^2}$"], key="lm_inf_f")
         n = 2 if "^2" in kind else 1
-        st.latex(r"\lim_{x\to +0}\frac1x=\infty,\qquad\lim_{x\to -0}\frac1x=-\infty" if n == 1 else r"\lim_{x\to 0}\frac{1}{x^2}=\infty")
+        st.latex(r"\begin{aligned}\lim_{x\to +0}\frac1x&=\infty\\ \lim_{x\to -0}\frac1x&=-\infty\end{aligned}" if n == 1
+                 else r"\lim_{x\to 0}\frac{1}{x^2}=\infty")
         st.markdown("右と左で行き先が違うので, $x\\to 0$ の極限はない." if n == 1 else "右からも左からも, 限りなく大きくなる.")
     with c2:
         fig = go.Figure()

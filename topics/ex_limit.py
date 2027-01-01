@@ -1,120 +1,38 @@
-"""数学IIA 1章 1節 の演習(1. 関数とその性質, 2. 関数の極限)
+"""数学IIA 1章 1節 の演習(2. 関数の極限)
 
-基本:式の代入 / 偶関数・奇関数 / 2次関数の値域 / 因数分解による極限 / 分数式の x→±∞
+基本:因数分解による極限 / 分数式の x→±∞
 標準:有理化による極限 / √ を含む差の x→∞ / 片側からの極限 / 極限値から係数を決める
 meta は検算用(式を Python の書き方で入れてある)。
 """
 from fractions import Fraction
 
 from topics.courses import IIA
-from topics.ex_core import Choice, Problem, ProblemType, Retry, lin_tex, poly_tex, render, tex_fr
+from topics.ex_core import INF, Problem, ProblemType, Retry, fac, lin_tex, nz, pick, poly_tex, render, tex_fr
 
 F = Fraction
-INF = r"\infty"
 
 
-def pick(correct, cands, tex=None):
-    """正解と誤答の候補 [(値, 指摘)] から4択を作る。値が同じ候補は除く(値は Fraction か INF などの文字列)"""
-    tex = tex or (lambda v: v if isinstance(v, str) else tex_fr(v))
-    choices, seen = [Choice(tex(correct), True, value=correct)], [correct]
-    for v, why in cands:
-        if v in seen:
-            continue
-        seen.append(v)
-        choices.append(Choice(tex(v), why=why, value=v))
-        if len(choices) == 4:
-            return choices
-    raise Retry
-
-
-def nz(rng, lo, hi, avoid=(0,)):
-    return rng.choice([n for n in range(lo, hi + 1) if n not in avoid])
-
-
-def fac(a):
-    """因数 (x - a)"""
-    return "x" if a == 0 else f"({lin_tex([(1, 'x')], -a)})"
+def with_graph(gen):
+    """meta から, ダウンロード用 HTML の動かせるグラフを付ける"""
+    def g(rng):
+        p = gen(rng)
+        m = p.meta
+        if m["kind"] == "coef":
+            a, L = m["at"], m["L"]
+            p.graph = dict(kind="params", curve=f"(x**2+p*x+q)/(x-({a}))", view=[a - 5, a + 5, L - 8, L + 8], target=[a, L],
+                           params=[dict(name="p", min=-10, max=10, step=1, init=0), dict(name="q", min=-25, max=25, step=1, init=0)],
+                           note=f"p, q を動かして, 曲線が白い丸 ({a}, {L}) に向かうようにしよう.")
+        elif isinstance(m["at"], str):
+            p.graph = dict(kind="far", e=m["expr"], sign=1 if m["at"] == "oo" else -1)
+        else:
+            p.graph = dict(kind="near", e=m["expr"], a=m["at"], side=m["side"])
+        return p
+    return g
 
 
 # ------------------------------------------------------------
 # 基本
 # ------------------------------------------------------------
-def g_subst(rng):
-    a, b, c, p = rng.choice([1, 1, 2, 3, -1]), nz(rng, -5, 5), rng.randint(-4, 4), nz(rng, -3, 3)
-    fp = a * p * p + b * p + c
-    cands = [((fp, 1), "$f(p+h)$ は $f(p)+h$ ではない. $x$ のところすべてに $p+h$ を代入する."),
-             ((fp, b, a), "$(p+h)^2=p^2+2ph+h^2$ の $2ph$ を忘れていないか."),
-             ((fp, a * p + b, a), "$(p+h)^2$ の展開の真ん中の項は $ph$ ではなく $2ph$."),
-             ((fp, 2 * a * p + b), "$h^2$ の項を忘れていないか.")]
-    cands = [(v, w.replace("2ph", f"2\\cdot({p})h" if p < 0 else f"2\\cdot {p}h").replace("$ph$", f"${lin_tex([(p, 'h')])}$")
-              .replace("p^2", f"({p})^2" if p < 0 else f"{p}^2").replace("p+h", f"{p}+h").replace("f(p)", f"f({p})")) for v, w in cands]
-    f = poly_tex([c, b, a], "x")
-    sub = lin_tex([(a, f"({p}+h)^2"), (b, f"({p}+h)")], c)
-    return Problem("式の代入", "基本", rf"関数 $f(x)={f}$ について, $f({p}+h)$ を計算せよ.",
-                   pick((fp, 2 * a * p + b, a), cands, lambda v: poly_tex(v, "h")),
-                   hints=[rf"$f(x)$ の $x$ をすべて $({p}+h)$ におきかえる.", r"$(p+h)^2=p^2+2ph+h^2$ を使って展開する."],
-                   solution=[rf"$$f({p}+h)={sub}={poly_tex([fp, 2 * a * p + b, a], 'h')}$$",
-                             rf"(確かめ: $h=0$ とすると $f({p})={fp}$ になる.)"],
-                   meta=dict(kind="subst", expr=f"{a}*x**2+({b})*x+({c})", p=p))
-
-
-def _parity_pool(rng):
-    k = rng.randint(1, 5)
-    k2 = rng.randint(2, 4)
-    odd = [(f"x^3+{k2}x", f"-x^3-{k2}x", f"x**3+{k2}*x"), (r"x\cos x", r"-x\cos x", "x*cos(x)"),
-           (r"\dfrac{" + str(k) + "}{x}", r"-\dfrac{" + str(k) + "}{x}", f"{k}/x"), (r"\sin 2x", r"-\sin 2x", "sin(2*x)"),
-           (r"x^2\sin x", r"-x^2\sin x", "x**2*sin(x)")]
-    even = [(f"x^2-{k}", f"x^2-{k}", f"x**2-{k}"), (r"x\sin x", r"x\sin x", "x*sin(x)"), (f"|x|+{k}", f"|x|+{k}", f"Abs(x)+{k}"),
-            (f"x^4-{k2}x^2", f"x^4-{k2}x^2", f"x**4-{k2}*x**2"), (r"\cos 3x", r"\cos 3x", "cos(3*x)")]
-    neither = [(f"x^2+{k2}x", f"x^2-{k2}x", f"x**2+{k2}*x"), (f"x^3+{k}", f"-x^3+{k}", f"x**3+{k}"),
-               (r"\sin x+\cos x", r"-\sin x+\cos x", "sin(x)+cos(x)"), ("2^x", "2^{-x}", "2**x"),
-               (f"(x+{k})^2", f"(-x+{k})^2", f"(x+{k})**2")]
-    return odd, even, neither
-
-
-def g_parity(rng):
-    odd, even, neither = _parity_pool(rng)
-    want = rng.choice(["奇関数", "偶関数"])
-    good, other = (odd, even) if want == "奇関数" else (even, odd)
-    opp = "偶関数" if want == "奇関数" else "奇関数"
-    tex, neg, expr = rng.choice(good)
-    sgn = "-f(x)" if want == "奇関数" else "f(x)"
-    n_other = rng.choice([1, 2])
-    choices = [Choice(tex, True, value=expr)]
-    choices += [Choice(t, why=rf"$f(-x)={m}$ で, {opp}である.", value=e) for t, m, e in rng.sample(other, n_other)]
-    choices += [Choice(t, why=rf"$f(-x)={m}$ は, $f(x)$ とも $-f(x)$ とも一致しない.", value=e)
-                for t, m, e in rng.sample(neither, 3 - n_other)]
-    return Problem(f"{want}を選ぶ", "基本", f"次の関数 $f(x)$ のうち, {want}であるものを選べ.", choices,
-                   hints=["$x$ を $-x$ におきかえて, $f(-x)$ を計算する.",
-                          "$f(-x)=f(x)$ なら偶関数, $f(-x)=-f(x)$ なら奇関数. 奇関数どうしの積は偶関数, 偶関数と奇関数の積は奇関数."],
-                   solution=[rf"$f(x)={tex}$ について $f(-x)={neg}={sgn}$ なので, {want}である."],
-                   meta=dict(kind="parity", want=want))
-
-
-def g_range(rng):
-    a, p, q = rng.choice([1, 1, -1, -1, 2, -2]), rng.randint(-2, 3), rng.randint(-4, 4)
-    l, r = p - rng.randint(1, 3), p + rng.randint(1, 3)
-    fl, fr = a * (l - p) ** 2 + q, a * (r - p) ** 2 + q
-    if fl == fr:
-        raise Retry
-    f = poly_tex([a * p * p + q, -2 * a * p, a], "x")
-    far, near = (max(fl, fr), min(fl, fr)) if a > 0 else (min(fl, fr), max(fl, fr))
-
-    def rg(u, v):
-        return rf"{min(u, v)}\leqq y\leqq {max(u, v)}"
-    ext = "最小値" if a > 0 else "最大値"
-    choices = [Choice(rg(q, far), True, value=(min(q, far), max(q, far))),
-               Choice(rg(near, far), why=rf"両端の値だけで決めていないか. 頂点 $x={p}$ は定義域に入っている."),
-               Choice(rg(q, near), why="頂点から遠いほうの端の値を確かめよう."),
-               Choice(rf"y\geqq {q}" if a > 0 else rf"y\leqq {q}", why="それは定義域が実数全体のときの値域. 定義域の両端も考える.")]
-    sq = lin_tex([(a, f"{fac(p)}^2")], q)
-    return Problem("2次関数の値域", "基本", rf"関数 $y={f}$ の定義域が ${l}\leqq x\leqq {r}$ のとき, 値域を求めよ.", choices,
-                   hints=["平方完成して, 頂点を求める.", "頂点が定義域に入っているか確かめ, 頂点と両端の値を比べる."],
-                   solution=[(rf"$y={f}={sq}$ より, " if sq != f else "") + rf"頂点は $({p},\ {q})$ で, 定義域に入っている.",
-                             rf"$x={l}$ のとき $y={fl}$, $x={r}$ のとき $y={fr}$. よって $x={p}$ で{ext} ${q}$ をとり, 値域は ${rg(q, far)}$."],
-                   meta=dict(kind="range", coef=(a, p, q), dom=(l, r)))
-
-
 def g_factor(rng):
     k, a = rng.choice([1, 1, 2, 3]), rng.randint(-3, 3)
     b = nz(rng, -5, 5, (a,))
@@ -258,9 +176,6 @@ def g_coef(rng):
 
 
 REGISTRY = [
-    ProblemType("lm_subst", "式の代入 f(p+h)", "基本", g_subst),
-    ProblemType("lm_parity", "偶関数・奇関数", "基本", g_parity),
-    ProblemType("lm_range", "2次関数の値域", "基本", g_range),
     ProblemType("lm_factor", "因数分解して約分する極限", "基本", g_factor),
     ProblemType("lm_ratinf", "分数式の極限(x → ±∞)", "基本", g_rational_inf),
     ProblemType("lm_root", "有理化する極限", "標準", g_root),
@@ -270,5 +185,9 @@ REGISTRY = [
 ]
 
 
+for _t in REGISTRY:
+    _t.gen = with_graph(_t.gen)
+
+
 def tab():
-    render("limit", REGISTRY, "関数と極限", IIA)
+    render("limit", REGISTRY, "関数の極限", IIA)

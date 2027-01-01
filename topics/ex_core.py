@@ -1,4 +1,4 @@
-"""演習(自習用の類題)の共通部品:問題の型、4択の表示、ヒント、解答、LaTeX 出力
+"""演習(自習用の類題)の共通部品:問題の型、4択の表示、ヒント、解答、ダウンロード(LaTeX・HTML)
 
 問題を増やすときは、各章のファイル(ex_limit.py など)に「生成関数」を書き、REGISTRY に登録する。
 生成関数は random.Random を受け取り、Problem を返す。条件に合わない数値が出たら Retry を投げる。
@@ -11,6 +11,7 @@ from fractions import Fraction
 import streamlit as st
 
 from topics.courses import nendo
+from topics.worksheet import worksheet_html
 
 LABELS = ["(1)", "(2)", "(3)", "(4)"]
 
@@ -36,6 +37,7 @@ class Problem:
     hints: list = field(default_factory=list)
     solution: list = field(default_factory=list)   # 解答の途中式(段落ごと)
     meta: dict = field(default_factory=dict)       # 自動テスト用の元データ
+    graph: dict = None                             # ダウンロード用 HTML の動かせるグラフ(worksheet.py)
 
 
 @dataclass
@@ -99,6 +101,32 @@ def poly_tex(coefs, var="t"):
     return lin_tex(terms, coefs[0])
 
 
+INF = r"\infty"
+
+
+def pick(correct, cands, tex=None):
+    """正解と誤答の候補 [(値, 指摘)] から4択を作る。値が同じ候補は除く(値は Fraction か INF などの文字列)"""
+    tex = tex or (lambda v: v if isinstance(v, str) else tex_fr(v))
+    choices, seen = [Choice(tex(correct), True, value=correct)], [correct]
+    for v, why in cands:
+        if v in seen:
+            continue
+        seen.append(v)
+        choices.append(Choice(tex(v), why=why, value=v))
+        if len(choices) == 4:
+            return choices
+    raise Retry
+
+
+def nz(rng, lo, hi, avoid=(0,)):
+    return rng.choice([n for n in range(lo, hi + 1) if n not in avoid])
+
+
+def fac(a):
+    """因数 (x - a)"""
+    return "x" if a == 0 else f"({lin_tex([(1, 'x')], -a)})"
+
+
 # ------------------------------------------------------------
 # 画面表示
 # ------------------------------------------------------------
@@ -137,7 +165,7 @@ def problem_block(i, v, vkey, p):
         if c.correct:
             st.success("正解! ")
         else:
-            st.error(punct("不正解." + (c.why or "もう一度計算を確かめよう.")))
+            st.error(punct("不正解. " + (c.why or "もう一度計算を確かめよう.")))
     hkey = f"{base}_h"
     k = st.session_state.get(hkey, 0)
     for j, h in enumerate(p.hints[:k], 1):
@@ -161,7 +189,7 @@ def problem_block(i, v, vkey, p):
 def render(chapter, registry, title, course):
     """節の演習ページ(course は topics/courses.py の Course)"""
     ck = f"ex_{chapter}"
-    st.info("自習用の演習です. 数値を変えた類題が何度でも作れます."
+    st.info("自習用の演習です. 数値を変えた類題が何度でも作れます. "
             "答えを選ぶと正誤と, 誤答なら間違えやすい点が表示されます. ヒントは1段ずつ開けられます.")
     c1, c2 = st.columns([1, 2])
     level = c1.radio("難易度", ["基本", "標準", "基本+標準"], key=f"{ck}_lv")
@@ -172,7 +200,7 @@ def render(chapter, registry, title, course):
         st.warning("問題の型を1つ以上選んでください.")
         return
     d1, d2, d3 = st.columns([1, 1, 1])
-    n = d1.slider("問題数", 1, 12, min(len(names), 6), key=f"{ck}_n")
+    n = d1.slider("問題数", 1, 12, min(len(names), 8), key=f"{ck}_n")
     seed_key = f"{ck}_seed"
     if seed_key not in st.session_state:
         st.session_state[seed_key] = 1
@@ -191,9 +219,8 @@ def render(chapter, registry, title, course):
     for i, t, v, vkey, p in probs:
         problem_block(i, v, vkey, p)
 
-    st.subheader("紙で解く(LaTeX でダウンロード)")
-    st.caption("いま表示している問題(類題に切りかえた問題を含む)を, LaTeX 一式"
-               "(本体2つ + problems.tex + answers.tex)にして zip でダウンロードする. uplatex + dvipdfmx でコンパイルする.")
+    st.subheader("ダウンロード")
+    st.caption("いま表示している問題(類題に切りかえた問題を含む)を, ファイルにして保存できます.")
     plist = [p for *_, p in probs]
     e1, e2 = st.columns(2)
     with e1:
@@ -201,9 +228,15 @@ def render(chapter, registry, title, course):
         st.download_button("LaTeX 一式をダウンロード(.zip)", latex_zip(plist, title, seed, course),
                            file_name=f"{course.name}_{title.replace(' ', '_')}_演習_{seed}.zip", mime="application/zip",
                            key=f"{ck}_dl")
+        st.caption("本体2つと problems.tex, answers.tex の zip です. uplatex + dvipdfmx でコンパイルします.")
     with e2:
         st.markdown("**すぐに取り組みたい学生はこちらでダウンロード**")
-        student_pdf_ui(plist, title, seed, ck, course)
+        st.download_button("グラフを動かせる演習ページをダウンロード(.html)", worksheet_html(plist, title, seed, course),
+                           file_name=f"{course.name}_{title.replace(' ', '_')}_演習_{seed}.html", mime="text/html",
+                           key=f"{ck}_html", type="primary")
+        st.caption("ブラウザ(Chrome, Edge, Safari など)で開くと, 答え合わせ・ヒント・動かせるグラフが使えます. "
+                   "印刷すると, 問題と解答のプリントになります. 数式の表示にはインターネット接続が必要です. "
+                   "スマートフォンでは, ファイルの開き方によってグラフが動かないことがあります.")
 
 
 # ------------------------------------------------------------
@@ -319,109 +352,3 @@ def latex_zip(problems, title, seed, course):
         for name, text in latex_files(problems, title, seed, course).items():
             z.writestr(name, text)
     return buf.getvalue()
-
-
-# ------------------------------------------------------------
-# 学生用 PDF(問題 → 解答・解説 の順に1つの PDF)
-# サーバーに uplatex と dvipdfmx が必要(Streamlit Community Cloud では packages.txt で入れる)
-# ------------------------------------------------------------
-STUDENT_PREAMBLE = r"""\documentclass[a4paper,11pt,dvipdfmx,fleqn,uplatex]{jsarticle}
-\def\labelenumi{\framebox[0.8cm]{\bf\theenumi}}
-\def\theenumii{\arabic{enumii}}
-\usepackage[margin=1.5cm]{geometry}
-\usepackage{amsmath, amssymb}
-\usepackage{ascmac}
-\usepackage{tikz}
-\pagestyle{empty}
-"""
-
-
-def student_tex(problems, title, seed, course):
-    return (STUDENT_PREAMBLE
-            + rf"\title{{{course.name}　{title}　演習}}" + "\n"
-            + rf"\author{{{course.grade}年\hspace{{1.5cm}}科\hspace{{1.5cm}}番\ 氏名\hspace{{4cm}}}}" + "\n"
-            + rf"\date{{セット番号 {seed}(同じ番号で Web の演習と同じ問題が出ます)}}" + "\n"
-            + "\\begin{document}\n\\maketitle\n\\begin{enumerate}\n" + problems_tex(problems)
-            + "\\end{enumerate}\n\\clearpage\n\\begin{center}{\\Large 解答・解説}\\end{center}\n"
-            + "\\begin{enumerate}\n" + answers_tex(problems) + "\\end{enumerate}\n\\end{document}\n")
-
-
-def latex_available():
-    import shutil
-    return shutil.which("uplatex") is not None and shutil.which("dvipdfmx") is not None
-
-
-@st.cache_data(show_spinner=False, max_entries=200)
-def compile_pdf(tex):
-    """uplatex → dvipdfmx。(PDF のバイト列, エラーの抜粋) を返す"""
-    import os
-    import subprocess
-    import tempfile
-    with tempfile.TemporaryDirectory() as d:
-        with open(os.path.join(d, "main.tex"), "w", encoding="utf-8") as f:
-            f.write(tex)
-        try:
-            r = subprocess.run(["uplatex", "-interaction=nonstopmode", "-halt-on-error", "-kanji=utf8", "main.tex"],
-                               cwd=d, capture_output=True, text=True, timeout=90)
-            if r.returncode != 0:
-                return None, "\n".join(l for l in r.stdout.splitlines() if l.startswith("!") or "l." in l)[-1500:]
-            r = subprocess.run(["dvipdfmx", "-q", "main.dvi"], cwd=d, capture_output=True, text=True, timeout=90)
-            path = os.path.join(d, "main.pdf")
-            if r.returncode != 0 or not os.path.exists(path):
-                return None, (r.stderr or r.stdout)[-1500:]
-            with open(path, "rb") as f:
-                return f.read(), ""
-        except Exception as e:  # タイムアウトなど
-            return None, str(e)
-
-
-def student_html(problems, title, seed, course):
-    """LaTeX が使えないとき用:ブラウザで開いて印刷(PDF に保存)できるページ(数式は KaTeX)"""
-    import html as H
-
-    def para(s):
-        return "".join(f"<p>{H.escape(x)}</p>" for x in s.split("\n\n") if x.strip())
-
-    body = []
-    for i, p in enumerate(problems, 1):
-        ch = "".join(f'<span class="ch">{lab} ${H.escape(c.tex)}$</span>' for lab, c in zip(LABELS, p.choices))
-        body.append(f'<div class="q"><b class="n">{i}</b>{para(p.statement)}<div class="chs">{ch}</div>'
-                    f'<div class="space"></div></div>')
-    ans = []
-    for i, p in enumerate(problems, 1):
-        j = [c.correct for c in p.choices].index(True)
-        ans.append(f'<div class="a"><b class="n">{i}</b><p><b>答:{LABELS[j]} ${H.escape(p.choices[j].tex)}$</b></p>'
-                   + "".join(para(s) for s in p.solution) + "</div>")
-    return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>{course.name} {H.escape(title)} 演習 {seed}</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
- onload="renderMathInElement(document.body,{{delimiters:[{{left:'$$',right:'$$',display:true}},{{left:'$',right:'$',display:false}}]}})"></script>
-<style>body{{font-family:serif;max-width:46em;margin:2em auto;line-height:1.7}} .n{{border:1px solid #000;padding:0 .6em;margin-right:.6em}}
-.chs{{display:flex;flex-wrap:wrap;gap:.5em 2.5em;margin:.6em 0}} .space{{height:9em}}
-.q,.a{{break-inside:avoid;margin-bottom:1.2em}} .answers{{break-before:page}} @media print{{.noprint{{display:none}}}}</style></head><body>
-<p class="noprint">ブラウザの「印刷」から「PDF に保存」を選ぶと PDF になります。</p>
-<h2>{course.name} {H.escape(title)} 演習</h2><p>セット番号 {seed}　　{course.grade}年　　科　　番　氏名</p>
-{''.join(body)}<div class="answers"><h2>解答・解説</h2>{''.join(ans)}</div></body></html>"""
-
-
-def student_pdf_ui(problems, title, seed, ck, course):
-    if latex_available():
-        key = f"{ck}_pdf_{seed}_" + str(abs(hash(tuple(p.statement for p in problems))) % 10 ** 8)
-        if st.button("PDF を作る(問題 → 解答・解説)", key=f"{key}_make"):
-            with st.spinner("PDF を作成中…"):
-                st.session_state[key] = compile_pdf(student_tex(problems, title, seed, course))
-        if key in st.session_state:
-            pdf, err = st.session_state[key]
-            if pdf:
-                st.download_button("PDF をダウンロード", pdf, file_name=f"{course.name}_{title.replace(' ', '_')}_演習_{seed}.pdf",
-                                   mime="application/pdf", key=f"{key}_dl")
-            else:
-                st.error("PDF の作成に失敗しました. LaTeX 一式をダウンロードして手元でコンパイルしてください.")
-                st.code(err)
-        st.caption("印刷して解き, 最後のページの解答・解説で答え合わせができます.")
-    else:
-        st.download_button("印刷用ページをダウンロード(.html)", student_html(problems, title, seed, course),
-                           file_name=f"{course.name}_{title.replace(' ', '_')}_演習_{seed}.html", mime="text/html", key=f"{ck}_html")
-        st.caption("このサーバーでは PDF を作れないため, 印刷用ページを出しています."
-                   "ブラウザで開いて「印刷」→「PDF に保存」で PDF になります.")
