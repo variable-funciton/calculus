@@ -1,5 +1,7 @@
 # pandas は図(Plotly)と表(Streamlit)が裏で使う。読み込みの途中で図を描くと
 # 「partially initialized module 'pandas'」のエラーになるので, 最初に読み終えておく。
+import sys
+
 import pandas  # noqa: F401
 import streamlit as st
 
@@ -33,7 +35,20 @@ st.html("""<style>
 </style>""")
 
 from common import is_phone  # noqa: E402
-from topics import appl_extrema, appl_tangent, diff_chain, diff_function, diff_coef, diff_cont, diff_derivative, diff_function_extra, diff_limit, diff_exp, diff_invtrig, diff_trig, ex_appl1, ex_chain, ex_cont, ex_derivative, ex_exp, ex_function, ex_invtrig, ex_limit, ex_trig  # noqa: E402
+# 更新の直後は, 前の版のモジュールが残っていて ImportError になることがある. そのときは読み直して, 1回だけやり直す
+try:
+    from topics import (  # noqa: E402
+        appl_extrema, appl_maxmin, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
+        diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, ex_appl1, ex_appl2, ex_chain,
+        ex_cont, ex_derivative, ex_exp, ex_function, ex_invtrig, ex_limit, ex_trig)
+except ImportError:
+    for name in [n for n in sys.modules if n.split(".")[0] in ("topics", "common")]:
+        del sys.modules[name]
+    if st.session_state.get("reloaded"):
+        raise
+    st.session_state["reloaded"] = True
+    st.rerun()
+st.session_state.pop("reloaded", None)
 
 # 科目 → 章 → 節 → [(項の名前, 描画する関数)](教科書の目次の順。None は準備中)
 CURRICULUM = {
@@ -79,8 +94,10 @@ CURRICULUM = {
                 ("演習(関数の増減)", ex_appl1.tab_inc),
                 ("3. 極大と極小", appl_extrema.tab_extrema),
                 ("演習(極大と極小)", ex_appl1.tab_ext),
-                ("4. 関数の最大・最小", None),
-                ("5. 不定形の極限", None),
+                ("4. 関数の最大・最小", appl_maxmin.tab_maxmin),
+                ("演習(関数の最大・最小)", ex_appl2.tab_max),
+                ("5. 不定形の極限", appl_maxmin.tab_lhopital),
+                ("演習(不定形の極限)", ex_appl2.tab_lim),
             ],
             "2 いろいろな応用": [
                 ("1. 高次導関数", None),
