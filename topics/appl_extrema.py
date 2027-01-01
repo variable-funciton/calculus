@@ -103,7 +103,7 @@ def _inc_steps():
         st.markdown("**例** $f(x)=2x^3-9x^2+12x$")
         st.markdown("$f'(x)=6x^2-18x+12=6(x-1)(x-2)$. $f'(x)=0$ となるのは $x=1,\\ 2$.")
         st.latex(sign_table(["1", "2"], [1, -1, 1], [("0", "5"), ("0", "4")]))
-        st.markdown("よって, $x\\leqq 1$, $2\\leqq x$ で増加し, $1\\leqq x\\leqq 2$ で減少する.")
+        st.markdown("よって, $x<1$, $2<x$ で増加し, $1<x<2$ で減少する.")
     with st.container(border=True):
         st.markdown("**不等式の証明への応用** $x>0$ のとき $e^x>1+x$ を示す.")
         st.markdown("$f(x)=e^x-(1+x)$ とおくと $f'(x)=e^x-1$ で, $x>0$ では $f'(x)>0$. よって $f(x)$ は $x\\geqq 0$ で増加し, $x>0$ のとき $f(x)>f(0)=0$.")
@@ -188,9 +188,9 @@ def _ext_examples():
     st.subheader("極値の求め方")
     st.markdown("増減表をつくり, $f'(x)$ の符号が $+$ から $-$ に変わる点が極大, $-$ から $+$ に変わる点が極小である.")
     with st.container(border=True):
-        st.markdown("**例1** $f(x)=x^3-3x^2+4$. $f'(x)=3x^2-6x=3x(x-2)$ より")
-        st.latex(sign_table(["0", "2"], [1, -1, 1], [("0", "4"), ("0", "0")]))
-        st.markdown("$x=0$ で極大値 $4$, $x=2$ で極小値 $0$ をとる.")
+        st.markdown("**例1** $f(x)=x^3-6x^2+9x+2$. $f'(x)=3x^2-12x+9=3(x-1)(x-3)$ より")
+        st.latex(sign_table(["1", "3"], [1, -1, 1], [("0", "6"), ("0", "2")]))
+        st.markdown("$x=1$ で極大値 $6$, $x=3$ で極小値 $2$ をとる.")
     with st.container(border=True):
         st.markdown("**例2** $f(x)=x^4-4x^3$. $f'(x)=4x^3-12x^2=4x^2(x-3)$ より")
         st.latex(sign_table(["0", "3"], [-1, -1, 1], [("0", "0"), ("0", "-27")]))
@@ -238,7 +238,7 @@ def _ext_practice():
         st.markdown(
             "$x=\\dfrac1e$ で極小値 $-\\dfrac1e$. 極大値はない.\n\n"
             "**答2** $f'(x)=3x^2+2ax+b$ で, $f'(-1)=0$, $f'(3)=0$ が必要. $3(x+1)(x-3)=3x^2-6x-9$ と比べて $a=-3$, $b=-9$. "
-            "このとき, 増減表から $x=-1$ で極大, $x=3$ で極小になるので, 条件をみたす.\n\n"
+            "このとき, 増減表から $x=-1$ で極大, $x=3$ で極小になるので, 条件を満たす.\n\n"
             "**答3** $f(x)=x^3-3x^2-9x$ の極大値は $f(-1)=5$, 極小値は $f(3)=-27$. よって $-27<k<5$.")
 
 

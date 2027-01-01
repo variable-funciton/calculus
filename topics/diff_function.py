@@ -183,7 +183,7 @@ def _formulas():
     with t4:
         st.latex(r"a\sin x+b\cos x=\sqrt{a^2+b^2}\,\sin(x+\alpha)")
         st.markdown("$a$, $b$ の少なくとも一方は $0$ でないとする. $\\alpha$ は, 点 $(a,\\ b)$ を通る動径の表す角で, "
-                    "$\\cos\\alpha=\\dfrac{a}{\\sqrt{a^2+b^2}}$, $\\sin\\alpha=\\dfrac{b}{\\sqrt{a^2+b^2}}$ をみたす.")
+                    "$\\cos\\alpha=\\dfrac{a}{\\sqrt{a^2+b^2}}$, $\\sin\\alpha=\\dfrac{b}{\\sqrt{a^2+b^2}}$ を満たす.")
 
 
 def _play():

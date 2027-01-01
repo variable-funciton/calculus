@@ -419,7 +419,7 @@ def g_invprod(rng):
     G = f"({a}+(x-{b})/({m}))"
     hx, hd = {"xg": (f"x*{G}", f"{G}+x/({m})"), "g2": (f"{G}**2", f"2*{G}/({m})"), "g/x": (f"{G}/x", f"(x/({m})-{G})/x**2")}[kind]
     return Problem("逆関数を含む関数の微分係数", "標準",
-                   rf"つねに{'増加' if m > 0 else '減少'}する微分可能な関数 $f(x)$ が $f({a})={b}$, $f'({a})={m}$ をみたす. $f(x)$ の逆関数を $g(x)$ とするとき, $h(x)={h}$ の $x={b}$ における微分係数を求めよ.",
+                   rf"つねに{'増加' if m > 0 else '減少'}する微分可能な関数 $f(x)$ が $f({a})={b}$, $f'({a})={m}$ を満たす. $f(x)$ の逆関数を $g(x)$ とするとき, $h(x)={h}$ の $x={b}$ における微分係数を求めよ.",
                    pick(v, cands), hints=[rf"$f({a})={b}$ より $g({b})={a}$.", rf"$g'({b})=\dfrac{{1}}{{f'({a})}}$. {how}."],
                    solution=[rf"$g({b})={a}$, $g'({b})=\dfrac{{1}}{{f'({a})}}={tex_fr(gp)}$.", rf"{how} より $$h'({b})={cal}={tex_fr(v)}$$"],
                    meta=dict(kind="value", f=hx, at=str(b)), graph=dgraph(hx, hd, (b - 0.9, b + 3) if kind == "g/x" else (b - 3, b + 3), b))

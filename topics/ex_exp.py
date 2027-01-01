@@ -7,6 +7,7 @@ from fractions import Fraction
 
 from topics.courses import IIA
 from topics.ex_core import INF, Problem, ProblemType, Retry, lin_tex, nz, pick, render, tex_fr
+from topics.ex_derivative import linear
 from topics.ex_trig import dgraph as _dgraph
 from topics.ex_trig import four, xn
 
@@ -193,8 +194,12 @@ def g_slope(rng):
              (F(a, m + b) if m + b and a * (m + b) > 0 and b else v * 2, "移項するときの符号を確かめよう." if b and m + b and a * (m + b) > 0 else "計算を確かめよう."), (F(abs(m - b)), rf"$\dfrac{{{a}}}{{x}}={m - b}$ を解く."), (v + 2, "計算を確かめよう.")]
     return Problem("接線の傾きから点を求める", "標準", rf"曲線 $y={f}$ 上の点で, 接線の傾きが ${m}$ になる点の $x$ 座標を求めよ.", pick(v, cands, lambda z: "x=" + tex_fr(z)),
                    hints=[r"接線の傾きは $y'$. $(\log x)'=\dfrac1x$.", rf"$y'={m}$ を解く. $x>0$ に注意."],
-                   solution=[rf"$y'={d}$. $y'={m}$ とおくと $\dfrac{{{a}}}{{x}}={m - b}$. よって $x={tex_fr(v)}$ ($x>0$ をみたす)."],
+                   solution=[rf"$y'={d}$. $y'={m}$ とおくと $\dfrac{{{a}}}{{x}}={m - b}$. よって $x={tex_fr(v)}$ ($x>0$ を満たす)."],
                    meta=dict(kind="slope", f=f"({a})*log(x)+({b})*x", m=m), graph=dgraph(f"({a})*log(x)+({b})*x", f"({a})/x+({b})", (0, max(4, float(v) + 2)), 1))
+
+
+def g_linear(rng):
+    return linear(rng, ["exp", "log"])
 
 
 REGISTRY = [
@@ -202,6 +207,7 @@ REGISTRY = [
     ProblemType("xl_base", "底が e でない関数の微分", "基本", g_base),
     ProblemType("xl_prod", "指数・対数を含む積の微分", "基本", g_prod),
     ProblemType("xl_lim0", "e に関する極限(基本の形)", "基本", g_lim0),
+    ProblemType("xl_lin", "f(ax+b) の微分", "基本", g_linear),
     ProblemType("xl_quot", "指数・対数を含む商の微分", "標準", g_quot),
     ProblemType("xl_lime", "e を表す極限", "標準", g_limit_e),
     ProblemType("xl_slope", "接線の傾きから点を求める", "標準", g_slope),

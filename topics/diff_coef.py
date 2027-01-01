@@ -87,21 +87,6 @@ f'(4)&=\lim_{h\to 0}\frac{\sqrt{4+h}-2}{h}\\
     st.markdown("$h$ を $0$ とおくと $\\dfrac00$ の形になる. **$h$ で約分してから** $h\\to 0$ とするのが計算のこつである.")
 
 
-def _not_diff():
-    st.subheader("微分可能でない例")
-    st.markdown("$f(x)=|x|$ の $x=0$ では")
-    st.latex(r"\lim_{h\to +0}\frac{|h|}{h}=1,\qquad \lim_{h\to -0}\frac{|h|}{h}=-1")
-    st.markdown("となり, 右と左の極限値が一致しない. よって $f(x)=|x|$ は $x=0$ で**微分可能でない**. "
-                "グラフは原点でとがっていて, 接線が1本に決まらない.")
-    x = np.linspace(-2, 2, 201)
-    fig = go.Figure()
-    fig.add_trace(go.Scatter(x=x, y=np.abs(x), mode="lines", line=dict(color=C1, width=3), name="y = |x|"))
-    fig.add_trace(go.Scatter(x=[-2, 2], y=[-2, 2], mode="lines", line=dict(color=C2, width=1.5, dash="dot"), name="傾き 1(右側)"))
-    fig.add_trace(go.Scatter(x=[-2, 2], y=[2, -2], mode="lines", line=dict(color=GRAY, width=1.5, dash="dot"), name="傾き −1(左側)"))
-    layout(fig, height=300, xlab="x", ylab="y", yrange=(-1, 2.2))
-    show(fig, key="dc_abs_fig")
-
-
 def _practice():
     st.subheader("練習問題")
     st.markdown(
@@ -122,5 +107,4 @@ def tab_coef():
     _average()
     _definition()
     _example()
-    _not_diff()
     _practice()

@@ -39,7 +39,7 @@ def points(f, df, a, b):
 
 def _rolle():
     st.subheader("ロルの定理")
-    st.info("関数 $f(x)$ が閉区間 $a\\leqq x\\leqq b$ で**連続**, 開区間 $a<x<b$ で**微分可能**で, $f(a)=f(b)$ ならば, $f'(c)=0$, $a<c<b$ をみたす $c$ が少なくとも1つある.")
+    st.info("関数 $f(x)$ が閉区間 $a\\leqq x\\leqq b$ で**連続**, 開区間 $a<x<b$ で**微分可能**で, $f(a)=f(b)$ ならば, $f'(c)=0$, $a<c<b$ を満たす $c$ が少なくとも1つある.")
     with st.expander("証明"):
         st.markdown("$f(x)$ が定数ならば, つねに $f'(x)=0$ なので明らか.\n\n"
                     "定数でないとき, $f(x)$ は閉区間で連続なので, 最大値と最小値をとる. 両端の値は等しいので, 最大値と最小値の少なくとも一方は, $f(a)=f(b)$ とは異なり, 区間の中の点 $x=c$ でとる. "
@@ -48,7 +48,7 @@ def _rolle():
 
 def _mvt():
     st.subheader("平均値の定理")
-    st.info("関数 $f(x)$ が閉区間 $a\\leqq x\\leqq b$ で**連続**, 開区間 $a<x<b$ で**微分可能**ならば, 次をみたす $c$ が少なくとも1つある.")
+    st.info("関数 $f(x)$ が閉区間 $a\\leqq x\\leqq b$ で**連続**, 開区間 $a<x<b$ で**微分可能**ならば, 次を満たす $c$ が少なくとも1つある.")
     st.latex(r"\frac{f(b)-f(a)}{b-a}=f'(c),\qquad a<c<b")
     st.markdown("左辺は, 2点 A$(a,\\ f(a))$, B$(b,\\ f(b))$ を通る直線の傾き(平均変化率), 右辺は $x=c$ での接線の傾きである. "
                 "つまり, **直線 AB に平行な接線**が, A と B の間のどこかで引ける. 車で $2$ 時間に $100\\ \\mathrm{km}$ 進んだなら, 途中で速度がちょうど時速 $50\\ \\mathrm{km}$ になる瞬間が必ずある, ということである.")
@@ -111,15 +111,16 @@ def _examples():
 
 
 def _cauchy():
-    with st.expander("補足: コーシーの平均値の定理とロピタルの定理の証明"):
-        st.markdown("$f(x)$, $g(x)$ が閉区間 $a\\leqq x\\leqq b$ で連続, 開区間 $a<x<b$ で微分可能で $g'(x)\\neq 0$ ならば, 次をみたす $c$ がある.")
-        st.latex(r"\frac{f(b)-f(a)}{g(b)-g(a)}=\frac{f'(c)}{g'(c)},\qquad a<c<b")
-        st.markdown("**証明** $g(a)=g(b)$ だとすると, ロルの定理から $g'(x)=0$ となる点があることになり, 仮定に反する. よって $g(b)-g(a)\\neq 0$. 次の関数にロルの定理を使えばよい.")
-        st.latex(r"F(x)=\{g(b)-g(a)\}\{f(x)-f(a)\}-\{f(b)-f(a)\}\{g(x)-g(a)\}")
-        st.markdown("$F(a)=F(b)=0$ なので $F'(c)=\\{g(b)-g(a)\\}f'(c)-\\{f(b)-f(a)\\}g'(c)=0$ となる $c$ がある.")
-        st.markdown("**ロピタルの定理($\\dfrac00$ の場合)** $x\\to a$ のとき $f(x)\\to 0$, $g(x)\\to 0$ とする. $f(a)=g(a)=0$ と決めると, $f(x)$, $g(x)$ は $x=a$ でも連続になる. $a$ と $x$ の間でコーシーの平均値の定理を使うと")
-        st.latex(r"\frac{f(x)}{g(x)}=\frac{f(x)-f(a)}{g(x)-g(a)}=\frac{f'(c)}{g'(c)}\qquad(c\ \text{は}\ a\ \text{と}\ x\ \text{の間})")
-        st.markdown("$x\\to a$ のとき $c\\to a$ なので, $\\displaystyle\\lim_{x\\to a}\\dfrac{f'(x)}{g'(x)}$ があれば, 左辺も同じ値に近づく.")
+    st.subheader("コーシーの平均値の定理")
+    st.markdown("2つの関数の変化の割合を比べる形に一般化できる. $f(x)$, $g(x)$ が閉区間 $a\\leqq x\\leqq b$ で連続, 開区間 $a<x<b$ で微分可能で $g'(x)\\neq 0$ ならば, 次を満たす $c$ がある.")
+    st.latex(r"\frac{f(b)-f(a)}{g(b)-g(a)}=\frac{f'(c)}{g'(c)},\qquad a<c<b")
+    st.markdown("**証明** $g(a)=g(b)$ だとすると, ロルの定理から $g'(x)=0$ となる点があることになり, 仮定に反する. よって $g(b)-g(a)\\neq 0$. 次の関数にロルの定理を使えばよい.")
+    st.latex(r"F(x)=\{g(b)-g(a)\}\{f(x)-f(a)\}-\{f(b)-f(a)\}\{g(x)-g(a)\}")
+    st.markdown("$F(a)=F(b)=0$ なので $F'(c)=\\{g(b)-g(a)\\}f'(c)-\\{f(b)-f(a)\\}g'(c)=0$ となる $c$ がある.")
+    st.subheader("ロピタルの定理の証明")
+    st.markdown("$\\dfrac00$ の場合を証明する. $x\\to a$ のとき $f(x)\\to 0$, $g(x)\\to 0$ とする. $f(a)=g(a)=0$ と決めると, $f(x)$, $g(x)$ は $x=a$ でも連続になる. $a$ と $x$ の間でコーシーの平均値の定理を使うと")
+    st.latex(r"\frac{f(x)}{g(x)}=\frac{f(x)-f(a)}{g(x)-g(a)}=\frac{f'(c)}{g'(c)}\qquad(c\ \text{は}\ a\ \text{と}\ x\ \text{の間})")
+    st.markdown("$x\\to a$ のとき $c\\to a$ なので, $\\displaystyle\\lim_{x\\to a}\\dfrac{f'(x)}{g'(x)}$ があれば, 左辺も同じ値に近づく.")
 
 
 def _practice():

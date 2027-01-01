@@ -18,6 +18,34 @@ def _dot(x, y, name=None, color=C2, hollow=False):
 # ------------------------------------------------------------
 # 5. 関数の連続
 # ------------------------------------------------------------
+# 名前 → (x > 0 での関数, x < 0 での関数, 右側極限, 左側極限, 説明, 縦の範囲)
+SIDE = {
+    "$|x|$": (lambda x: x, lambda x: -x, "0", "0", "右側極限値と左側極限値がともに $0$ なので, $\\displaystyle\\lim_{x\\to 0}|x|=0$.", (-0.5, 3)),
+    "$\\dfrac{|x|}{x}$": (lambda x: 1 + 0 * x, lambda x: -1 + 0 * x, "1", "-1", "右側と左側で値がちがうので, $x\\to 0$ の極限値は**ない**.", (-2, 2)),
+    "$\\dfrac1x$": (lambda x: 1 / x, lambda x: 1 / x, r"\infty", r"-\infty", "右側と左側で行き先がちがうので, $x\\to 0$ の極限はない.", (-10, 10)),
+}
+
+
+def _one_sided():
+    st.subheader("右側極限と左側極限")
+    st.markdown("$x$ が $a$ より大きい値をとりながら $a$ に限りなく近づくことを $x\\to a+0$, 小さい値をとりながら近づくことを $x\\to a-0$ と書く"
+                "($a=0$ のときは $x\\to +0$, $x\\to -0$). それぞれの極限値を**右側極限値**, **左側極限値**という. "
+                "両方があって等しいときに限り, $x\\to a$ の極限値があり, その値になる.")
+    c1, c2 = st.columns([1, 2])
+    with c1:
+        name = st.radio("関数 $f(x)$", list(SIDE), key="cn_side_f")
+        f, g, R, L, memo, yr = SIDE[name]
+        st.latex(rf"\begin{{aligned}}\lim_{{x\to +0}}f(x)&={R}\\ \lim_{{x\to -0}}f(x)&={L}\end{{aligned}}")
+        st.markdown(memo)
+    with c2:
+        u, v = np.linspace(-3, -0.02, 300), np.linspace(0.02, 3, 300)
+        fig = go.Figure()
+        fig.add_trace(_line(u, g(u), "左側 (x < 0)", C3))
+        fig.add_trace(_line(v, f(v), "右側 (x > 0)", C2))
+        layout(fig, height=340, xlab="x", ylab="y", xrange=(-3, 3), yrange=yr)
+        show(fig, key="cn_side_fig")
+
+
 def _definition():
     st.subheader("関数の連続")
     st.markdown("関数 $f(x)$ が $x=a$ を含む区間で定義されていて")
@@ -53,6 +81,20 @@ def _glue():
     st.caption("c = 2 でつながるが, つなぎ目はとがっている. 連続であっても, 微分可能とは限らない.")
 
 
+def _not_diff():
+    st.markdown("**逆は成り立たない**. $f(x)=|x|$ は $x=0$ で連続だが")
+    st.latex(r"\lim_{h\to +0}\frac{|h|}{h}=1,\qquad \lim_{h\to -0}\frac{|h|}{h}=-1")
+    st.markdown("となり, 右と左の極限値が一致しない. よって $f(x)=|x|$ は $x=0$ で**微分可能でない**. "
+                "グラフは原点でとがっていて, 接線が1本に決まらない.")
+    x = np.linspace(-2, 2, 201)
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=x, y=np.abs(x), mode="lines", line=dict(color=C1, width=3), name="y = |x|"))
+    fig.add_trace(go.Scatter(x=[-2, 2], y=[-2, 2], mode="lines", line=dict(color=C2, width=1.5, dash="dot"), name="傾き 1(右側)"))
+    fig.add_trace(go.Scatter(x=[-2, 2], y=[2, -2], mode="lines", line=dict(color=GRAY, width=1.5, dash="dot"), name="傾き −1(左側)"))
+    layout(fig, height=300, xlab="x", ylab="y", yrange=(-1, 2.2))
+    show(fig, key="cn_abs_fig")
+
+
 def _diff_cont():
     st.subheader("微分可能と連続")
     st.markdown("$f(x)$ が $x=a$ で**微分可能ならば**, $x=a$ で**連続**である.")
@@ -60,7 +102,7 @@ def _diff_cont():
         st.markdown("**証明** $x\\neq a$ のとき")
         st.latex(r"f(x)-f(a)=\frac{f(x)-f(a)}{x-a}\cdot(x-a)\ \to\ f'(a)\cdot 0=0\quad(x\to a)")
         st.markdown("よって $\\displaystyle\\lim_{x\\to a}f(x)=f(a)$.")
-    st.markdown("**逆は成り立たない**. $f(x)=|x|$ は $x=0$ で連続だが, 微分可能でない.")
+    _not_diff()
 
 
 def _basic():
@@ -87,7 +129,7 @@ def _ivt():
     st.subheader("中間値の定理")
     st.markdown("$f(x)$ が区間 $a\\leqq x\\leqq b$ で**連続**で, $f(a)\\neq f(b)$ ならば, $f(a)$ と $f(b)$ の間の任意の値 $k$ に対して")
     st.latex(r"f(c)=k,\qquad a<c<b")
-    st.markdown("をみたす $c$ が少なくとも1つある. つながっているグラフは, 途中の高さを飛びこえられないということである.")
+    st.markdown("を満たす $c$ が少なくとも1つある. つながっているグラフは, 途中の高さを飛びこえられないということである.")
     c1, c2 = st.columns([1, 2])
     with c1:
         name = st.radio("関数 $f(x)$", list(IVT), key="cn_ivt_f")
@@ -110,7 +152,7 @@ def _ivt():
     st.markdown("とくに, $f(a)$ と $f(b)$ の**符号が異なる**ならば, 方程式 $f(x)=0$ は $a<x<b$ に少なくとも1つの実数解をもつ.")
     with st.container(border=True):
         st.markdown("**例** 方程式 $x^3+x-1=0$ は $0<x<1$ に実数解をもつことを示す.")
-        st.markdown("$f(x)=x^3+x-1$ は整式なので連続である. $f(0)=-1<0$, $f(1)=1>0$ なので, 中間値の定理より $f(c)=0$, $0<c<1$ をみたす $c$ がある.")
+        st.markdown("$f(x)=x^3+x-1$ は整式なので連続である. $f(0)=-1<0$, $f(1)=1>0$ なので, 中間値の定理より $f(c)=0$, $0<c<1$ を満たす $c$ がある.")
     st.warning("連続でない関数では成り立たない. $f(x)=\\dfrac1x$ は $f(-1)=-1$, $f(1)=1$ で符号が異なるが, $\\dfrac1x=0$ の解はない. $x=0$ で定義されていないからである.")
     st.markdown("また, 閉区間 $a\\leqq x\\leqq b$ で連続な関数は, その区間で必ず**最大値**と**最小値**をとる(最大値・最小値の定理).")
 
@@ -132,6 +174,7 @@ def _practice():
 
 
 def tab_continuity():
+    _one_sided()
     _definition()
     _glue()
     _diff_cont()

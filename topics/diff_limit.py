@@ -7,11 +7,11 @@ from common import C1, C2, C3, C4, GRAY, layout, show
 
 STEPS = [1.0, 0.5, 0.1, 0.01, 0.001]        # a からの距離 h
 
-# 名前 → (計算する関数, a, 図の左端, 右端, 右から近づく極限値, 左から近づく極限値)
+# 名前 → (計算する関数, a, 図の左端, 右端, 極限値)
 NEAR = {
-    "$\\dfrac{x^2-1}{x-1}$": (lambda x: (x ** 2 - 1) / (x - 1), 1.0, -1.0, 3.0, 2.0, 2.0),
-    "$\\dfrac{\\sqrt{x+3}-2}{x-1}$": (lambda x: (np.sqrt(x + 3) - 2) / (x - 1), 1.0, -2.5, 5.0, 0.25, 0.25),
-    "$\\dfrac{|x|}{x}$": (lambda x: np.abs(x) / x, 0.0, -2.0, 2.0, 1.0, -1.0),
+    "$\\dfrac{x^2-1}{x-1}$": (lambda x: (x ** 2 - 1) / (x - 1), 1.0, -1.0, 3.0, 2.0),
+    "$\\dfrac{\\sqrt{x+3}-2}{x-1}$": (lambda x: (np.sqrt(x + 3) - 2) / (x - 1), 1.0, -2.5, 5.0, 0.25),
+    "$\\dfrac{x^2}{x}$": (lambda x: x ** 2 / x, 0.0, -2.0, 2.0, 0.0),
 }
 
 # 名前 → (計算する関数, 極限値, 図の左端, 図の説明)
@@ -40,7 +40,7 @@ def _meaning():
     c1, c2 = st.columns([1, 2])
     with c1:
         name = st.radio("関数 $f(x)$", list(NEAR), key="lm_near_f")
-        f, a, lo, hi, R, L = NEAR[name]
+        f, a, lo, hi, R = NEAR[name]
         h = st.select_slider("$a$ からの距離 $h$", STEPS, value=0.5, key="lm_near_h")
     with c2:
         gap = 1e-6
@@ -48,7 +48,7 @@ def _meaning():
         for s, e, nm in ((lo, a - gap, "y = f(x)"), (a + gap, hi, None)):
             x = np.linspace(s, e, 200)
             fig.add_trace(go.Scatter(x=x, y=f(x), mode="lines", line=dict(color=C1, width=3), name=nm, showlegend=nm is not None))
-        fig.add_trace(go.Scatter(x=[a, a] if R != L else [a], y=[R, L] if R != L else [R], mode="markers",
+        fig.add_trace(go.Scatter(x=[a], y=[R], mode="markers",
                                  marker=dict(color="white", size=11, line=dict(color=C1, width=2)), name="x = a(値がない)"))
         fig.add_trace(go.Scatter(x=[a - h], y=[float(f(a - h))], mode="markers", marker=dict(color=C3, size=11), name="左から近づく点"))
         fig.add_trace(go.Scatter(x=[a + h], y=[float(f(a + h))], mode="markers", marker=dict(color=C2, size=11), name="右から近づく点"))
@@ -56,10 +56,7 @@ def _meaning():
         show(fig, key="lm_near_fig")
     st.markdown(f"$a={a:g}$ からの距離 $h$ と, 左右の点での値")
     st.markdown(near_table(f, a, STEPS.index(h)))
-    if R == L:
-        st.success(f"左からも右からも ${R:g}$ に近づくので, 極限値は ${R:g}$ である.")
-    else:
-        st.warning(f"右からは ${R:g}$, 左からは ${L:g}$ に近づき, 一致しない. このとき $x\\to {a:g}$ の極限値は**ない**.")
+    st.success(f"左からも右からも ${R:g}$ に近づくので, 極限値は ${R:g}$ である.")
 
 
 def _rules():
@@ -93,25 +90,21 @@ def _zero_over_zero():
     st.caption("約分する前の式に極限の記号 lim を付け忘れないこと. 代入した行から lim を外す.")
 
 
-def _one_sided():
-    st.subheader("片側からの極限と, 無限大になる極限")
-    st.markdown("$x>a$ の範囲で $a$ に近づくことを $x\\to a+0$, $x<a$ の範囲で近づくことを $x\\to a-0$ と書く"
-                "($a=0$ のときは $x\\to +0$, $x\\to -0$). 両方の極限値があって一致するときに限り, $x\\to a$ の極限値がある.")
-    st.markdown("$f(x)$ の値が限りなく大きくなることを $f(x)\\to\\infty$, 負の値で絶対値が限りなく大きくなることを $f(x)\\to-\\infty$ と書く. "
+def _to_infinity():
+    st.subheader("極限が無限大になる場合")
+    st.markdown("$x\\to a$ のとき, $f(x)$ の値が限りなく大きくなることを $f(x)\\to\\infty$, 負の値で絶対値が限りなく大きくなることを $f(x)\\to-\\infty$ と書く. "
                 "$\\infty$ は数ではないので, 極限**値**があるとはいわない.")
     c1, c2 = st.columns([1, 2])
     with c1:
-        kind = st.radio("関数", ["$\\dfrac{1}{x}$", "$\\dfrac{1}{x^2}$"], key="lm_inf_f")
-        n = 2 if "^2" in kind else 1
-        st.latex(r"\begin{aligned}\lim_{x\to +0}\frac1x&=\infty\\ \lim_{x\to -0}\frac1x&=-\infty\end{aligned}" if n == 1
-                 else r"\lim_{x\to 0}\frac{1}{x^2}=\infty")
-        st.markdown("右と左で行き先が違うので, $x\\to 0$ の極限はない." if n == 1 else "右からも左からも, 限りなく大きくなる.")
+        kind = st.radio("関数", ["$\\dfrac{1}{x^2}$", "$-\\dfrac{1}{x^2}$"], key="lm_inf_f")
+        s = -1 if kind.startswith("$-") else 1
+        st.latex(r"\lim_{x\to 0}\frac{1}{x^2}=\infty" if s > 0 else r"\lim_{x\to 0}\left(-\frac{1}{x^2}\right)=-\infty")
     with c2:
         fig = go.Figure()
-        for s, e, nm in ((-3, -0.05, "左側(x < 0)"), (0.05, 3, "右側(x > 0)")):
-            x = np.linspace(s, e, 300)
-            fig.add_trace(go.Scatter(x=x, y=1 / x ** n, mode="lines", line=dict(color=C3 if s < 0 else C2, width=3), name=nm))
-        layout(fig, height=360, xlab="x", ylab="y", xrange=(-3, 3), yrange=(-10, 10) if n == 1 else (-1, 12))
+        for lo, hi, nm in ((-3, -0.05, "y = f(x)"), (0.05, 3, None)):
+            x = np.linspace(lo, hi, 300)
+            fig.add_trace(go.Scatter(x=x, y=s / x ** 2, mode="lines", line=dict(color=C1, width=3), name=nm, showlegend=nm is not None))
+        layout(fig, height=340, xlab="x", ylab="y", xrange=(-3, 3), yrange=(-1, 12) if s > 0 else (-12, 1))
         show(fig, key="lm_inf_fig")
 
 
@@ -145,8 +138,7 @@ def _practice():
                 "(2) $\\displaystyle\\lim_{x\\to 0}\\dfrac{\\sqrt{1+x}-1}{x}$\n\n"
                 "**問2** (1) $\\displaystyle\\lim_{x\\to\\infty}\\dfrac{3x^2-x}{x^2+2}$　"
                 "(2) $\\displaystyle\\lim_{x\\to\\infty}\\left(\\sqrt{x^2+4x}-x\\right)$\n\n"
-                "**問3** $\\displaystyle\\lim_{x\\to-\\infty}\\dfrac{x}{\\sqrt{x^2+1}}$\n\n"
-                "**問4** $\\displaystyle\\lim_{x\\to 1}\\dfrac{|x-1|}{x-1}$")
+                "**問3** $\\displaystyle\\lim_{x\\to-\\infty}\\dfrac{x}{\\sqrt{x^2+1}}$")
     if st.toggle("解答・解説を表示", key="pr_lm"):
         st.markdown(
             "**答1** (1) $\\displaystyle\\lim_{x\\to 2}\\dfrac{(x-2)(x+2)}{(x-2)(x-1)}=\\lim_{x\\to 2}\\dfrac{x+2}{x-1}=4$. "
@@ -154,15 +146,13 @@ def _practice():
             "**答2** (1) 分母と分子を $x^2$ で割ると $\\displaystyle\\lim_{x\\to\\infty}\\dfrac{3-\\frac1x}{1+\\frac{2}{x^2}}=3$. "
             "(2) $\\displaystyle\\lim_{x\\to\\infty}\\dfrac{4x}{\\sqrt{x^2+4x}+x}=\\lim_{x\\to\\infty}\\dfrac{4}{\\sqrt{1+\\frac4x}+1}=2$.\n\n"
             "**答3** $x<0$ のとき $\\sqrt{x^2+1}=-x\\sqrt{1+\\dfrac{1}{x^2}}$ なので, "
-            "$\\displaystyle\\lim_{x\\to-\\infty}\\dfrac{x}{-x\\sqrt{1+\\frac{1}{x^2}}}=-1$.\n\n"
-            "**答4** $x>1$ では $\\dfrac{x-1}{x-1}=1$, $x<1$ では $\\dfrac{-(x-1)}{x-1}=-1$. "
-            "右からの極限値 $1$ と左からの極限値 $-1$ が一致しないので, 極限値はない.")
+            "$\\displaystyle\\lim_{x\\to-\\infty}\\dfrac{x}{-x\\sqrt{1+\\frac{1}{x^2}}}=-1$.")
 
 
 def tab_limit():
     _meaning()
     _rules()
     _zero_over_zero()
-    _one_sided()
+    _to_infinity()
     _infinity()
     _practice()

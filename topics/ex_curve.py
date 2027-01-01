@@ -1,8 +1,8 @@
 """数学IIA 2章 2節 の演習(1. 高次導関数, 2. 曲線の凹凸, 3. いろいろな関数のグラフ)
 
-REGISTRY_HI 基本:第2次導関数 / 第3次までの微分係数　標準:積の第2次導関数 / 第n次導関数 / 関係式をみたす定数
-REGISTRY_CC 基本:凹凸の区間 / 3次関数の変曲点 / 第2次導関数による極値の判定　標準:いろいろな関数の変曲点 / 係数の決定
-REGISTRY_GR 基本:分数関数の漸近線 / 増減と凹凸　標準:斜めの漸近線 / 極値と変曲点の個数 / 条件に合う関数
+REGISTRY_HI 基本:第2次導関数 / 第3次までの微分係数　標準:積の第2次導関数 / ライプニッツの公式 / 第n次導関数 / 関係式を満たす定数
+REGISTRY_CC 基本:凹凸の区間 / 3次関数の変曲点　標準:いろいろな関数の変曲点 / 係数の決定　補足:第2次導関数による極値の判定
+REGISTRY_GR 基本:分数関数の漸近線 / 増減と凹凸　標準:極値と変曲点の個数 / 条件に合う関数　補足:斜めの漸近線
 meta は検算用。graph はダウンロード用 HTML の動かせるグラフ(worksheet.py)。
 """
 from fractions import Fraction
@@ -125,14 +125,14 @@ def g_prod2(rng):
     rg, t = (-1.5 / b, 1.5 / b), 0
     if kind == "xe":
         f, d1, ok = f"x{E1}", f"({lin_tex([(a, 'x')], 1)}){E1}", f"({lin_tex([(a * a, 'x')], 2 * a)}){E1}"
-        bad = [(f"({lin_tex([(a * a, 'x')], a)}){E1}", "$(fg)''=f''g+2f'g'+fg''$. 真ん中の項は2つ分ある."), (f"{co(a * a)}x{E1}", "$x$ と指数関数を別々に2回微分していないか. 積の微分法を使う."), (f"({lin_tex([(a, 'x')], 2)}){E1}", "指数関数を微分するごとにかかる係数を確かめよう."), (f"({lin_tex([(a, 'x')], 1)}){E1}", "それは $y'$. もう一度微分する.")]
+        bad = [(f"({lin_tex([(a * a, 'x')], a)}){E1}", "$(fg)''=f''g+2f'g'+fg''$. 真ん中の項は2つ分ある."), (f"{co(a * a)}x{E1}", "$x$ と指数関数を別々に2回微分していないか. 積の微分公式を使う."), (f"({lin_tex([(a, 'x')], 2)}){E1}", "指数関数を微分するごとにかかる係数を確かめよう."), (f"({lin_tex([(a, 'x')], 1)}){E1}", "それは $y'$. もう一度微分する.")]
         e, e1, e2 = f"x*{ea}", f"({a}*x+1)*{ea}", f"({a * a}*x+({2 * a}))*{ea}"
     elif kind == "x2e":
         s = 1 if a > 0 else -1
         E1, ea = ("e^x", "exp(x)") if s > 0 else ("e^{-x}", "exp(-x)")
         q = lambda m, c: poly_tex([c, m, 1], "x")                                            # noqa: E731
         f, d1, ok = f"x^2{E1}", f"({poly_tex([0, 2, s], 'x')}){E1}", f"({q(4 * s, 2)}){E1}"
-        bad = [(f"({q(2 * s, 2)}){E1}", "$(fg)''=f''g+2f'g'+fg''$. 真ん中の項は2つ分ある."), (f"2{E1}", "$x^2$ と指数関数を別々に2回微分していないか. 積の微分法を使う."), (f"({q(-4 * s, 2)}){E1}", "指数関数の微分で, 符号を確かめよう.")]
+        bad = [(f"({q(2 * s, 2)}){E1}", "$(fg)''=f''g+2f'g'+fg''$. 真ん中の項は2つ分ある."), (f"2{E1}", "$x^2$ と指数関数を別々に2回微分していないか. 積の微分公式を使う."), (f"({q(-4 * s, 2)}){E1}", "指数関数の微分で, 符号を確かめよう.")]
         e, e1, e2 = f"x**2*{ea}", f"(2*x+({s})*x**2)*{ea}", f"(x**2+({4 * s})*x+2)*{ea}"
     elif kind in ("xsin", "xcos"):
         sn = kind == "xsin"
@@ -141,17 +141,17 @@ def g_prod2(rng):
         f, d1 = rf"x\{g} {kx(b)}", rf"\{g} {kx(b)}{'+' if sn else '-'}{B}x\{o} {kx(b)}"
         p = rf"{2 * b}\{o} {kx(b)}"
         ok = rf"{'' if sn else '-'}{p}-{BB}x\{g} {kx(b)}"
-        bad = [(rf"{'-' if sn else ''}{p}-{BB}x\{g} {kx(b)}", "$\\sin$, $\\cos$ を微分するときの符号を確かめよう."), (rf"{'' if sn else '-'}{B}\{o} {kx(b)}-{BB}x\{g} {kx(b)}", "$(fg)''=f''g+2f'g'+fg''$. 真ん中の項は2つ分ある."), (rf"-{BB}x\{g} {kx(b)}", "$x$ と三角関数を別々に微分していないか. 積の微分法を使う.")]
+        bad = [(rf"{'-' if sn else ''}{p}-{BB}x\{g} {kx(b)}", "$\\sin$, $\\cos$ を微分するときの符号を確かめよう."), (rf"{'' if sn else '-'}{B}\{o} {kx(b)}-{BB}x\{g} {kx(b)}", "$(fg)''=f''g+2f'g'+fg''$. 真ん中の項は2つ分ある."), (rf"-{BB}x\{g} {kx(b)}", "$x$ と三角関数を別々に微分していないか. 積の微分公式を使う.")]
         s = 1 if sn else -1
         e, e1, e2 = f"x*{g}({b}*x)", f"{g}({b}*x)+({s * b})*x*{o}({b}*x)", f"({2 * b * s})*{o}({b}*x)-{b * b}*x*{g}({b}*x)"
         rg, t = (-3, 3), 1
     elif kind == "x2log":
         f, d1, ok = r"x^2\log x", r"2x\log x+x", r"2\log x+3"
-        bad = [(r"2\log x+1", r"$(2x\log x)'=2\log x+2$ である."), (r"2\log x+2", "$y'$ の2番目の項 $x$ の微分を忘れていないか."), (r"-\dfrac{2}{x^2}", r"$x^2$ と $\log x$ を別々に微分していないか. 積の微分法を使う.")]
+        bad = [(r"2\log x+1", r"$(2x\log x)'=2\log x+2$ である."), (r"2\log x+2", "$y'$ の2番目の項 $x$ の微分を忘れていないか."), (r"-\dfrac{2}{x^2}", r"$x^2$ と $\log x$ を別々に微分していないか. 積の微分公式を使う.")]
         e, e1, e2, rg, t = "x**2*log(x)", "2*x*log(x)+x", "2*log(x)+3", (0.1, 3), 1
     elif kind == "x3log":
         f, d1, ok = r"x^3\log x", r"3x^2\log x+x^2", r"6x\log x+5x"
-        bad = [(r"6x\log x+3x", "$y'$ の2番目の項 $x^2$ の微分を忘れていないか."), (r"6x\log x+2x", r"$(3x^2\log x)'=6x\log x+3x$ である."), (r"-\dfrac{6}{x}", r"$x^3$ と $\log x$ を別々に微分していないか. 積の微分法を使う.")]
+        bad = [(r"6x\log x+3x", "$y'$ の2番目の項 $x^2$ の微分を忘れていないか."), (r"6x\log x+2x", r"$(3x^2\log x)'=6x\log x+3x$ である."), (r"-\dfrac{6}{x}", r"$x^3$ と $\log x$ を別々に微分していないか. 積の微分公式を使う.")]
         e, e1, e2, rg, t = "x**3*log(x)", "3*x**2*log(x)+x**2", "6*x*log(x)+5*x", (0.1, 2), 1
     else:
         s = 1 if a > 0 else -1                                # e^{±x} sin x, e^{±x} cos x
@@ -159,15 +159,36 @@ def g_prod2(rng):
         sg = "" if s > 0 else "-"
         if kind == "esin":
             f, ok, d1 = rf"{X}\sin x", rf"{sg}2{X}\cos x", rf"{X}({'' if s > 0 else '-'}\sin x+\cos x)"
-            bad = [(rf"{'-' if s > 0 else ''}2{X}\cos x", "符号を確かめよう."), (rf"-{X}\sin x", "積の微分法を2回使う. 別々に2回微分するのではない."), (rf"2{X}\sin x", r"$\sin x$ の項が打ち消しあうことを確かめよう.")]
+            bad = [(rf"{'-' if s > 0 else ''}2{X}\cos x", "符号を確かめよう."), (rf"-{X}\sin x", "積の微分公式を2回使う. 別々に2回微分するのではない."), (rf"2{X}\sin x", r"$\sin x$ の項が打ち消しあうことを確かめよう.")]
             e, e1, e2 = f"{xe}*sin(x)", f"{xe}*(({s})*sin(x)+cos(x))", f"({2 * s})*{xe}*cos(x)"
         else:
             f, ok, d1 = rf"{X}\cos x", rf"{'-' if s > 0 else ''}2{X}\sin x", rf"{X}({'' if s > 0 else '-'}\cos x-\sin x)"
-            bad = [(rf"{sg}2{X}\sin x", "符号を確かめよう."), (rf"-{X}\cos x", "積の微分法を2回使う. 別々に2回微分するのではない."), (rf"2{X}\cos x", r"$\cos x$ の項が打ち消しあうことを確かめよう.")]
+            bad = [(rf"{sg}2{X}\sin x", "符号を確かめよう."), (rf"-{X}\cos x", "積の微分公式を2回使う. 別々に2回微分するのではない."), (rf"2{X}\cos x", r"$\cos x$ の項が打ち消しあうことを確かめよう.")]
             e, e1, e2 = f"{xe}*cos(x)", f"{xe}*(({s})*cos(x)-sin(x))", f"({-2 * s})*{xe}*sin(x)"
         rg, t = (-3, 2) if s > 0 else (-2, 3), 0
-    return Problem("積の第2次導関数", "標準", rf"関数 $y={f}$ の第2次導関数を求めよ.", four(ok, bad), hints=["積の微分法で $y'$ を求め, もう一度微分する.", rf"$y'={d1}$."],
+    return Problem("積の第2次導関数", "標準", rf"関数 $y={f}$ の第2次導関数を求めよ.", four(ok, bad), hints=["積の微分公式で $y'$ を求め, もう一度微分する.", rf"$y'={d1}$."],
                    solution=[rf"$y'={d1}$.", rf"もう一度微分して整理すると $y''={ok}$."], meta=dict(kind="dn", f=e, n=2), graph=d2graph(e1, e2, rg, t))
+
+
+def g_leib(rng):
+    f, n, ok, e, d, hint, bad, rg = rng.choice([
+        ("x^2e^x", 3, "(x^2+6x+6)e^x", "x**2*exp(x)", ["(x**2+2*x)*exp(x)", "(x**2+4*x+2)*exp(x)", "(x**2+6*x+6)*exp(x)"], "$x^2$ は3回微分すると $0$ になる.",
+         [("(x^2+6x+2)e^x", "3番目の項の係数は ${}_3\\mathrm{C}_2\\cdot 2=6$."), ("(x^2+2x+2)e^x", "二項係数 $1,\\ 3,\\ 3,\\ 1$ をかけ忘れていないか."), ("(x^2+4x+2)e^x", "それは $y''$. もう一度微分する.")], (-4, 1)),
+        ("x^2e^{-x}", 3, "-(x^2-6x+6)e^{-x}", "x**2*exp(-x)", ["(2*x-x**2)*exp(-x)", "(x**2-4*x+2)*exp(-x)", "(6*x-6-x**2)*exp(-x)"], "$x^2$ は3回微分すると $0$ になる.",
+         [("(x^2-6x+6)e^{-x}", "$e^{-x}$ は1回微分するごとに符号が変わる."), ("-(x^2-2x+2)e^{-x}", "二項係数 $1,\\ 3,\\ 3,\\ 1$ をかけ忘れていないか."), ("-(x^2+6x+6)e^{-x}", "項ごとの符号を確かめよう.")], (-1, 5)),
+        (r"x^2\cos x", 3, r"x^2\sin x-6x\cos x-6\sin x", "x**2*cos(x)", ["2*x*cos(x)-x**2*sin(x)", "2*cos(x)-4*x*sin(x)-x**2*cos(x)", "x**2*sin(x)-6*x*cos(x)-6*sin(x)"], "$x^2$ は3回微分すると $0$ になる.",
+         [(r"x^2\sin x-2x\cos x-2\sin x", "二項係数 $1,\\ 3,\\ 3,\\ 1$ をかけ忘れていないか."), (r"x^2\sin x+6x\cos x-6\sin x", "$(\\cos x)''=-\\cos x$. 符号を確かめよう."), (r"x^2\sin x", "$x^2$ の微分も考える.")], (-4, 4)),
+        (r"x\sin x", 4, r"x\sin x-4\cos x", "x*sin(x)", ["sin(x)+x*cos(x)", "2*cos(x)-x*sin(x)", "-3*sin(x)-x*cos(x)", "x*sin(x)-4*cos(x)"], "$x$ は2回微分すると $0$ になる.",
+         [(r"x\sin x+4\cos x", "$(\\sin x)'''=-\\cos x$. 符号を確かめよう."), (r"x\sin x-\cos x", "二項係数 ${}_4\\mathrm{C}_1=4$ をかけ忘れていないか."), (r"x\sin x", "$x$ の微分も考える.")], (-5, 5)),
+        (r"x\cos x", 4, r"x\cos x+4\sin x", "x*cos(x)", ["cos(x)-x*sin(x)", "-2*sin(x)-x*cos(x)", "x*sin(x)-3*cos(x)", "x*cos(x)+4*sin(x)"], "$x$ は2回微分すると $0$ になる.",
+         [(r"x\cos x-4\sin x", "$(\\cos x)'''=\\sin x$. 符号を確かめよう."), (r"x\cos x+\sin x", "二項係数 ${}_4\\mathrm{C}_1=4$ をかけ忘れていないか."), (r"x\cos x", "$x$ の微分も考える.")], (-5, 5)),
+        ("xe^{2x}", 4, "(16x+32)e^{2x}", "x*exp(2*x)", ["(2*x+1)*exp(2*x)", "(4*x+4)*exp(2*x)", "(8*x+12)*exp(2*x)", "(16*x+32)*exp(2*x)"], "$x$ は2回微分すると $0$ になる.",
+         [("(16x+8)e^{2x}", "二項係数 ${}_4\\mathrm{C}_1=4$ をかけ忘れていないか."), ("(16x+4)e^{2x}", "$(e^{2x})'''=8e^{2x}$ である."), ("(8x+12)e^{2x}", "それは $y'''$. もう一度微分する.")], (-2, 0.3)),
+    ])
+    terms = r"y'''=f'''g+3f''g'+3f'g''+fg'''" if n == 3 else r"y^{(4)}=f^{(4)}g+4f'''g'+6f''g''+4f'g'''+fg^{(4)}"
+    return Problem("ライプニッツの公式", "標準", rf"関数 $y={f}$ の第 ${n}$ 次導関数を求めよ.", four(ok, bad), hints=[rf"ライプニッツの公式 ${terms}$.", hint + " これを $g$ とみる."],
+                   solution=[rf"{hint} これを $g$ とみて ${terms}$ を使うと, 残るのは{3 if n == 3 and 'x^2' in f else 2}つの項だけである.", rf"整理すると $y^{{({n})}}={ok}$."], meta=dict(kind="dn", f=e, n=n),
+                   graph=dict(kind="trace", choose=True, fs=[[z, "f" + "'" * i + "(x)"] for i, z in enumerate([e] + d[:3])], x=list(rg), t=0))
 
 
 def _nv(ok, bad):
@@ -198,7 +219,7 @@ def g_nth(rng):
         seq = rf"y'=({u})^{{-1}},\ y''=-({u})^{{-2}},\ y'''=2({u})^{{-3}}"
     elif kind == "xe":
         f, e = f"(x+{a})e^x", lambda n: f"(x+{a + n})*exp(x)"
-        ch = _nv((f"(x+n+{a})e^x", f"(x+n+{a})*exp(x)"), [(f"(x+{a})e^x", "積の微分法を使う.", f"(x+{a})*exp(x)"), (f"(nx+{a})e^x", "$n=2$ のときを確かめよう.", f"(n*x+{a})*exp(x)"), (f"(x+{a}n)e^x", "1回微分するごとに, 定数は $1$ だけ増える.", f"(x+{a}*n)*exp(x)")])
+        ch = _nv((f"(x+n+{a})e^x", f"(x+n+{a})*exp(x)"), [(f"(x+{a})e^x", "積の微分公式を使う.", f"(x+{a})*exp(x)"), (f"(nx+{a})e^x", "$n=2$ のときを確かめよう.", f"(n*x+{a})*exp(x)"), (f"(x+{a}n)e^x", "1回微分するごとに, 定数は $1$ だけ増える.", f"(x+{a}*n)*exp(x)")])
         seq, rg, t = rf"y'=(x+{a + 1})e^x,\ y''=(x+{a + 2})e^x,\ y'''=(x+{a + 3})e^x", (-a - 6, 0.5), -1
     else:
         o = "cos" if kind == "sin" else "sin"
@@ -238,7 +259,7 @@ def g_ode(rng):
         d1, d2 = lin_tex([(a, et(a)), (b, et(b))]), lin_tex([(a * a, et(a)), (b * b, et(b))])
         cond = rf"${et(a)}$ と ${et(b)}$ の係数を比べて ${eqn(a * a, a, 1)}$, ${eqn(b * b, b, 1)}$."
     cands = [((-p, q), "$p$ の符号を確かめよう."), ((p, -q), "$q$ の符号を確かめよう."), ((q, p), "$p$ と $q$ が逆になっていないか."), ((-p, -q), "$y''$ を移項したときの符号を確かめよう."), ((p, q + 1), "計算を確かめよう."), ((p + 1, q), "計算を確かめよう.")]
-    return Problem("関係式をみたす定数", "標準", rf"関数 $y={f}$ が, すべての $x$ について $y''+py'+qy=0$ をみたすとき, 定数 $p$, $q$ の値を求めよ.", pick((p, q), cands, lambda v: rf"p={v[0]},\ q={v[1]}"),
+    return Problem("関係式を満たす定数", "標準", rf"関数 $y={f}$ が, すべての $x$ について $y''+py'+qy=0$ を満たすとき, 定数 $p$, $q$ の値を求めよ.", pick((p, q), cands, lambda v: rf"p={v[0]},\ q={v[1]}"),
                    hints=["$y'$ と $y''$ を求めて, 左辺に代入する.", rf"$y'={d1}$."], solution=[rf"$y'={d1}$, $y''={d2}$.", "これらを代入する. " + cond, rf"よって $p={p}$, $q={q}$."], meta=dict(kind="ode", es=es),
                    graph=dict(kind="params", curve=f"({es[2]})+p*({es[1]})+q*({es[0]})", view=[-3, 3, -10, 10], note="曲線は y = f ″(x) + p f ′(x) + q f(x). p, q を動かして, x 軸に重なるところをさがそう.",
                               params=[dict(name="p", min=-8, max=8, step=1, init=0), dict(name="q", min=-14, max=14, step=1, init=0)]))
@@ -297,7 +318,7 @@ def g_second(rng):
     def t(u, big, z):
         return rf"f''({a})={tex_fr(u)},\ \text{{{w[big]}}}\ {tex_fr(z)}"
     wrong = [(t(v, not mx, y), "$f''(a)>0$ なら下に凸なので谷(極小), $f''(a)<0$ なら上に凸なので山(極大)."), (t(-v, not mx, y), "$f''(x)$ の計算の符号を確かめよう."), (t(v, mx, v), "極値は, もとの $f(x)$ に代入した値."), (t(-v, mx, y), "$f''(x)$ の計算と, 判定のしかたを確かめよう.")]
-    return Problem("第2次導関数による極値の判定", "基本", rf"関数 $f(x)={poly_tex(c, 'x')}$ は $f'({a})=0$ をみたす. $f''({a})$ の値と, $x={a}$ での極値の組み合わせとして正しいものを選べ.", four(t(v, mx, y), wrong),
+    return Problem("第2次導関数による極値の判定", "補足", rf"関数 $f(x)={poly_tex(c, 'x')}$ は $f'({a})=0$ を満たす. $f''({a})$ の値と, $x={a}$ での極値の組み合わせとして正しいものを選べ.", four(t(v, mx, y), wrong),
                    hints=[rf"$f''(x)={poly_tex(pd(pd(c)), 'x')}$.", rf"$f''({a})$ の符号で, 極大か極小かを判定する."], solution=[rf"$f'(x)={poly_tex(pd(c), 'x')}$, $f''(x)={poly_tex(pd(pd(c)), 'x')}$.", rf"$f''({a})={tex_fr(v)}{'<' if mx else '>'}0$ なので, $x={a}$ で{w[mx]} $f({a})={tex_fr(y)}$ をとる."],
                    meta=dict(kind="second", f=ex(c), a=a), graph=cgraph(ex(c), (a - 2.5, a + 2.5), a))
 
@@ -317,7 +338,7 @@ def _bank(rng):
         dict(f=f"e^{{-{2 * K2}x^2}}", dom="", d=f"-{4 * K2}xe^{{-{2 * K2}x^2}}", dd=f"{4 * K2}({4 * K2}x^2-1)e^{{-{2 * K2}x^2}}", x=rf"\pm\dfrac{{1}}{{{2 * k}}}", n=(1, 2), e=f"exp(-({2 * K2}*x**2))", rg=(-1.5 / k, 1.5 / k),
              bad=[("0", "それは極値をとる点. $f''(x)=0$ を解く."), (rf"\dfrac{{1}}{{{2 * k}}}", "偶関数なので, $y$ 軸について対称な点がもう1つある."), (rf"\pm {2 * k}", "逆数になっていないか.")]),
         dict(f=f"\\log(x^2+{K2})", dom="", d=rf"\dfrac{{2x}}{{x^2+{K2}}}", dd=rf"\dfrac{{2({K2}-x^2)}}{{(x^2+{K2})^2}}", x=rf"\pm {k}", n=(1, 2), e=f"log(x**2+{K2})", rg=(-4 * k, 4 * k),
-             bad=[("0", "それは極値をとる点. $f''(x)=0$ を解く."), (str(k), "偶関数なので, $y$ 軸について対称な点がもう1つある."), (rf"\pm {k}\sqrt3".replace("1\\s", "\\s"), "商の微分法の計算を確かめよう.")]),
+             bad=[("0", "それは極値をとる点. $f''(x)=0$ を解く."), (str(k), "偶関数なので, $y$ 軸について対称な点がもう1つある."), (rf"\pm {k}\sqrt3".replace("1\\s", "\\s"), "商の微分公式の計算を確かめよう.")]),
         dict(f=rf"\dfrac{{x}}{{x^2+{K2}}}", dom="", d=rf"\dfrac{{{K2}-x^2}}{{(x^2+{K2})^2}}", dd=rf"\dfrac{{2x(x^2-{3 * K2})}}{{(x^2+{K2})^3}}", x=rf"0,\ \pm {K}\sqrt3", n=(2, 3), e=f"x/(x**2+{K2})", rg=(-6 * k, 6 * k),
              bad=[(rf"\pm {k}", "それは極値をとる点. $f''(x)=0$ を解く."), (rf"\pm {K}\sqrt3", "$x=0$ でも $f''(x)$ の符号が変わる."), ("0", "$f''(x)=0$ の解はほかにもある.")]),
         dict(f=f"x^4-{4 * k}x^3", dom="", d=f"4x^2(x-{3 * k})", dd=f"12x(x-{2 * k})", x=rf"0,\ {2 * k}", n=(1, 2), e=f"x**4-{4 * k}*x**3", rg=(-1.3 * k, 4.3 * k),
@@ -417,7 +438,7 @@ def g_asym2(rng):
     den = lin_tex([(1, "x")], -p)
     frac = rf"{'-' if r < 0 else '+'}\dfrac{{{abs(r)}}}{{{den}}}"
     L = lin_tex([(m, "x")], k)
-    return Problem("斜めの漸近線", "標準", rf"曲線 $y=\dfrac{{{poly_tex(num, 'x')}}}{{{den}}}$ の漸近線をすべて求めよ.", four(t(p, m, k), wrong), hints=["分子を分母で割って, 「整式+分数式」の形にする.", "分数式の部分は, $x\\to\\pm\\infty$ で $0$ に近づく."],
+    return Problem("斜めの漸近線", "補足", rf"曲線 $y=\dfrac{{{poly_tex(num, 'x')}}}{{{den}}}$ の漸近線をすべて求めよ.", four(t(p, m, k), wrong), hints=["分子を分母で割って, 「整式+分数式」の形にする.", "分数式の部分は, $x\\to\\pm\\infty$ で $0$ に近づく."],
                    solution=[rf"割り算をすると $y={L}{frac}$.", rf"$x\to\pm\infty$ のとき $y-{'(' + L + ')'}\to 0$ なので, 直線 $y={L}$ が漸近線. また, 分母が $0$ になる直線 $x={p}$ も漸近線."], meta=dict(kind="asym", f=e),
                    graph=dict(kind="params", base=e, curve="m*x+k", view=[p - 12, p + 12, m * p + k - 14, m * p + k + 14], note="橙の直線 y = mx + k を動かして, 曲線が左右の端で近づいていく直線をさがそう.",
                               params=[dict(name="m", min=-3, max=3, step=1, init=0), dict(name="k", min=-10, max=10, step=1, init=0)]))
@@ -439,11 +460,11 @@ def g_match(rng):
     k = rng.randint(2, 4)
     K2 = k * k
     bank = [(rf"\dfrac{{x}}{{x^2+{K2}}}", rf"奇関数で, $x$ 軸が漸近線であり, $x={k}$ で極大になる", f"x/(x**2+{K2})", (-5 * k, 5 * k)), (rf"\dfrac{{1}}{{x^2+{K2}}}", "偶関数で, $x$ 軸が漸近線であり, $x=0$ で極大になる", f"1/(x**2+{K2})", (-4 * k, 4 * k)),
-            (rf"x+\dfrac{{{K2}}}{{x}}", rf"奇関数で, 直線 $y=x$ と $y$ 軸が漸近線であり, $x={k}$ で極小になる", f"x+{K2}/x", (-4 * k, 4 * k)), (rf"\dfrac{{x^2}}{{x^2+{K2}}}", "偶関数で, 直線 $y=1$ が漸近線であり, $x=0$ で極小になる", f"x**2/(x**2+{K2})", (-5 * k, 5 * k)),
+            (rf"\dfrac{{x^2-{K2}}}{{x^2}}", "偶関数で, 直線 $y=1$ と $y$ 軸が漸近線であり, 極値をもたない", f"(x**2-{K2})/x**2", (-4 * k, 4 * k)), (rf"\dfrac{{x^2}}{{x^2+{K2}}}", "偶関数で, 直線 $y=1$ が漸近線であり, $x=0$ で極小になる", f"x**2/(x**2+{K2})", (-5 * k, 5 * k)),
             (rf"\log(x^2+{K2})", "偶関数で, 漸近線がなく, $x=0$ で極小になる", f"log(x**2+{K2})", (-5 * k, 5 * k)), (rf"xe^{{-\frac{{x}}{{{k}}}}}", rf"奇関数でも偶関数でもなく, $x\to\infty$ で $x$ 軸に近づき, $x={k}$ で極大になる", f"x*exp(-x/{k})", (-k, 6 * k))]
     s = rng.sample(range(6), 4)
     ok = bank[s[0]]
-    return Problem("条件に合う関数", "標準", rf"グラフが次の条件をすべてみたす関数を選べ. 「{ok[1]}」", [Choice(ok[0], True, value=ok[2])] + [Choice(bank[i][0], why=f"この関数は, {bank[i][1]}.", value=bank[i][2]) for i in s[1:]],
+    return Problem("条件に合う関数", "標準", rf"グラフが次の条件をすべて満たす関数を選べ. 「{ok[1]}」", [Choice(ok[0], True, value=ok[2])] + [Choice(bank[i][0], why=f"この関数は, {bank[i][1]}.", value=bank[i][2]) for i in s[1:]],
                    hints=["$f(-x)$ を計算して, 対称性を調べる.", r"$x\to\pm\infty$ での極限と, $f'(x)=0$ となる $x$ を調べる."], solution=[rf"$y={ok[0]}$ のグラフは, {ok[1]}."],
                    meta=dict(kind="match", i=s[0], k=k), graph=cgraph(ok[2], ok[3], k / 2))
 
@@ -452,22 +473,23 @@ REGISTRY_HI = [
     ProblemType("hi_d2", "第2次導関数", "基本", g_d2),
     ProblemType("hi_val", "高次の微分係数", "基本", g_val),
     ProblemType("hi_prod", "積の第2次導関数", "標準", g_prod2),
+    ProblemType("hi_leib", "ライプニッツの公式", "標準", g_leib),
     ProblemType("hi_nth", "第n次導関数", "標準", g_nth),
-    ProblemType("hi_rel", "関係式をみたす定数", "標準", g_ode),
+    ProblemType("hi_rel", "関係式を満たす定数", "標準", g_ode),
 ]
 REGISTRY_CC = [
     ProblemType("cc_int", "凹凸の区間", "基本", g_cc_int),
     ProblemType("cc_cub", "3次関数の変曲点", "基本", g_infl),
-    ProblemType("cc_sec", "第2次導関数による極値の判定", "基本", g_second),
     ProblemType("cc_var", "いろいろな関数の変曲点", "標準", g_infl2),
     ProblemType("cc_coef", "変曲点から係数を決める", "標準", g_cc_coef),
+    ProblemType("cc_sec", "第2次導関数による極値の判定", "補足", g_second),
 ]
 REGISTRY_GR = [
     ProblemType("gr_asy", "分数関数の漸近線", "基本", g_asym1),
     ProblemType("gr_shape", "増減と凹凸", "基本", g_shape),
-    ProblemType("gr_obl", "斜めの漸近線", "標準", g_asym2),
     ProblemType("gr_cnt", "極値と変曲点の個数", "標準", g_count),
     ProblemType("gr_match", "条件に合う関数", "標準", g_match),
+    ProblemType("gr_obl", "斜めの漸近線", "補足", g_asym2),
 ]
 
 

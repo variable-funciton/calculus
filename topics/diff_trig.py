@@ -90,7 +90,8 @@ def _formulas():
 \end{aligned}""")
     st.markdown("**例**\n\n"
                 "- $(x\\sin x)'=1\\cdot\\sin x+x\\cos x=\\sin x+x\\cos x$\n"
-                "- $\\left(\\dfrac{1}{\\cos x}\\right)'=-\\dfrac{-\\sin x}{\\cos^2x}=\\dfrac{\\sin x}{\\cos^2x}$")
+                "- $\\left(\\dfrac{1}{\\cos x}\\right)'=-\\dfrac{-\\sin x}{\\cos^2x}=\\dfrac{\\sin x}{\\cos^2x}$\n"
+                "- $\\{f(ax+b)\\}'=a\\,f'(ax+b)$ より $\\{\\sin(3x+1)\\}'=3\\cos(3x+1)$, $\\quad(\\cos 2x)'=-2\\sin 2x$")
 
 
 def _practice():
@@ -98,7 +99,7 @@ def _practice():
     st.markdown(
         "**問1** 次の極限値を求めよ. (1) $\\displaystyle\\lim_{x\\to 0}\\dfrac{\\sin 3x}{x}$　"
         "(2) $\\displaystyle\\lim_{x\\to 0}\\dfrac{\\tan 2x}{\\sin 5x}$　(3) $\\displaystyle\\lim_{x\\to 0}\\dfrac{1-\\cos 2x}{x^2}$\n\n"
-        "**問2** 次の関数を微分せよ. (1) $y=3\\sin x-2\\cos x$　(2) $y=x^2\\sin x$　(3) $y=\\dfrac{\\cos x}{1+\\sin x}$\n\n"
+        "**問2** 次の関数を微分せよ. (1) $y=3\\sin x-2\\cos x$　(2) $y=x^2\\sin x$　(3) $y=\\dfrac{\\cos x}{1+\\sin x}$　(4) $y=\\tan 4x$\n\n"
         "**問3** $y=\\sin x\\cos x$ を微分し, 2倍角の公式を使って簡単にせよ.")
     if st.toggle("解答・解説を表示", key="pr_tg"):
         st.markdown(
@@ -106,7 +107,7 @@ def _practice():
             "(2) $\\dfrac{\\sin 2x}{2x}\\cdot\\dfrac{5x}{\\sin 5x}\\cdot\\dfrac{1}{\\cos 2x}\\cdot\\dfrac25\\to\\dfrac25$. "
             "(3) $1-\\cos 2x=2\\sin^2x$ なので $2\\left(\\dfrac{\\sin x}{x}\\right)^2\\to 2$.\n\n"
             "**答2** (1) $y'=3\\cos x+2\\sin x$. (2) $y'=2x\\sin x+x^2\\cos x$. "
-            "(3) $y'=\\dfrac{-\\sin x(1+\\sin x)-\\cos^2x}{(1+\\sin x)^2}=\\dfrac{-(1+\\sin x)}{(1+\\sin x)^2}=-\\dfrac{1}{1+\\sin x}$.\n\n"
+            "(3) $y'=\\dfrac{-\\sin x(1+\\sin x)-\\cos^2x}{(1+\\sin x)^2}=\\dfrac{-(1+\\sin x)}{(1+\\sin x)^2}=-\\dfrac{1}{1+\\sin x}$. (4) $y'=\\dfrac{4}{\\cos^2 4x}$.\n\n"
             "**答3** $y'=\\cos^2x-\\sin^2x=\\cos 2x$.")
 
 

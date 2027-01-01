@@ -226,12 +226,29 @@ def _rational_power():
         st.markdown("**最後に**, 負の指数は $x^{-\\frac mn}=\\dfrac{1}{x^{\\frac mn}}$ として, 商の導関数の公式を使えばよい.")
 
 
+def _linear():
+    st.subheader("$f(ax+b)$ の導関数")
+    st.markdown("$f(x)$ が微分可能で, $a$, $b$ が定数 ($a\\neq 0$) のとき")
+    st.latex(r"\{f(ax+b)\}'=a\,f'(ax+b)")
+    st.markdown("右辺の $f'(ax+b)$ は, $f(x)$ を**微分してから** $x$ に $ax+b$ を代入したものである.")
+    with st.expander("証明"):
+        st.markdown("$u=ax+b$ とおく. $x$ が $h$ だけ増えると $u$ は $ah$ だけ増えるので, $k=ah$ とおくと, $h\\to 0$ のとき $k\\to 0$ で")
+        st.latex(r"""\begin{aligned}
+\{f(ax+b)\}'&=\lim_{h\to 0}\frac{f(u+ah)-f(u)}{h}\\
+&=\lim_{k\to 0}a\cdot\frac{f(u+k)-f(u)}{k}=a\,f'(u)
+\end{aligned}""")
+    st.markdown("**例**\n\n"
+                "- $\\{(2x+1)^4\\}'=2\\cdot 4(2x+1)^3=8(2x+1)^3$\n"
+                "- $(\\sqrt{3x+1})'=3\\cdot\\dfrac12(3x+1)^{-\\frac12}=\\dfrac{3}{2\\sqrt{3x+1}}$")
+    st.warning("$x$ の係数 $a$ をかけ忘れやすい. $\\{(2x+1)^4\\}'=4(2x+1)^3$ は誤りである.")
+
+
 def _practice_r():
     st.subheader("練習問題")
     st.markdown(
         "次の関数を微分せよ.\n\n"
         "**問1** (1) $y=2x^4-3x^2+5x-1$　(2) $y=(x^2-3)(2x+1)$\n\n"
-        "**問2** (1) $y=\\dfrac{2x-1}{x+3}$　(2) $y=\\dfrac{1}{x^2+1}$　(3) $y=x-\\dfrac{2}{x^3}$　(4) $y=x\\sqrt{x}$　(5) $y=\\dfrac{1}{\\sqrt[3]{x}}$\n\n"
+        "**問2** (1) $y=\\dfrac{2x-1}{x+3}$　(2) $y=\\dfrac{1}{x^2+1}$　(3) $y=x-\\dfrac{2}{x^3}$　(4) $y=x\\sqrt{x}$　(5) $y=\\dfrac{1}{\\sqrt[3]{x}}$　(6) $y=(5x-2)^3$\n\n"
         "**問3** $f(x)$, $g(x)$, $k(x)$ が微分可能なとき, $\\{f(x)g(x)k(x)\\}'$ を求めよ.")
     if st.toggle("解答・解説を表示", key="pr_dr"):
         st.markdown(
@@ -240,7 +257,7 @@ def _practice_r():
             "(2) $y'=-\\dfrac{2x}{(x^2+1)^2}$. "
             "(3) $y=x-2x^{-3}$ より $y'=1+6x^{-4}=1+\\dfrac{6}{x^4}$. "
             "(4) $y=x^{\\frac32}$ より $y'=\\dfrac32x^{\\frac12}=\\dfrac32\\sqrt{x}$. "
-            "(5) $y=x^{-\\frac13}$ より $y'=-\\dfrac13x^{-\\frac43}=-\\dfrac{1}{3x\\sqrt[3]{x}}$.\n\n"
+            "(5) $y=x^{-\\frac13}$ より $y'=-\\dfrac13x^{-\\frac43}=-\\dfrac{1}{3x\\sqrt[3]{x}}$. (6) $y'=5\\cdot 3(5x-2)^2=15(5x-2)^2$.\n\n"
             "**答3** $f(x)g(x)$ を1つの関数とみて, 積の公式を2回使う. "
             "$f'(x)g(x)k(x)+f(x)g'(x)k(x)+f(x)g(x)k'(x)$.")
 
@@ -251,4 +268,5 @@ def tab_rules():
     _proof()
     _negative_power()
     _rational_power()
+    _linear()
     _practice_r()

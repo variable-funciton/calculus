@@ -1,7 +1,7 @@
 """数学IIA 1章 1節 の演習(2. 関数の極限)
 
 基本:因数分解による極限 / 分数式の x→±∞
-標準:有理化による極限 / √ を含む差の x→∞ / 片側からの極限 / 極限値から係数を決める
+標準:有理化による極限 / √ を含む差の x→∞ / 極限値から係数を決める
 meta は検算用(式を Python の書き方で入れてある)。
 """
 from fractions import Fraction
@@ -128,27 +128,6 @@ def g_root_inf(rng):
                    meta=dict(kind="limit", at="oo", side=0, expr=f"sqrt({m * m}*x**2+({b})*x+({c}))-{m}*x"))
 
 
-def g_side(rng):
-    a, s = rng.randint(-3, 3), rng.choice([1, -1])
-    b = nz(rng, -5, 5, (a,))
-    v = F(s * (a - b))
-    num = poly_tex([a * b, -(a + b), 1], "x")
-    xa = lin_tex([(1, "x")], -a)
-    pm = "+" if s > 0 else "-"
-    to = f"{pm}0" if a == 0 else f"{a}{pm}0"
-    ab = xa if s > 0 else f"-{fac(a)}"
-    cands = [(-v, rf"$x{'>' if s > 0 else '<'}{a}$ のとき $|{xa}|={ab}$. 絶対値をはずす符号を確かめよう."),
-             (F(0), "分母も $0$ に近づくので, 約分してから調べる."),
-             (INF, rf"分子も $0$ に近づく. ${fac(a)}$ で約分できる."),
-             (F(s * (a + b)), "因数分解の符号を確かめよう.")]
-    res = fac(b) if s > 0 else rf"\{{-{fac(b)}\}}"
-    return Problem("片側からの極限", "標準", rf"極限 $\displaystyle\lim_{{x\to {to}}}\dfrac{{{num}}}{{|{xa}|}}$ を求めよ.", pick(v, cands),
-                   hints=[rf"$x\to {to}$ では $x{'>' if s > 0 else '<'}{a}$ なので, $|{xa}|={ab}$.", "絶対値をはずしてから, 因数分解して約分する."],
-                   solution=[rf"$x{'>' if s > 0 else '<'}{a}$ のとき $|{xa}|={ab}$ なので, "
-                             rf"$$\lim_{{x\to {to}}}\dfrac{{{fac(a)}{fac(b)}}}{{{ab}}}=\lim_{{x\to {to}}}{res}={tex_fr(v)}$$"],
-                   meta=dict(kind="limit", at=a, side=s, expr=f"(x-({a}))*(x-({b}))/Abs(x-({a}))"))
-
-
 def g_coef(rng):
     a = nz(rng, -3, 3)
     b = nz(rng, -5, 5, (0, a))
@@ -180,7 +159,6 @@ REGISTRY = [
     ProblemType("lm_ratinf", "分数式の極限(x → ±∞)", "基本", g_rational_inf),
     ProblemType("lm_root", "有理化する極限", "標準", g_root),
     ProblemType("lm_rootinf", "根号を含む差の極限", "標準", g_root_inf),
-    ProblemType("lm_side", "片側からの極限", "標準", g_side),
     ProblemType("lm_coef", "極限値から係数を決める", "標準", g_coef),
 ]
 

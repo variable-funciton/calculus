@@ -1,7 +1,7 @@
 """数学IIA 2章 2節 の演習(4. 媒介変数表示と微分法, 5. 速度と加速度, 6. 平均値の定理)
 
 REGISTRY_PAR 基本:媒介変数の消去 / 導関数　標準:接線の方程式 / 座標軸に平行な接線
-REGISTRY_VEL 基本:速度と加速度の値 / 運動の向きが変わる時刻　標準:投げ上げ / 平面上の運動 / いろいろな量の変化率
+REGISTRY_VEL 基本:速度と加速度の値 / 運動の向きが変わる時刻　標準:投げ上げ / いろいろな量の変化率　補足:平面上の運動
 REGISTRY_MVT 基本:平均値の定理の c / ロルの定理の仮定　標準:θ の値 / 不等式
 meta と Choice.value は検算用(t の式は Python で読める形)。graph はダウンロード用 HTML の動かせるグラフ(worksheet.py)。
 """
@@ -208,27 +208,36 @@ def g_turn(rng):
                    meta=dict(kind="turn", x=ext(c)), graph=vgraph(c, q + 1, max(p - 0.5, 0.5)))
 
 
+def dec(v):
+    """小数第2位までで終わる値を小数で書く"""
+    return f"{float(v):.2f}".rstrip("0").rstrip(".") if not isinstance(v, str) else v
+
+
 def g_throw(rng):
     T, s = rng.randint(2, 6), rng.randint(0, 2)
     if s >= T:
         raise Retry
-    v0, h0 = 5 * (T - s), 5 * T * s                          # x = h0 + v0 t - 5t^2 = -5(t - T)(t + s)
-    c = [h0, v0, -5]
-    X = lin_tex([(v0, "t"), (-5, "t^2")], h0) if h0 == 0 else f"{h0}+{v0}t-5t^2"
-    where = "地面" if h0 == 0 else rf"高さ ${h0}\ \mathrm{{m}}$ のビルの屋上"
+    g = F(49, 10)
+    v0, h0 = g * (T - s), g * T * s                          # x = h0 + v0 t - 4.9t^2 = -4.9(t - T)(t + s)
+    c = [h0, v0, -g]
+    X = (f"{dec(h0)}+" if h0 else "") + f"{dec(v0)}t-4.9t^2"
+    where = "地面" if h0 == 0 else rf"高さ ${dec(h0)}\ \mathrm{{m}}$ のビルの屋上"
     st = rf"{where}から真上に投げ上げた物体の, $t$ 秒後の高さが $x={X}$ (m)であるとき, "
-    tm = F(v0, 10)
+    tm = F(T - s, 2)
     if rng.random() < 0.5:
         v = pv(c, tm)
-        q = "最高点の高さ(m)を求めよ."
-        cands = [(tm, "それは最高点に達する時刻. 高さを求めよう."), (pv(c, 1) if tm != 1 else v + 5, "$v=0$ となる時刻を代入する."), (v - h0 if h0 else 2 * v, "はじめの高さを忘れていないか." if h0 else "時刻を代入した計算を確かめよう."), (F(v0 * v0, 10) + h0, "$-5t^2$ の項を忘れていないか."), (F(v0), "それは初速度."), (v + 10, "計算を確かめよう.")]
-        sol, h, kind = [rf"$v=\dfrac{{dx}}{{dt}}={v0}-10t=0$ より $t={tex_fr(tm)}$.", rf"このとき $x={tex_fr(v)}$ で, 最も高い."], "最高点では速度が $0$ になる.", "peak"
+        q = "最高点の高さ(m)を求めよ. 答えは小数で表せ." if v.denominator <= 100 else ""
+        cands = [(tm, "それは最高点に達する時刻. 高さを求めよう."), (v - h0 if h0 else 2 * v, "はじめの高さを忘れていないか." if h0 else "時刻を代入した計算を確かめよう."), (v0 * tm + h0, "$-4.9t^2$ の項を忘れていないか."), (v0, "それは初速度."), (v + g, "計算を確かめよう.")]
+        sol, h, kind = [rf"$v=\dfrac{{dx}}{{dt}}={dec(v0)}-9.8t=0$ より $t={dec(tm)}$.", rf"このとき $x={dec(v)}$ で, 最も高い."], "最高点では速度が $0$ になる.", "peak"
     else:
-        v = F(v0 - 10 * T)
+        v = v0 - 2 * g * T
         q = "地面に落ちる瞬間の速度(m/s)を求めよ."
-        cands = [(-v, "速度は向きをもつ. 下向きなので負になる."), (F(0), "地面に触れる直前の速度を求める."), (F(-v0) if h0 else v - 10, "屋上の高さを通るときではなく, 地面に落ちるときの速度." if h0 else "落ちる時刻を確かめよう."), (F(T), "それは地面に落ちる時刻."), (F(-10), "それは加速度."), (v + 5, "計算を確かめよう.")]
-        sol, h, kind = [rf"$x=0$ とすると $-5(t-{T}){'t' if s == 0 else f'(t+{s})'}=0$. $t>0$ より $t={T}$.", rf"$v={v0}-10t$ に代入して $v={tex_fr(v)}$."], "地面に落ちるのは $x=0$ のとき.", "land"
-    return Problem("投げ上げた物体の運動", "標準", st + q, pick(v, cands), hints=[h, rf"$v={v0}-10t$."], solution=sol, meta=dict(kind=kind, x=ext(c), v=v), graph=vgraph(c, T, 0.5))
+        cands = [(-v, "速度は向きをもつ. 下向きなので負になる."), (F(0), "地面に触れる直前の速度を求める."), (-v0 if h0 else v - 2 * g, "屋上の高さを通るときではなく, 地面に落ちるときの速度." if h0 else "落ちる時刻を確かめよう."), (F(T), "それは地面に落ちる時刻."), (v + g, "計算を確かめよう.")]
+        sol, h, kind = [rf"$x=0$ とすると $-4.9(t-{T}){'t' if s == 0 else f'(t+{s})'}=0$. $t>0$ より $t={T}$.", rf"$v={dec(v0)}-9.8t$ に代入して $v={dec(v)}$."], "地面に落ちるのは $x=0$ のとき.", "land"
+    if F(v * 100).denominator > 1:
+        raise Retry
+    return Problem("投げ上げた物体の運動", "標準", st + q, pick(v, cands, dec), hints=[h, rf"$v={dec(v0)}-9.8t$."], solution=sol, meta=dict(kind=kind, x=f"{float(h0)}+{float(v0)}*t-4.9*t**2", v=v),
+                   graph=dict(kind="deriv", e=f"{float(h0)}+{float(v0)}*x-4.9*x**2", d=f"{float(v0)}-9.8*x", x=[0, T], t=0.5, var="t", note="青い曲線は高さ x, 橙の破線は速度 v のグラフ. 横軸は時刻 t."))
 
 
 def g_plane(rng):
@@ -254,7 +263,7 @@ def g_plane(rng):
         cands = [(F(a + b), "大きさは, 成分の2乗の和の平方根."), (F(up * b), r"それは $\dfrac{dy}{dt}$ の値. 横向きの速度も考える."), (F(c * c), "平方根をとるのを忘れていないか."), (F(a), r"それは $\dfrac{dx}{dt}$ の値. 縦向きの速度も考える.")]
         sol = [rf"$\vec v=({a},\ {b0}-2t)$. $t={t}$ のとき $\vec v=({a},\ {up * b})$.", rf"$|\vec v|=\sqrt{{{a * a}+{b * b}}}={c}$."]
         h, g, t = rf"$\vec v=\left(\dfrac{{dx}}{{dt}},\ \dfrac{{dy}}{{dt}}\right)=({a},\ {b0}-2t)$.", pgraph(x, y, (0, max(b0, t + 1)), 0.5, vec=True), str(t)
-    return Problem("平面上を動く点の速さ", "標準", st, pick(v, cands), hints=[r"$|\vec v|=\sqrt{\left(\dfrac{dx}{dt}\right)^2+\left(\dfrac{dy}{dt}\right)^2}$. " + ("加速度も, 成分をそれぞれ微分して同じように計算する." if n == 2 else ""), h], solution=sol, meta=dict(kind="speed", x=x, y=y, t=t, n=n), graph=g)
+    return Problem("平面上を動く点の速さ", "補足", st, pick(v, cands), hints=[r"$|\vec v|=\sqrt{\left(\dfrac{dx}{dt}\right)^2+\left(\dfrac{dy}{dt}\right)^2}$. " + ("加速度も, 成分をそれぞれ微分して同じように計算する." if n == 2 else ""), h], solution=sol, meta=dict(kind="speed", x=x, y=y, t=t, n=n), graph=g)
 
 
 def g_rate(rng):
@@ -303,12 +312,12 @@ def g_mvt(rng):
         f, d, e, A, B, M = "x^3", "3x^2", "x**3", "0", str(3 * k), str(9 * k * k)
         K = co(k)
         ok, G = (rf"{K}\sqrt3", f"{k}*sqrt(3)"), mgraph(e, 0, 3 * k)
-        bad = [(rf"\pm {K}\sqrt3", f"$0<c<{3 * k}$ をみたすものだけを答える.", "0"), (tex_fr(F(3 * k, 2)), "$c$ が中点になるのは2次関数のとき.", F(3 * k, 2)), (str(3 * k * k), "$3c^2=" + M + "$ を解く. 平方根を忘れていないか.", F(3 * k * k))]
+        bad = [(rf"\pm {K}\sqrt3", f"$0<c<{3 * k}$ を満たすものだけを答える.", "0"), (tex_fr(F(3 * k, 2)), "$c$ が中点になるのは2次関数のとき.", F(3 * k, 2)), (str(3 * k * k), "$3c^2=" + M + "$ を解く. 平方根を忘れていないか.", F(3 * k * k))]
     elif kind == "inv":
         a, b, v = rng.choice([(1, 4, 2), (1, 9, 3), (2, 8, 4), (4, 9, 6), (3, 12, 6), (1, 16, 4)])
         f, d, e, A, B, M = r"\dfrac1x", r"-\dfrac{1}{x^2}", "1/x", str(a), str(b), tex_fr(F(-1, a * b))
         ok, G = (str(v), F(v)), mgraph(e, a, b, a * 0.6)
-        bad = [(rf"\pm {v}", rf"${a}<c<{b}$ をみたすものだけを答える.", "0"), (tex_fr(F(a + b, 2)), "$c$ が中点になるのは2次関数のとき.", F(a + b, 2)), (str(v * v), "$c^2=" + str(v * v) + "$ を解く. 平方根を忘れていないか.", F(v * v))]
+        bad = [(rf"\pm {v}", rf"${a}<c<{b}$ を満たすものだけを答える.", "0"), (tex_fr(F(a + b, 2)), "$c$ が中点になるのは2次関数のとき.", F(a + b, 2)), (str(v * v), "$c^2=" + str(v * v) + "$ を解く. 平方根を忘れていないか.", F(v * v))]
     elif kind == "root":
         p, q = sorted(rng.sample(range(0, 6), 2))
         a, b, v = p * p, q * q, F((p + q) ** 2, 4)
@@ -330,7 +339,7 @@ def g_mvt(rng):
             use.append(z)
     if len(use) < 3:
         raise Retry
-    return Problem("平均値の定理の c", "基本", rf"関数 $f(x)={f}$ について, 区間 ${A}\leqq x\leqq {B}$ で平均値の定理をみたす $c$ の値を求めよ.", cv(ok, use), hints=[r"$\dfrac{f(b)-f(a)}{b-a}$ を計算する.", rf"$f'(x)={d}$."],
+    return Problem("平均値の定理の c", "基本", rf"関数 $f(x)={f}$ について, 区間 ${A}\leqq x\leqq {B}$ で平均値の定理を満たす $c$ の値を求めよ.", cv(ok, use), hints=[r"$\dfrac{f(b)-f(a)}{b-a}$ を計算する.", rf"$f'(x)={d}$."],
                    solution=[rf"平均変化率は ${M}$.", rf"$f'(c)={M}$ を ${A}<c<{B}$ の範囲で解いて $c={ok[0]}$."], meta=dict(kind="mvt", f=e, a=A.replace("^", "**"), b=B.replace("^", "**")), graph=G)
 
 
@@ -341,8 +350,8 @@ def g_rolle(rng):
                       (r"\tan x", r"0\leqq x\leqq\pi", r"$x=\dfrac{\pi}{2}$ で連続でない(定義されない)", "tan(x)", 0, 3.141592653589793)])
     good = rng.sample([(f"x^2-{K}", rf"-{k}\leqq x\leqq {k}", f"x**2-{K}", -k, k), (f"x^3-{co(K)}x", rf"0\leqq x\leqq {k}", f"x**3-{K}*x", 0, k), (r"\sin x", r"0\leqq x\leqq\pi", "sin(x)", 0, 3.141592653589793), (r"\cos x", r"0\leqq x\leqq 2\pi", "cos(x)", 0, 6.283185307179586), (f"x^4-{co(2 * K)}x^2", rf"-{k}\leqq x\leqq {k}", f"x**4-{2 * K}*x**2", -k, k)], 3)
     tx = lambda f, i: rf"f(x)={f}\ \left({i}\right)"                                   # noqa: E731
-    return Problem("ロルの定理の仮定", "基本", "次の関数と区間のうち, ロルの定理の仮定を**みたさない**ものを選べ.".replace("**", ""), [Choice(tx(bad[0], bad[1]), True, value=bad[3:])] + [Choice(tx(z[0], z[1]), why="この関数は区間で連続, 区間の内部で微分可能で, 両端の値も等しいので, 仮定をみたす.", value=z[2:]) for z in good],
-                   hints=["ロルの定理の仮定は, 閉区間で連続, 開区間で微分可能, $f(a)=f(b)$ の3つ.", "グラフがとがる点や, 定義されない点がないかを調べる."], solution=[rf"$f(x)={bad[0]}$ は, {bad[2]}ので, 仮定をみたさない.", "実際, この区間の内部に $f'(c)=0$ となる $c$ はない."],
+    return Problem("ロルの定理の仮定", "基本", "次の関数と区間のうち, ロルの定理の仮定を**満たさない**ものを選べ.".replace("**", ""), [Choice(tx(bad[0], bad[1]), True, value=bad[3:])] + [Choice(tx(z[0], z[1]), why="この関数は区間で連続, 区間の内部で微分可能で, 両端の値も等しいので, 仮定を満たす.", value=z[2:]) for z in good],
+                   hints=["ロルの定理の仮定は, 閉区間で連続, 開区間で微分可能, $f(a)=f(b)$ の3つ.", "グラフがとがる点や, 定義されない点がないかを調べる."], solution=[rf"$f(x)={bad[0]}$ は, {bad[2]}ので, 仮定を満たさない.", "実際, この区間の内部に $f'(c)=0$ となる $c$ はない."],
                    meta=dict(kind="rolle"), graph=dict(kind="trace", fs=[[bad[3], "f(x)"]], x=[bad[4], bad[5]], t=(bad[4] + bad[5]) / 2 + 0.5, y=[-5, 8]))
 
 
@@ -372,7 +381,7 @@ def g_theta(rng):
         cands = [(F(1, 2), r"$\theta=\dfrac12$ になるのは2次関数のとき."), (F(1, 3), r"$3\theta^2=1$ を解く. 平方根を忘れていないか."), (r"\pm\dfrac{1}{\sqrt3}", r"$0<\theta<1$ である.")]
     Cs = rf"{co(h) if h > 1 else ''}\dfrac{{1}}{{\sqrt3}}" if cc is None else tex_fr(cc)
     ok = pick(v, cands)
-    return Problem("平均値の定理の θ", "標準", rf"$f(x)={f}$, $a={a}$, $h={h}$ のとき, $f(a+h)=f(a)+hf'(a+\theta h)$, $0<\theta<1$ をみたす $\theta$ の値を求めよ.", ok, hints=[rf"$a+\theta h=c$ とおくと, $\dfrac{{f({a + h})-f({a})}}{{{h}}}=f'(c)$.", rf"$f'(x)={d}$."],
+    return Problem("平均値の定理の θ", "標準", rf"$f(x)={f}$, $a={a}$, $h={h}$ のとき, $f(a+h)=f(a)+hf'(a+\theta h)$, $0<\theta<1$ を満たす $\theta$ の値を求めよ.", ok, hints=[rf"$a+\theta h=c$ とおくと, $\dfrac{{f({a + h})-f({a})}}{{{h}}}=f'(c)$.", rf"$f'(x)={d}$."],
                    solution=[rf"$c=a+\theta h$ とおいて $f'(c)=\dfrac{{f({a + h})-f({a})}}{{{h}}}$ を ${a}<c<{a + h}$ の範囲で解くと $c={Cs}$.", rf"${lin_tex([(h, chr(92) + 'theta ')], a).replace(' +', '+')}={Cs}$ より $\theta={v if isinstance(v, str) else tex_fr(v)}$."], meta=dict(kind="theta", f=e, a=a, h=h), graph=mgraph(e, a, a + h, 0 if kind == "cube" else (a * 0.5 if kind != "quad" else None)))
 
 
@@ -403,8 +412,8 @@ REGISTRY_VEL = [
     ProblemType("ve_val", "直線上の点の速度と加速度", "基本", g_vel),
     ProblemType("ve_turn", "運動の向きが変わる時刻", "基本", g_turn),
     ProblemType("ve_throw", "投げ上げた物体の運動", "標準", g_throw),
-    ProblemType("ve_plane", "平面上を動く点の速さ", "標準", g_plane),
     ProblemType("ve_rate", "いろいろな量の変化率", "標準", g_rate),
+    ProblemType("ve_plane", "平面上を動く点の速さ", "補足", g_plane),
 ]
 REGISTRY_MVT = [
     ProblemType("mv_c", "平均値の定理の c", "基本", g_mvt),
