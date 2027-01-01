@@ -7,6 +7,7 @@ from fractions import Fraction
 
 from topics.courses import IIA
 from topics.ex_core import INF, Choice, Problem, ProblemType, Retry, lin_tex, nz, pick, render, tex_fr
+from topics.ex_derivative import linear
 
 F = Fraction
 
@@ -198,10 +199,15 @@ def g_value(rng):
                    graph=dgraph(f"({a})*sin(x)+({b})*tan(x)", f"({a})*cos(x)+({b})/cos(x)**2", (t - 1.5, t + 1.5), round(t * 20) / 20, pi=False))
 
 
+def g_linear(rng):
+    return linear(rng, ["sin", "cos", "tan"])
+
+
 REGISTRY = [
     ProblemType("tr_lim", "三角関数の極限", "基本", g_lim),
     ProblemType("tr_sum", "三角関数の和の微分", "基本", g_sum),
     ProblemType("tr_prod", "三角関数を含む積の微分", "基本", g_prod),
+    ProblemType("tr_lin", "f(ax+b) の微分", "基本", g_linear),
     ProblemType("tr_lim2", "1 − cos を含む極限", "標準", g_lim2),
     ProblemType("tr_quot", "三角関数を含む商の微分", "標準", g_quot),
     ProblemType("tr_val", "三角関数の微分係数", "標準", g_value),

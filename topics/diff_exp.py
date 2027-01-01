@@ -78,15 +78,23 @@ def _log():
     st.warning("$(a^x)'$ を $xa^{x-1}$ としないこと. $(x^n)'=nx^{n-1}$ は**底**が変数の関数の公式で, $a^x$ は**指数**が変数である.")
 
 
+def _log_abs():
+    st.subheader("$\\log|x|$ の導関数")
+    st.latex(r"(\log|x|)'=\frac1x\qquad(x\neq 0)")
+    st.markdown("**証明** $x>0$ のときは $\\log|x|=\\log x$ なので $\\dfrac1x$. $x<0$ のときは $\\log|x|=\\log(-x)$ で, $\\{f(ax+b)\\}'=a\\,f'(ax+b)$ から")
+    st.latex(r"\{\log(-x)\}'=(-1)\cdot\frac{1}{-x}=\frac1x")
+    st.markdown("**例** $(e^{4x})'=4e^{4x}$, $\\quad(\\log|5x-1|)'=\\dfrac{5}{5x-1}$")
+
+
 def _practice_e():
     st.subheader("練習問題")
     st.markdown(
-        "**問1** 次の関数を微分せよ. (1) $y=xe^x$　(2) $y=3^x+x^3$　(3) $y=\\log_2 x$　(4) $y=\\dfrac{\\log x}{x}$\n\n"
+        "**問1** 次の関数を微分せよ. (1) $y=xe^x$　(2) $y=3^x+x^3$　(3) $y=\\log_2 x$　(4) $y=\\dfrac{\\log x}{x}$　(5) $y=e^{1-2x}$　(6) $y=\\log|4-3x|$\n\n"
         "**問2** 曲線 $y=\\log x$ 上の点で, 接線の傾きが $\\dfrac12$ になる点の座標を求めよ.")
     if st.toggle("解答・解説を表示", key="pr_ep"):
         st.markdown(
             "**答1** (1) $y'=e^x+xe^x=(x+1)e^x$. (2) $y'=3^x\\log 3+3x^2$. (3) $y'=\\dfrac{1}{x\\log 2}$. "
-            "(4) $y'=\\dfrac{\\frac1x\\cdot x-\\log x\\cdot 1}{x^2}=\\dfrac{1-\\log x}{x^2}$.\n\n"
+            "(4) $y'=\\dfrac{\\frac1x\\cdot x-\\log x\\cdot 1}{x^2}=\\dfrac{1-\\log x}{x^2}$. (5) $y'=-2e^{1-2x}$. (6) $y'=\\dfrac{-3}{4-3x}=\\dfrac{3}{3x-4}$.\n\n"
             "**答2** $y'=\\dfrac1x=\\dfrac12$ より $x=2$. 点 $(2,\\ \\log 2)$.")
 
 
@@ -94,6 +102,7 @@ def tab_exp():
     _define_e()
     _exp()
     _log()
+    _log_abs()
     trace(FUNCS, "ep", "$e^x$ では, 接線の傾きがその点の高さと等しい. $2^x$, $\\log x$ と比べよう.")
     _practice_e()
 

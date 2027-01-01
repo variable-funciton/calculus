@@ -134,13 +134,10 @@ LOGS = {
 
 
 def _log_abs():
-    st.subheader("$\\log|x|$ の導関数")
-    st.latex(r"(\log|x|)'=\frac1x\qquad(x\neq 0)")
-    st.markdown("**証明** $x>0$ のときは $\\log|x|=\\log x$ なので $\\dfrac1x$. $x<0$ のときは $\\log|x|=\\log(-x)$ で, 合成関数の導関数から")
-    st.latex(r"\{\log(-x)\}'=\frac{1}{-x}\cdot(-1)=\frac1x")
-    st.markdown("したがって, $f(x)$ が微分可能で $f(x)\\neq 0$ のとき, 合成関数の導関数から")
+    st.subheader("$\\log|f(x)|$ の導関数")
+    st.markdown("$(\\log|x|)'=\\dfrac1x$ と合成関数の微分法から, $f(x)$ が微分可能で $f(x)\\neq 0$ のとき")
     st.latex(r"(\log|f(x)|)'=\frac{f'(x)}{f(x)}")
-    st.markdown("**例** $(\\log|3x-1|)'=\\dfrac{3}{3x-1}$, $\\quad(\\log|\\cos x|)'=\\dfrac{-\\sin x}{\\cos x}=-\\tan x$")
+    st.markdown("**例** $(\\log|x^2-4|)'=\\dfrac{2x}{x^2-4}$, $\\quad(\\log|\\cos x|)'=\\dfrac{-\\sin x}{\\cos x}=-\\tan x$")
 
 
 def _log_laws():

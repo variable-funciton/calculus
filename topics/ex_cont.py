@@ -1,13 +1,13 @@
 """数学IIA 1章 2節 の演習(5. 関数の連続, コラム 二分法とニュートン法)
 
-REGISTRY_CONT 基本:x = a での値を決める / つなぎ目の定数 / 解のある区間　標準:連続と微分可能の判定 / 微分可能になる定数
+REGISTRY_CONT 基本:右側極限・左側極限 / x = a での値を決める / つなぎ目の定数 / 解のある区間　標準:連続と微分可能の判定 / 微分可能になる定数
 REGISTRY_NUM  基本:二分法を2回 / ニュートン法を1回　標準:くり返しの回数 / ニュートン法の式
 meta は検算用。graph はダウンロード用 HTML の動かせるグラフ(worksheet.py)。
 """
 from fractions import Fraction
 
 from topics.courses import IIA
-from topics.ex_core import Choice, Problem, ProblemType, Retry, fac, lin_tex, nz, pick, poly_tex, render, tex_fr
+from topics.ex_core import INF, Choice, Problem, ProblemType, Retry, fac, lin_tex, nz, pick, poly_tex, render, tex_fr
 from topics.ex_trig import four
 
 F = Fraction
@@ -20,6 +20,27 @@ def cases(a, ca, b, cb):
 # ------------------------------------------------------------
 # 5. 関数の連続:基本
 # ------------------------------------------------------------
+def g_side(rng):
+    a, s = rng.randint(-3, 3), rng.choice([1, -1])
+    b = nz(rng, -5, 5, (a,))
+    v = F(s * (a - b))
+    num = poly_tex([a * b, -(a + b), 1], "x")
+    xa = lin_tex([(1, "x")], -a)
+    pm = "+" if s > 0 else "-"
+    to = f"{pm}0" if a == 0 else f"{a}{pm}0"
+    ab = xa if s > 0 else f"-{fac(a)}"
+    cands = [(-v, rf"$x{'>' if s > 0 else '<'}{a}$ のとき $|{xa}|={ab}$. 絶対値をはずす符号を確かめよう."),
+             (F(0), "分母も $0$ に近づくので, 約分してから調べる."),
+             (INF, rf"分子も $0$ に近づく. ${fac(a)}$ で約分できる."),
+             (F(s * (a + b)), "因数分解の符号を確かめよう.")]
+    res = fac(b) if s > 0 else rf"\{{-{fac(b)}\}}"
+    return Problem("右側極限・左側極限", "基本", rf"極限 $\displaystyle\lim_{{x\to {to}}}\dfrac{{{num}}}{{|{xa}|}}$ を求めよ.", pick(v, cands),
+                   hints=[rf"$x\to {to}$ では $x{'>' if s > 0 else '<'}{a}$ なので, $|{xa}|={ab}$.", "絶対値をはずしてから, 因数分解して約分する."],
+                   solution=[rf"$x{'>' if s > 0 else '<'}{a}$ のとき $|{xa}|={ab}$ なので, "
+                             rf"$$\lim_{{x\to {to}}}\dfrac{{{fac(a)}{fac(b)}}}{{{ab}}}=\lim_{{x\to {to}}}{res}={tex_fr(v)}$$"],
+                   meta=dict(kind="limit", at=a, side=s, expr=f"(x-({a}))*(x-({b}))/Abs(x-({a}))"), graph=dict(kind="near", e=f"(x-({a}))*(x-({b}))/Abs(x-({a}))", a=a, side=0, w=4))
+
+
 def g_hole(rng):
     kind = rng.choice(["fac", "fac", "root", "sin"])
     if kind == "fac":
@@ -206,7 +227,7 @@ def g_steps(rng):
     if n < 4 or 2 ** n == w * R:
         raise Retry
     a = rng.randint(-3, 3)
-    cands = [(n - 1, rf"${n - 1}$ 回では, 幅はまだ $\dfrac{{{w}}}{{{2 ** (n - 1)}}}$ で, 条件をみたさない."), (n + 1, rf"${n + 1}$ 回でも条件をみたすが, 最小ではない."), (w * R, "1回で幅は半分になる. $1$ ずつ減るのではない."), (n + 3, "最小の回数を求める.")]
+    cands = [(n - 1, rf"${n - 1}$ 回では, 幅はまだ $\dfrac{{{w}}}{{{2 ** (n - 1)}}}$ で, 条件を満たさない."), (n + 1, rf"${n + 1}$ 回でも条件を満たすが, 最小ではない."), (w * R, "1回で幅は半分になる. $1$ ずつ減るのではない."), (n + 3, "最小の回数を求める.")]
     return Problem("二分法のくり返しの回数", "標準", rf"区間 ${a}<x<{a + w}$ から始めて二分法をくり返す. 区間の幅を $\dfrac{{1}}{{{R}}}$ 以下にするために必要な最小の回数を求めよ.",
                    pick(n, cands, str), hints=[rf"$n$ 回後の区間の幅は $\dfrac{{{w}}}{{2^n}}$.", "$2^{10}=1024$ を使う."],
                    solution=[rf"$\dfrac{{{w}}}{{2^n}}\leqq\dfrac{{1}}{{{R}}}$ より $2^n\geqq {w * R}$.", rf"$2^{{{n - 1}}}={2 ** (n - 1)}$, $2^{{{n}}}={2 ** n}$ なので ${n}$ 回."],
@@ -234,6 +255,7 @@ def g_formula(rng):
 
 
 REGISTRY_CONT = [
+    ProblemType("lm_side", "右側極限・左側極限", "基本", g_side),
     ProblemType("cn_hole", "連続になるように値を決める", "基本", g_hole),
     ProblemType("cn_glue", "つなぎ目が連続になる定数", "基本", g_glue),
     ProblemType("cn_ivt", "中間値の定理と解のある区間", "基本", g_ivt),

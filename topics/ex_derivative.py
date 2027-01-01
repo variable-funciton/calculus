@@ -1,13 +1,14 @@
 """数学IIA 1章 1節 の演習(3. 微分係数, 4. 導関数 / 5. 導関数の性質)
 
 REGISTRY_DEF(定義)  基本:平均変化率 / 微分係数 / 導関数の定義の式　標準:分数関数・無理関数の微分係数 / 微分係数で表す極限
-REGISTRY_RULE(性質) 基本:整式 / 積 / 商 / 負の指数 / 有理数の指数　標準:分母が2次の商 / 値だけから求める / 係数の決定 / 接線の傾き
+REGISTRY_RULE(性質) 基本:整式 / 積 / 商 / 負の指数 / 有理数の指数 / f(ax+b)　標準:分母が2次の商 / 値だけから求める / 係数の決定 / 接線の傾き
 meta は検算用, graph はダウンロード用 HTML の動かせるグラフ(worksheet.py)。
 """
 from fractions import Fraction
+from math import gcd
 
 from topics.courses import IIA
-from topics.ex_core import Problem, ProblemType, Retry, fac, lin_tex, nz, pick, poly_tex, render, tex_fr
+from topics.ex_core import Choice, Problem, ProblemType, Retry, fac, lin_tex, nz, pick, poly_tex, render, tex_fr
 
 F = Fraction
 
@@ -357,7 +358,7 @@ def g_values(rng):
                    rf"関数 $y={what}$ の $x={a}$ における微分係数を求めよ.", pick(v, cands),
                    hints=["$f(x)$, $g(x)$ の式がわからなくても, 公式に値を代入すれば求められる.", ho], solution=[rf"{ho} $x={a}$ を代入して $${cal}$$"],
                    meta=dict(kind="value", f=e, at=a),
-                   graph=deriv_graph(e, d, (a - 3, a + 3), a, note=f"例として, 条件をみたす1次関数 f, g の場合をかいている. 点を x = {a} に合わせよう."))
+                   graph=deriv_graph(e, d, (a - 3, a + 3), a, note=f"例として, 条件を満たす1次関数 f, g の場合をかいている. 点を x = {a} に合わせよう."))
 
 
 def g_determine(rng):
@@ -374,21 +375,21 @@ def g_determine(rng):
         """条件を取りちがえたときの解"""
         A = F(s2 - k - p * t2, p * p - 2 * p * q)
         return (A, t2 - 2 * A * q)
-    cands = [((F(-a), F(-b)), "代入して, 2つの条件をみたすか確かめよう."), ((F(b), F(a)), "$a$ と $b$ が逆になっていないか."),
+    cands = [((F(-a), F(-b)), "代入して, 2つの条件を満たすか確かめよう."), ((F(b), F(a)), "$a$ と $b$ が逆になっていないか."),
              (other(t, s), rf"$f({p})$ と $f'({q})$ の値を取りちがえていないか."), ((F(a), F(-b)), "$b$ の符号を確かめよう."), ((F(-a), F(b)), "$a$ の符号を確かめよう.")]
     cands = [c for c in cands if all(z.denominator == 1 for z in c[0])]
 
     e1 = lin_tex([(p * p, "a"), (p, "b")])
     e2 = lin_tex([(2 * q, "a"), (1, "b")])
     return Problem("条件から係数を決める", "標準",
-                   rf"関数 $f(x)={f}$ が $f({p})={s}$, $f'({q})={t}$ をみたすとき, 定数 $a$, $b$ の値を求めよ.",
+                   rf"関数 $f(x)={f}$ が $f({p})={s}$, $f'({q})={t}$ を満たすとき, 定数 $a$, $b$ の値を求めよ.",
                    pick((F(a), F(b)), cands, lambda v: rf"a={v[0]},\ b={v[1]}"),
                    hints=["$f'(x)=2ax+b$.", "2つの条件から, $a$, $b$ の連立方程式をつくる."],
                    solution=[rf"$f'(x)=2ax+b$. $f({p})={s}$ より ${e1}={s - k}$. $f'({q})={t}$ より ${e2}={t}$.", rf"この連立方程式を解いて $a={a}$, $b={b}$."],
                    meta=dict(kind="determine", k=k, p=p, q=q, s=s, t=t),
                    graph=dict(kind="params", curve=f"a*x**2+b*x+({k})", base=f"({a})*x**2+({b})*x+({k})", view=[-5, 5, min(-8, s - 3), max(8, s + 3)], target=[p, s],
                               params=[dict(name="a", min=-5, max=5, step=1, init=0), dict(name="b", min=-8, max=8, step=1, init=0)],
-                              note=f"a, b を動かして, 条件をみたす曲線(太い線)に重ねよう. 赤い丸は点 ({p}, {s})."))
+                              note=f"a, b を動かして, 条件を満たす曲線(太い線)に重ねよう. 赤い丸は点 ({p}, {s})."))
 
 
 def g_slope(rng):
@@ -417,6 +418,64 @@ def g_slope(rng):
                    graph=deriv_graph(ex(c), ex(d), (min(p, -2) - 1.5, max(q, 2) + 1.5), 0))
 
 
+# ------------------------------------------------------------
+# f(ax+b) の微分(5. 導関数の性質, 6. 三角関数, 7. 指数・対数関数で共通)
+# ------------------------------------------------------------
+def linear(rng, kinds):
+    a, b, n = nz(rng, -5, 5, (0, 1, -1)), nz(rng, -5, 5), rng.randint(3, 6)
+    if gcd(a, b) > 1:
+        raise Retry
+    k = rng.choice(kinds)
+    if k == "root":
+        a = abs(a)
+    u, v = lin_tex([(a, "x")], b), f"(({a})*x+({b}))"
+    m = -b / a                                               # ax + b = 0 となる x
+    rg, t = (m - 2, m + 2), m + 0.5
+    forgot = rf"$x$ の係数 ${a}$ をかけ忘れていないか. $\{{f(ax+b)\}}'=a\,f'(ax+b)$."
+    sign = "符号を確かめよう."
+    g = {}
+    if k == "pow":
+        f, ok, e, d = f"({u})^{n}", f"{n * a}({u})^{n - 1}", f"{v}**{n}", f"{n * a}*{v}**{n - 1}"
+        bad = [(f"{n}({u})^{n - 1}", forgot), (f"{n * a}({u})^{n}", "微分すると, 指数は $1$ 減る."), (f"{-n * a}({u})^{n - 1}", sign)]
+        rg, t = (m - 1.6 / abs(a), m + 1.6 / abs(a)), m + 1 / abs(a)
+    elif k == "root":
+        f, ok, e, d = rf"\sqrt{{{u}}}", rf"\dfrac{{{a}}}{{2\sqrt{{{u}}}}}" if a % 2 else rf"\dfrac{{{a // 2 if a > 2 else 1}}}{{\sqrt{{{u}}}}}", f"sqrt({v})", f"{a}/(2*sqrt({v}))"
+        bad = [(rf"\dfrac{{1}}{{2\sqrt{{{u}}}}}", forgot), (rf"\dfrac{{{a}}}{{\sqrt{{{u}}}}}", r"$(\sqrt x)'=\dfrac{1}{2\sqrt x}$ である."), (rf"{a}\sqrt{{{u}}}", "微分すると, 指数は $1$ 減る.")]
+        rg, g = (m + 0.02, m + 4), dict(y=[0, 6])
+    elif k == "inv":
+        f, e, d = rf"\dfrac{{1}}{{({u})^2}}", f"1/{v}**2", f"{-2 * a}/{v}**3"
+        q = lambda c, p: f"{'-' if c < 0 else ''}" + rf"\dfrac{{{abs(c)}}}{{({u})^{p}}}"           # noqa: E731
+        ok = q(-2 * a, 3)
+        bad = [(q(-2, 3), forgot), (q(2 * a, 3), r"$(x^{-2})'=-2x^{-3}$. 符号を確かめよう."), (q(-2 * a, 4), r"$(x^{-2})'=-2x^{-3}$. 指数を確かめよう.")]
+        rg, g = (m + 0.2, m + 3), dict(y=[-10, 10])
+    elif k in ("sin", "cos"):
+        o, s = ("cos", 1) if k == "sin" else ("sin", -1)
+        f, ok, e, d = rf"\{k}({u})", rf"{s * a}\{o}({u})", f"{k}{v}", f"{s * a}*{o}{v}"
+        bad = [(rf"{'' if s > 0 else '-'}\{o}({u})", forgot), (rf"{-s * a}\{o}({u})", r"$(\sin x)'=\cos x$, $(\cos x)'=-\sin x$. " + sign), (rf"{s * a}\{o} x", "$f'(x)$ の $x$ に, もとと同じ式を代入する.")]
+    elif k == "tan":
+        f, ok, e, d = rf"\tan({u})", f"{'-' if a < 0 else ''}" + rf"\dfrac{{{abs(a)}}}{{\cos^2({u})}}", f"tan{v}", f"{a}/cos{v}**2"
+        bad = [(rf"\dfrac{{1}}{{\cos^2({u})}}", forgot), (f"{'-' if a < 0 else ''}" + rf"\dfrac{{{abs(a)}}}{{\cos^2x}}", "$f'(x)$ の $x$ に, もとと同じ式を代入する."), (f"{'-' if a > 0 else ''}" + rf"\dfrac{{{abs(a)}}}{{\cos^2({u})}}", sign)]
+        w = 1.3 / abs(a)
+        rg, t, g = (m - w, m + w), m, dict(y=[-4 * abs(a), 4 * abs(a)])
+    elif k == "exp":
+        f, ok, e, d = f"e^{{{u}}}", f"{a}e^{{{u}}}", f"exp{v}", f"{a}*exp{v}"
+        bad = [(f"e^{{{u}}}", forgot), (f"({u})e^{{{lin_tex([(a, 'x')], b - 1)}}}", "指数関数 $e^x$ の導関数は $e^x$. $x^n$ の公式は使えない."), (f"{-a}e^{{{u}}}", sign)]
+        rg, t = (m - 2 / abs(a), m + 2 / abs(a)), m
+    else:
+        f, e, d = rf"\log|{u}|", f"log(Abs{v})", f"{a}/{v}"
+        q = lambda c, s="": f"{'-' if c < 0 else ''}" + rf"\dfrac{{{abs(c)}}}{{{s}{u}{s}}}"              # noqa: E731
+        ok = q(a)
+        bad = [(q(1), forgot), (q(a, "|"), "絶対値は, 微分すると必要なくなる."), (q(-a), sign)]
+        g = dict(y=[-8, 8])
+    return Problem("f(ax+b) の微分", "基本", rf"関数 $y={f}$ を微分せよ.", [Choice("y'=" + ok, True)] + [Choice("y'=" + s, why=w) for s, w in bad],
+                   hints=[r"$\{f(ax+b)\}'=a\,f'(ax+b)$ を使う.", rf"$x$ の係数は ${a}$."], solution=[rf"$y'={ok}$."],
+                   meta=dict(kind="dn", f=e, n=1, at=m), graph=dict(kind="deriv", e=e, d=d, x=list(rg), t=t, **g))
+
+
+def g_linear(rng):
+    return linear(rng, ["pow", "pow", "root", "inv"])
+
+
 REGISTRY_DEF = [
     ProblemType("dv_rate", "平均変化率", "基本", g_rate),
     ProblemType("dv_coef", "微分係数(定義)", "基本", g_coef),
@@ -430,6 +489,7 @@ REGISTRY_RULE = [
     ProblemType("dr_quot", "商の導関数", "基本", g_quot),
     ProblemType("dr_neg", "負の指数の微分", "基本", g_neg),
     ProblemType("dr_rat", "有理数の指数の微分", "基本", g_rational),
+    ProblemType("dr_lin", "f(ax+b) の微分", "基本", g_linear),
     ProblemType("dr_quot2", "分母が2次の商の導関数", "標準", g_quot2),
     ProblemType("dr_val", "値だけから求める微分係数", "標準", g_values),
     ProblemType("dr_det", "条件から係数を決める", "標準", g_determine),

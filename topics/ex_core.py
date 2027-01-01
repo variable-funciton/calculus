@@ -31,7 +31,7 @@ class Choice:
 @dataclass
 class Problem:
     title: str
-    level: str               # "基本" / "標準"
+    level: str               # "基本" / "標準" / "補足"(教科書にない内容)
     statement: str           # 問題文(Markdown。数式は $..$ / $$..$$。** は使わない)
     choices: list
     hints: list = field(default_factory=list)
@@ -192,8 +192,9 @@ def render(chapter, registry, title, course):
     st.info("自習用の演習です. 数値を変えた類題が何度でも作れます. "
             "答えを選ぶと正誤と, 誤答なら間違えやすい点が表示されます. ヒントは1段ずつ開けられます.")
     c1, c2 = st.columns([1, 2])
-    level = c1.radio("難易度", ["基本", "標準", "基本+標準"], key=f"{ck}_lv")
-    avail = [t for t in registry if level == "基本+標準" or t.level == level]
+    extra = ["補足"] if any(t.level == "補足" for t in registry) else []      # 教科書にない内容の型があるときだけ選べる
+    level = c1.radio("難易度", ["基本", "標準", "基本+標準"] + extra, key=f"{ck}_lv")
+    avail = [t for t in registry if t.level == level or level == "基本+標準" and t.level != "補足"]
     names = c2.multiselect("問題の型(複数選べる)", [t.name for t in avail], default=[t.name for t in avail],
                            key=f"{ck}_types_{level}")
     if not names:

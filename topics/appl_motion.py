@@ -103,9 +103,10 @@ def _par_figure():
 def _par_examples():
     st.subheader("計算のしかた")
     with st.container(border=True):
-        st.markdown("**例1** サイクロイド $x=t-\\sin t$, $y=1-\\cos t$ の, $t=\\dfrac{\\pi}{2}$ の点における接線")
+        st.markdown("**例1** サイクロイド $x=t-\\sin t$, $y=1-\\cos t$ の, $t=\\dfrac{\\pi}{3}$ の点における接線")
         st.latex(r"\frac{dx}{dt}=1-\cos t,\qquad \frac{dy}{dt}=\sin t,\qquad \frac{dy}{dx}=\frac{\sin t}{1-\cos t}")
-        st.markdown("$t=\\dfrac{\\pi}{2}$ のとき, 点は $\\left(\\dfrac{\\pi}{2}-1,\\ 1\\right)$, 傾きは $\\dfrac11=1$ なので, 接線は $y-1=x-\\left(\\dfrac{\\pi}{2}-1\\right)$, すなわち $y=x+2-\\dfrac{\\pi}{2}$.")
+        st.markdown("$t=\\dfrac{\\pi}{3}$ のとき, 点は $\\left(\\dfrac{\\pi}{3}-\\dfrac{\\sqrt3}{2},\\ \\dfrac12\\right)$, 傾きは $\\dfrac{\\sqrt3}{2}\\div\\dfrac12=\\sqrt3$ なので, 接線は")
+        st.latex(r"y-\frac12=\sqrt3\left(x-\frac{\pi}{3}+\frac{\sqrt3}{2}\right)\quad\text{すなわち}\quad y=\sqrt3x+2-\frac{\sqrt3\,\pi}{3}")
     with st.container(border=True):
         st.markdown("**例2** (媒介変数の消去) $x=t+1$, $y=t^2-2$ では, $t=x-1$ を代入して $y=(x-1)^2-2=x^2-2x-1$.\n\n"
                     "$x=3\\cos t$, $y=2\\sin t$ では, $\\cos^2t+\\sin^2t=1$ を使って $\\dfrac{x^2}{9}+\\dfrac{y^2}{4}=1$.")
@@ -200,6 +201,21 @@ def _vel_plane():
         st.markdown("$x=2t$, $y=3t-t^2$ のとき $\\vec v=(2,\\ 3-2t)$, $\\vec\\alpha=(0,\\ -2)$. 横向きの速度は一定で, 加速度はつねに下向きで一定である. (数値は図を見やすくするためのもの.)")
 
 
+def _vel_shadow():
+    st.subheader("円運動と単振動")
+    st.markdown("原点を中心とする半径 $r$ の円周上を, 点 P が毎秒 $\\omega$ ラジアンで回転するとき, P の $x$ 座標は $x=r\\cos\\omega t$ である. この $x$ 座標だけに注目した往復運動を**単振動**という.")
+    st.latex(r"v=-r\omega\sin\omega t,\qquad \alpha=-r\omega^2\cos\omega t=-\omega^2x")
+    t = st.slider("時刻 $t$ ($r=2$, $\\omega=1$)", 0.0, 12.5, 1.0, 0.1, key="ve_sh")
+    s = np.linspace(0, 12.5, 400)
+    fig = go.Figure()
+    for f, nm, col, d in ((lambda u: 2 * np.cos(u), "座標 x", C1, "solid"), (lambda u: -2 * np.sin(u), "速度 v", C3, "dash"), (lambda u: -2 * np.cos(u), "加速度 α", C4, "dot")):
+        fig.add_trace(_line(s, f(s), nm, col, 3, d))
+        fig.add_trace(_dot(t, float(f(t)), color=col))
+    layout(fig, height=340, xlab="t")
+    show(fig, key="ve_fig3")
+    st.caption("両端では速度が 0 で, 加速度の大きさが最大になる. 中央では速さが最大で, 加速度は 0 になる. 加速度はつねに x と逆の符号をもつ.")
+
+
 def _vel_rate():
     st.subheader("いろいろな量の変化率")
     st.markdown("時刻 $t$ とともに変化する量 $y$ について, $\\dfrac{dy}{dt}$ を $y$ の**変化率**(変化する速さ)という. 2つの量の関係式を $t$ で微分すると, 変化率の関係がわかる.")
@@ -213,22 +229,33 @@ def _vel_practice():
     st.subheader("練習問題")
     st.markdown(
         "**問1** 数直線上を動く点 P の座標が $x=t^3-6t^2+9t$ $(t\\geqq 0)$ であるとき, (1) $t=2$ での速度と加速度を求めよ. (2) P が運動の向きを変える時刻を求めよ.\n\n"
-        "**問2** 平面上を動く点 P の座標が $x=e^t\\cos t$, $y=e^t\\sin t$ であるとき, 速さを求めよ.\n\n"
+        "**問2** 数直線上を動く点 P の座標が $x=e^{-t}\\sin t$ であるとき, P の速度と加速度を求めよ.\n\n"
         "**問3** 長さ $5\\ \\mathrm{m}$ のはしごが壁に立てかけてある. 下の端を毎秒 $0.6\\ \\mathrm{m}$ の速さで壁から離すとき, 下の端が壁から $3\\ \\mathrm{m}$ のところにある瞬間の, 上の端が下がる速さを求めよ.")
     if st.toggle("解答・解説を表示", key="pr_ve"):
         st.markdown(
             "**答1** (1) $v=3t^2-12t+9$, $\\alpha=6t-12$ より, $t=2$ で $v=-3$, $\\alpha=0$. "
             "(2) $v=3(t-1)(t-3)$ の符号は $t=1$ で正から負に, $t=3$ で負から正に変わる. 向きを変えるのは $t=1,\\ 3$.\n\n"
-            "**答2** $\\dfrac{dx}{dt}=e^t(\\cos t-\\sin t)$, $\\dfrac{dy}{dt}=e^t(\\sin t+\\cos t)$. 2乗の和は $e^{2t}\\cdot 2(\\cos^2t+\\sin^2t)=2e^{2t}$ なので, 速さは $\\sqrt2\\,e^t$.\n\n"
+            "**答2** $v=-e^{-t}\\sin t+e^{-t}\\cos t=e^{-t}(\\cos t-\\sin t)$, $\\alpha=-e^{-t}(\\cos t-\\sin t)+e^{-t}(-\\sin t-\\cos t)=-2e^{-t}\\cos t$.\n\n"
             "**答3** 下の端と壁の距離を $x$, 上の端の高さを $y$ とすると $x^2+y^2=25$. $t$ で微分して $2x\\dfrac{dx}{dt}+2y\\dfrac{dy}{dt}=0$. "
             "$x=3$ のとき $y=4$ なので $\\dfrac{dy}{dt}=-\\dfrac{3}{4}\\cdot 0.6=-0.45$. 毎秒 $0.45\\ \\mathrm{m}$ の速さで下がる.")
 
 
 def tab_velocity():
     _vel_line()
-    _vel_plane()
+    _vel_shadow()
     _vel_rate()
     _vel_practice()
+
+
+# ------------------------------------------------------------
+# 5+. 速度と加速度の補足(平面上の運動)
+# ------------------------------------------------------------
+def tab_velocity_extra():
+    _vel_plane()
+    st.subheader("練習問題")
+    st.markdown("平面上を動く点 P の座標が $x=e^t\\cos t$, $y=e^t\\sin t$ であるとき, 速さを求めよ.")
+    if st.toggle("解答・解説を表示", key="pr_vex"):
+        st.markdown("$\\dfrac{dx}{dt}=e^t(\\cos t-\\sin t)$, $\\dfrac{dy}{dt}=e^t(\\sin t+\\cos t)$. 2乗の和は $e^{2t}\\cdot 2(\\cos^2t+\\sin^2t)=2e^{2t}$ なので, 速さは $\\sqrt2\\,e^t$.")
 
 
 # ------------------------------------------------------------

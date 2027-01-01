@@ -22,7 +22,7 @@ def _dots(x, y, name, color):
 MAXF = {
     "$x^3-3x$": (lambda x: x ** 3 - 3 * x, [-1.0, 1.0], -2.5, 2.5),
     "$xe^{-x}$": (lambda x: x * np.exp(-x), [1.0], -0.5, 5.0),
-    "$x+2\\cos x$": (lambda x: x + 2 * np.cos(x), [float(np.pi / 6), float(5 * np.pi / 6)], 0.0, 6.0),
+    "$x+\\sqrt2\\cos x$": (lambda x: x + np.sqrt(2) * np.cos(x), [float(np.pi / 4), float(3 * np.pi / 4), float(9 * np.pi / 4)], 0.0, 7.0),
 }
 
 
@@ -132,22 +132,32 @@ def _max_steps():
                 "3. 微分して増減表をつくる.")
 
 
+def _max_ineq():
+    st.subheader("不等式の証明")
+    st.markdown("$f(x)$ の**最小値が $0$ 以上**であることを示せば, $f(x)\\geqq 0$ が証明できる. (左辺)$-$(右辺)を $f(x)$ とおくとよい.")
+    with st.container(border=True):
+        st.markdown("**例3** $x>0$ のとき $x-1\\geqq\\log x$ を示す. $f(x)=x-1-\\log x$ とおくと $f'(x)=1-\\dfrac1x=\\dfrac{x-1}{x}$ より")
+        st.latex(sign_table(["(0)", "1"], [-1, 1], [("", ""), ("0", "0")], left=False))
+        st.markdown("$x=1$ で最小値 $0$ をとるので $f(x)\\geqq 0$, すなわち $x-1\\geqq\\log x$. 等号は $x=1$ のときに成り立つ.")
+
+
 def _max_practice():
     st.subheader("練習問題")
     st.markdown(
-        "**問1** 次の関数の最大値と最小値を求めよ. (1) $f(x)=x^3-12x+2$ $(-3\\leqq x\\leqq 3)$　(2) $f(x)=x\\sqrt{4-x^2}$ $(-2\\leqq x\\leqq 2)$　(3) $f(x)=x^2e^{-x}$ $(0\\leqq x\\leqq 3)$\n\n"
+        "**問1** 次の関数の最大値と最小値を求めよ. (1) $f(x)=x^3-12x+2$ $(-3\\leqq x\\leqq 3)$　(2) $f(x)=x\\sqrt{4-x^2}$ $(-2\\leqq x\\leqq 2)$　(3) $f(x)=xe^{-2x}$ $(0\\leqq x\\leqq 2)$\n\n"
         "**問2** 放物線 $y=3-x^2$ と $x$ 軸で囲まれた部分に, 1辺が $x$ 軸上にある長方形を内接させる. 長方形の面積の最大値を求めよ.")
     if st.toggle("解答・解説を表示", key="pr_mx"):
         st.markdown(
             "**答1** (1) $f'(x)=3(x+2)(x-2)$. $f(-3)=11$, $f(-2)=18$, $f(2)=-14$, $f(3)=-7$ より, $x=-2$ で最大値 $18$, $x=2$ で最小値 $-14$.\n\n"
             "(2) $f'(x)=\\sqrt{4-x^2}-\\dfrac{x^2}{\\sqrt{4-x^2}}=\\dfrac{2(2-x^2)}{\\sqrt{4-x^2}}$. $f(\\pm 2)=0$, $f(\\sqrt2)=2$, $f(-\\sqrt2)=-2$ より, $x=\\sqrt2$ で最大値 $2$, $x=-\\sqrt2$ で最小値 $-2$.\n\n"
-            "(3) $f'(x)=x(2-x)e^{-x}$. $f(0)=0$, $f(2)=\\dfrac{4}{e^2}$, $f(3)=\\dfrac{9}{e^3}$. $\\dfrac{4}{e^2}>\\dfrac{9}{e^3}$ ($4e>9$)なので, $x=2$ で最大値 $\\dfrac{4}{e^2}$, $x=0$ で最小値 $0$.\n\n"
+            "(3) $f'(x)=(1-2x)e^{-2x}$. $f(0)=0$, $f\\left(\\dfrac12\\right)=\\dfrac{1}{2e}$, $f(2)=\\dfrac{2}{e^4}$. $\\dfrac{1}{2e}>\\dfrac{2}{e^4}$ ($e^3>4$)なので, $x=\\dfrac12$ で最大値 $\\dfrac{1}{2e}$, $x=0$ で最小値 $0$.\n\n"
             "**答2** 長方形の右上の頂点を $(x,\\ 3-x^2)$ $(0<x<\\sqrt3)$ とすると, 面積は $S=2x(3-x^2)=6x-2x^3$. $S'=6(1-x^2)$ より $x=1$ のとき最大で, $S=4$.")
 
 
 def tab_maxmin():
     _closed()
     _max_examples()
+    _max_ineq()
     _max_steps()
     _box()
     _can()
@@ -176,7 +186,7 @@ def _theorem():
     with st.container(border=True):
         st.markdown("**成り立つ理由** $f(a)=g(a)=0$ で, $f'(x)$, $g'(x)$ が連続, $g'(a)\\neq 0$ の場合は, 微分係数の定義からすぐにわかる.")
         st.latex(r"\frac{f(x)}{g(x)}=\frac{f(x)-f(a)}{g(x)-g(a)}=\frac{\dfrac{f(x)-f(a)}{x-a}}{\dfrac{g(x)-g(a)}{x-a}}\to\frac{f'(a)}{g'(a)}")
-        st.markdown("$x=a$ の近くでは, 曲線を接線でおきかえてよいので, 値の比が傾きの比になる. 一般の場合の証明には, 平均値の定理を発展させたものを使う.")
+        st.markdown("$x=a$ の近くでは, 曲線を接線でおきかえてよいので, 値の比が傾きの比になる. 一般の場合の証明は, 2節の「6. 平均値の定理」で述べる.")
 
 
 def _lh_figure():
@@ -220,16 +230,21 @@ def _lh_examples():
 
 
 def _other_forms():
-    st.subheader("そのほかの不定形")
-    st.markdown("$0\\cdot\\infty$, $\\infty-\\infty$, $0^0$, $1^\\infty$, $\\infty^0$ の形も不定形である. $\\dfrac00$ か $\\dfrac{\\infty}{\\infty}$ の形に直してから定理を使う.")
+    st.subheader("積の形の不定形")
+    st.markdown("$0\\cdot\\infty$ の形も不定形である. 積を商に直し, $\\dfrac00$ か $\\dfrac{\\infty}{\\infty}$ の形にしてから定理を使う.")
     with st.container(border=True):
-        st.markdown("**例4** ($0\\cdot\\infty$) 積を商に直す.")
-        st.latex(r"\lim_{x\to +0}x\log x=\lim_{x\to +0}\frac{\log x}{\dfrac1x}=\lim_{x\to +0}\frac{\dfrac1x}{-\dfrac{1}{x^2}}=\lim_{x\to +0}(-x)=0")
+        st.markdown("**例4** ($0\\cdot\\infty$)")
+        st.latex(r"\lim_{x\to +0}x^2\log x=\lim_{x\to +0}\frac{\log x}{\dfrac{1}{x^2}}=\lim_{x\to +0}\frac{\dfrac1x}{-\dfrac{2}{x^3}}=\lim_{x\to +0}\left(-\frac{x^2}{2}\right)=0")
+
+
+def _more_forms():
+    st.markdown("教科書で扱う形のほかに, $\\infty-\\infty$, $0^0$, $1^\\infty$, $\\infty^0$ の形も不定形である. 式を変形して, $\\dfrac00$ か $\\dfrac{\\infty}{\\infty}$ の形に直せば, ロピタルの定理が使える.")
+    st.subheader("計算のしかた")
     with st.container(border=True):
-        st.markdown("**例5** ($0^0$) 対数をとる. $y=x^x$ とおくと $\\log y=x\\log x\\to 0$ なので")
+        st.markdown("**例1** ($0^0$) 対数をとる. $y=x^x$ とおくと $\\log y=x\\log x=\\dfrac{\\log x}{\\frac1x}\\to 0$ なので")
         st.latex(r"\lim_{x\to +0}x^x=e^0=1")
     with st.container(border=True):
-        st.markdown("**例6** ($\\infty-\\infty$) 通分する.")
+        st.markdown("**例2** ($\\infty-\\infty$) 通分する.")
         st.latex(r"""\begin{aligned}
 \lim_{x\to 0}\left(\frac1x-\frac{1}{e^x-1}\right)&=\lim_{x\to 0}\frac{e^x-1-x}{x(e^x-1)}\\
 &=\lim_{x\to 0}\frac{e^x-1}{e^x-1+xe^x}\\
@@ -257,15 +272,14 @@ def _lh_practice():
     st.subheader("練習問題")
     st.markdown(
         "次の極限を求めよ.\n\n"
-        "**問1** (1) $\\displaystyle\\lim_{x\\to 0}\\dfrac{e^x-e^{-x}}{\\sin x}$　(2) $\\displaystyle\\lim_{x\\to 1}\\dfrac{\\log x}{x^2-1}$　(3) $\\displaystyle\\lim_{x\\to 0}\\dfrac{e^x-1-x}{x^2}$\n\n"
-        "**問2** (1) $\\displaystyle\\lim_{x\\to\\infty}\\dfrac{x^2+1}{e^{2x}}$　(2) $\\displaystyle\\lim_{x\\to\\infty}x\\left(\\dfrac{\\pi}{2}-\\tan^{-1}x\\right)$　(3) $\\displaystyle\\lim_{x\\to\\infty}x^{\\frac1x}$")
+        "**問1** (1) $\\displaystyle\\lim_{x\\to 0}\\dfrac{e^{2x}-e^{-x}}{\\sin x}$　(2) $\\displaystyle\\lim_{x\\to 1}\\dfrac{\\log x}{x^2-1}$　(3) $\\displaystyle\\lim_{x\\to 0}\\dfrac{1-\\cos 3x}{x^2}$\n\n"
+        "**問2** (1) $\\displaystyle\\lim_{x\\to\\infty}\\dfrac{x^2+1}{e^{2x}}$　(2) $\\displaystyle\\lim_{x\\to\\infty}x\\left(\\dfrac{\\pi}{2}-\\tan^{-1}x\\right)$")
     if st.toggle("解答・解説を表示", key="pr_lh"):
         st.markdown(
-            "**答1** (1) $\\displaystyle\\lim_{x\\to 0}\\dfrac{e^x+e^{-x}}{\\cos x}=2$. (2) $\\displaystyle\\lim_{x\\to 1}\\dfrac{\\frac1x}{2x}=\\dfrac12$. "
-            "(3) $\\displaystyle\\lim_{x\\to 0}\\dfrac{e^x-1}{2x}=\\lim_{x\\to 0}\\dfrac{e^x}{2}=\\dfrac12$.\n\n"
+            "**答1** (1) $\\displaystyle\\lim_{x\\to 0}\\dfrac{2e^{2x}+e^{-x}}{\\cos x}=3$. (2) $\\displaystyle\\lim_{x\\to 1}\\dfrac{\\frac1x}{2x}=\\dfrac12$. "
+            "(3) $\\displaystyle\\lim_{x\\to 0}\\dfrac{3\\sin 3x}{2x}=\\lim_{x\\to 0}\\dfrac{9\\cos 3x}{2}=\\dfrac92$.\n\n"
             "**答2** (1) $\\displaystyle\\lim_{x\\to\\infty}\\dfrac{2x}{2e^{2x}}=\\lim_{x\\to\\infty}\\dfrac{1}{2e^{2x}}=0$. "
-            "(2) $\\displaystyle\\lim_{x\\to\\infty}\\dfrac{\\frac{\\pi}{2}-\\tan^{-1}x}{\\frac1x}=\\lim_{x\\to\\infty}\\dfrac{-\\frac{1}{1+x^2}}{-\\frac{1}{x^2}}=\\lim_{x\\to\\infty}\\dfrac{x^2}{1+x^2}=1$. "
-            "(3) $\\log x^{\\frac1x}=\\dfrac{\\log x}{x}\\to 0$ なので, 極限値は $e^0=1$.")
+            "(2) $\\displaystyle\\lim_{x\\to\\infty}\\dfrac{\\frac{\\pi}{2}-\\tan^{-1}x}{\\frac1x}=\\lim_{x\\to\\infty}\\dfrac{-\\frac{1}{1+x^2}}{-\\frac{1}{x^2}}=\\lim_{x\\to\\infty}\\dfrac{x^2}{1+x^2}=1$.")
 
 
 def tab_lhopital():
@@ -275,3 +289,19 @@ def tab_lhopital():
     _other_forms()
     _growth()
     _lh_practice()
+
+
+# ------------------------------------------------------------
+# 5+. 不定形の極限の補足
+# ------------------------------------------------------------
+def tab_lhopital_extra():
+    _more_forms()
+    with st.container(border=True):
+        st.markdown("**例3** ($1^\\infty$) $y=(1+2x)^{\\frac1x}$ とおくと")
+        st.latex(r"\log y=\frac{\log(1+2x)}{x}\ \to\ \lim_{x\to 0}\frac{\dfrac{2}{1+2x}}{1}=2\quad\text{なので}\quad \lim_{x\to 0}(1+2x)^{\frac1x}=e^2")
+    st.subheader("練習問題")
+    st.markdown("次の極限を求めよ. (1) $\\displaystyle\\lim_{x\\to\\infty}x^{\\frac1x}$　(2) $\\displaystyle\\lim_{x\\to 0}\\left(\\dfrac{1}{\\sin x}-\\dfrac1x\\right)$")
+    if st.toggle("解答・解説を表示", key="pr_lhx"):
+        st.markdown("(1) $\\log x^{\\frac1x}=\\dfrac{\\log x}{x}\\to 0$ なので, 極限値は $e^0=1$.\n\n"
+                    "(2) 通分して, 定理を2回使う.")
+        st.latex(r"\lim_{x\to 0}\frac{x-\sin x}{x\sin x}=\lim_{x\to 0}\frac{1-\cos x}{\sin x+x\cos x}=\lim_{x\to 0}\frac{\sin x}{2\cos x-x\sin x}=0")

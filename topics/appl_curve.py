@@ -35,7 +35,7 @@ def curve_table(xs, s1, s2, vals, left=True, right=True):
     return (rf"\begin{{array}}{{c|{'c' * len(rows[0])}}}" + r"\\\hline ".join(h + "&" + "&".join(r) for h, r in zip(head, rows)) + r"\end{array}")
 
 
-TABLE_NOTE = "表の矢印の上の記号は, ∪ が下に凸, ∩ が上に凸を表す. 教科書や黒板では, 曲がった矢印でかくことが多い."
+TABLE_NOTE = "表の矢印の上の記号は, ∪ が下に凸, ∩ が上に凸を表す. 教科書では, 曲がった矢印で表している."
 
 
 def _line(x, y, name=None, color=C1, width=3, dash="solid"):
@@ -116,15 +116,21 @@ def _hi_formula():
 
 
 def _leibniz():
-    with st.expander("補足: 積の高次導関数(ライプニッツの公式)"):
-        st.markdown("$f(x)$, $g(x)$ が $n$ 回微分可能であるとき, 積の第 $n$ 次導関数は, 二項定理と同じ係数で表される.")
-        st.latex(r"""\begin{aligned}
+    st.subheader("積の高次導関数(ライプニッツの公式)")
+    st.markdown("積の微分公式をくり返し使うと")
+    st.latex(r"""\begin{aligned}
 &(fg)''=f''g+2f'g'+fg''\\
-&(fg)'''=f'''g+3f''g'+3f'g''+fg'''\\
-&(fg)^{(n)}=\sum_{k=0}^{n}{}_n\mathrm{C}_k\,f^{(n-k)}g^{(k)}
+&(fg)'''=f'''g+3f''g'+3f'g''+fg'''
 \end{aligned}""")
-        st.markdown("**例** $y=x^2e^x$ では, $x^2$ は3回微分すると $0$ になるので, 3つの項だけが残る.")
-        st.latex(r"y^{(n)}=x^2e^x+n\cdot 2x\,e^x+\frac{n(n-1)}{2}\cdot 2\,e^x=\{x^2+2nx+n(n-1)\}e^x")
+    st.markdown("となる. 係数は, $(a+b)^n$ を展開したときの二項係数と同じである. 一般に, $f(x)$, $g(x)$ が $n$ 回微分可能であるとき, 次の**ライプニッツの公式**が成り立つ.")
+    st.latex(r"(fg)^{(n)}=\sum_{k=0}^{n}{}_n\mathrm{C}_k\,f^{(n-k)}g^{(k)}")
+    with st.container(border=True):
+        st.markdown("**例3** $y=x^2e^{2x}$ の第3次導関数. $e^{2x}$ を $f$, $x^2$ を $g$ とみると, $x^2$ は3回微分すると $0$ になるので, 3つの項だけが残る.")
+        st.latex(r"""\begin{aligned}
+y'''&=8e^{2x}\cdot x^2+3\cdot 4e^{2x}\cdot 2x+3\cdot 2e^{2x}\cdot 2\\
+&=(8x^2+24x+12)e^{2x}
+\end{aligned}""")
+    st.caption("微分をくり返すと 0 になる整式を g とみると, 計算する項が少なくなる.")
 
 
 def _hi_practice():
@@ -132,7 +138,7 @@ def _hi_practice():
     st.markdown(
         "**問1** 次の関数の第2次導関数を求めよ. (1) $y=x^4-3x^2+5$　(2) $y=\\sin 3x$　(3) $y=e^{-x^2}$\n\n"
         "**問2** 次の関数の第 $n$ 次導関数を求めよ. (1) $y=e^{2x}$　(2) $y=\\log x$\n\n"
-        "**問3** $y=e^{-x}\\sin x$ は $y''+2y'+2y=0$ をみたすことを示せ.")
+        "**問3** $y=e^{-x}\\sin x$ は $y''+2y'+2y=0$ を満たすことを示せ.")
     if st.toggle("解答・解説を表示", key="pr_hi"):
         st.markdown(
             "**答1** (1) $y'=4x^3-6x$, $y''=12x^2-6$. (2) $y'=3\\cos 3x$, $y''=-9\\sin 3x$. (3) $y'=-2xe^{-x^2}$, $y''=-2e^{-x^2}+4x^2e^{-x^2}=(4x^2-2)e^{-x^2}$.\n\n"
@@ -155,7 +161,7 @@ def tab_higher():
 # 名前 → (f, f', f'', 左端, 右端, f'' の式, 変曲点の x)
 CC = {
     "$x^3-3x$": (lambda x: x ** 3 - 3 * x, lambda x: 3 * x ** 2 - 3, lambda x: 6 * x, -2.3, 2.3, "6x", [0.0]),
-    "$x^4-4x^3$": (lambda x: x ** 4 - 4 * x ** 3, lambda x: 4 * x ** 3 - 12 * x ** 2, lambda x: 12 * x * (x - 2), -1.2, 4.2, "12x^2-24x=12x(x-2)", [0.0, 2.0]),
+    "$x^4-6x^2$": (lambda x: x ** 4 - 6 * x ** 2, lambda x: 4 * x ** 3 - 12 * x, lambda x: 12 * (x * x - 1), -2.6, 2.6, "12x^2-12=12(x+1)(x-1)", [-1.0, 1.0]),
     "$xe^{-x}$": (lambda x: x * np.exp(-x), lambda x: (1 - x) * np.exp(-x), lambda x: (x - 2) * np.exp(-x), -0.6, 6.0, "(x-2)e^{-x}", [2.0]),
     "$x^4$": (lambda x: x ** 4, lambda x: 4 * x ** 3, lambda x: 12 * x ** 2, -1.5, 1.5, "12x^2", []),
 }
@@ -163,9 +169,9 @@ CC = {
 
 def _cc_def():
     st.subheader("下に凸と上に凸")
-    st.markdown("ある区間で, $x$ が増加するにつれて接線の傾き $f'(x)$ が**増加**するとき, 曲線 $y=f(x)$ はその区間で**下に凸**であるという. "
-                "$f'(x)$ が**減少**するとき, **上に凸**であるという.")
-    st.markdown("$f'(x)$ の増減は, その導関数 $f''(x)$ の符号でわかる. $f(x)$ が2回微分可能であるとき, その区間で\n\n"
+    st.markdown("曲線 $y=f(x)$ 上の点 P の近くで, 曲線が P における接線の**上側**にあるとき, 曲線は P において**下に凸**であるといい, **下側**にあるとき, **上に凸**であるという. "
+                "区間のすべての点で下に凸(上に凸)であるとき, その区間で下に凸(上に凸)であるという.")
+    st.markdown("$f''(x)>0$ の区間では, 接線の傾き $f'(x)$ が増加するので, 曲線は下に凸になる. $f(x)$ が2回微分可能であるとき, その区間で\n\n"
                 "- つねに $f''(x)>0$ ならば, 曲線は**下に凸**\n"
                 "- つねに $f''(x)<0$ ならば, 曲線は**上に凸**")
     st.markdown("凹凸が入れかわる曲線上の点を**変曲点**という. $f''(x)$ が連続ならば, 変曲点の $x$ 座標では $f''(x)=0$ である.")
@@ -201,14 +207,38 @@ def _cc_figure():
 def _cc_examples():
     st.subheader("凹凸の調べ方")
     with st.container(border=True):
-        st.markdown("**例1** $f(x)=x^3-3x^2+4$. $f'(x)=3x(x-2)$, $f''(x)=6(x-1)$ より")
-        st.latex(curve_table(["0", "1", "2"], [1, -1, -1, 1], [-1, -1, 1, 1], [("0", "-", "4"), ("-", "0", "2"), ("0", "+", "0")]))
+        st.markdown("**例1** $f(x)=x^3-6x^2+9x+2$. $f'(x)=3(x-1)(x-3)$, $f''(x)=6(x-2)$ より")
+        st.latex(curve_table(["1", "2", "3"], [1, -1, -1, 1], [-1, -1, 1, 1], [("0", "-", "6"), ("-", "0", "4"), ("0", "+", "2")]))
         st.caption(TABLE_NOTE)
-        st.markdown("$x<1$ で上に凸, $1<x$ で下に凸. 変曲点は $(1,\\ 2)$.")
+        st.markdown("$x<2$ で上に凸, $2<x$ で下に凸. 変曲点は $(2,\\ 4)$.")
     with st.container(border=True):
-        st.markdown("**例2** $f(x)=x^4-4x^3$. $f''(x)=12x^2-24x=12x(x-2)$ より, $x<0$, $2<x$ で下に凸, $0<x<2$ で上に凸. 変曲点は $(0,\\ 0)$, $(2,\\ -16)$.")
+        st.markdown("**例2** $f(x)=x^4-6x^2$. $f''(x)=12x^2-12=12(x+1)(x-1)$ より, $x<-1$, $1<x$ で下に凸, $-1<x<1$ で上に凸. 変曲点は $(\\pm 1,\\ -5)$.")
 
 
+def _cc_practice():
+    st.subheader("練習問題")
+    st.markdown(
+        "**問1** 次の曲線の凹凸を調べ, 変曲点を求めよ. (1) $y=-x^3+6x^2-5$　(2) $y=\\log(x^2+1)$　(3) $y=x^2\\log x$\n\n"
+        "**問2** 曲線 $y=x^3+ax^2+bx$ の変曲点が $(1,\\ -3)$ であるように, 定数 $a$, $b$ の値を定めよ.")
+    if st.toggle("解答・解説を表示", key="pr_cc"):
+        st.markdown(
+            "**答1** (1) $y''=-6x+12=-6(x-2)$. $x<2$ で下に凸, $2<x$ で上に凸. 変曲点は $(2,\\ 11)$.\n\n"
+            "(2) $y'=\\dfrac{2x}{x^2+1}$, $y''=\\dfrac{2(1-x^2)}{(x^2+1)^2}$. $-1<x<1$ で下に凸, $x<-1$, $1<x$ で上に凸. 変曲点は $(\\pm 1,\\ \\log 2)$.\n\n"
+            "(3) 定義域は $x>0$. $y'=2x\\log x+x$, $y''=2\\log x+3$. $0<x<e^{-\\frac32}$ で上に凸, $e^{-\\frac32}<x$ で下に凸. 変曲点は $\\left(e^{-\\frac32},\\ -\\dfrac{3}{2e^3}\\right)$.\n\n"
+            "**答2** $y''=6x+2a$ が $x=1$ で $0$ になるので $a=-3$. 点 $(1,\\ -3)$ を通るので $1+a+b=-3$ より $b=-1$. "
+            "このとき $y''=6(x-1)$ は $x=1$ の前後で符号が変わるので, 条件を満たす.")
+
+
+def tab_concave():
+    _cc_def()
+    _cc_figure()
+    _cc_examples()
+    _cc_practice()
+
+
+# ------------------------------------------------------------
+# 2+. 曲線の凹凸の補足
+# ------------------------------------------------------------
 def _second_test():
     st.subheader("第2次導関数による極値の判定")
     st.markdown("$f''(x)$ が $x=a$ の近くで連続で, $f'(a)=0$ であるとき\n\n"
@@ -216,34 +246,18 @@ def _second_test():
                 "- $f''(a)<0$ ならば, $f(x)$ は $x=a$ で**極大**")
     st.markdown("接線が水平で, 下に凸なら谷, 上に凸なら山になる, と考えればよい. 増減表をつくらずに極大か極小かを判定できる.")
     with st.container(border=True):
-        st.markdown("**例3** $f(x)=x+2\\cos x$ $(0\\leqq x\\leqq\\pi)$. $f'(x)=1-2\\sin x=0$ より $x=\\dfrac{\\pi}{6},\\ \\dfrac{5\\pi}{6}$. $f''(x)=-2\\cos x$ なので")
-        st.latex(r"f''\left(\frac{\pi}{6}\right)=-\sqrt3<0,\qquad f''\left(\frac{5\pi}{6}\right)=\sqrt3>0")
-        st.markdown("$x=\\dfrac{\\pi}{6}$ で極大値 $\\dfrac{\\pi}{6}+\\sqrt3$, $x=\\dfrac{5\\pi}{6}$ で極小値 $\\dfrac{5\\pi}{6}-\\sqrt3$ をとる.")
+        st.markdown("**例** $f(x)=\\sqrt3\\sin x+\\cos x$ $(0\\leqq x\\leqq 2\\pi)$. $f'(x)=\\sqrt3\\cos x-\\sin x=0$ より $\\tan x=\\sqrt3$, $x=\\dfrac{\\pi}{3},\\ \\dfrac{4\\pi}{3}$. $f''(x)=-\\sqrt3\\sin x-\\cos x$ なので")
+        st.latex(r"f''\left(\frac{\pi}{3}\right)=-2<0,\qquad f''\left(\frac{4\pi}{3}\right)=2>0")
+        st.markdown("$x=\\dfrac{\\pi}{3}$ で極大値 $2$, $x=\\dfrac{4\\pi}{3}$ で極小値 $-2$ をとる.")
     st.warning("$f'(a)=0$ かつ $f''(a)=0$ のときは, この方法では**判定できない**. $x^4$ は $x=0$ で極小だが, $x^3$ は $x=0$ で極値をとらない. このときは増減表で調べる.")
-
-
-def _cc_practice():
     st.subheader("練習問題")
-    st.markdown(
-        "**問1** 次の曲線の凹凸を調べ, 変曲点を求めよ. (1) $y=-x^3+6x^2-5$　(2) $y=\\log(x^2+1)$　(3) $y=x^2\\log x$\n\n"
-        "**問2** 第2次導関数を用いて, $f(x)=x^2e^{-x}$ の極値を求めよ.\n\n"
-        "**問3** 曲線 $y=x^3+ax^2+bx$ の変曲点が $(1,\\ -3)$ であるように, 定数 $a$, $b$ の値を定めよ.")
-    if st.toggle("解答・解説を表示", key="pr_cc"):
-        st.markdown(
-            "**答1** (1) $y''=-6x+12=-6(x-2)$. $x<2$ で下に凸, $2<x$ で上に凸. 変曲点は $(2,\\ 11)$.\n\n"
-            "(2) $y'=\\dfrac{2x}{x^2+1}$, $y''=\\dfrac{2(1-x^2)}{(x^2+1)^2}$. $-1<x<1$ で下に凸, $x<-1$, $1<x$ で上に凸. 変曲点は $(\\pm 1,\\ \\log 2)$.\n\n"
-            "(3) 定義域は $x>0$. $y'=2x\\log x+x$, $y''=2\\log x+3$. $0<x<e^{-\\frac32}$ で上に凸, $e^{-\\frac32}<x$ で下に凸. 変曲点は $\\left(e^{-\\frac32},\\ -\\dfrac{3}{2e^3}\\right)$.\n\n"
-            "**答2** $f'(x)=(2x-x^2)e^{-x}=0$ より $x=0,\\ 2$. $f''(x)=(x^2-4x+2)e^{-x}$ で, $f''(0)=2>0$, $f''(2)=-\\dfrac{2}{e^2}<0$. $x=0$ で極小値 $0$, $x=2$ で極大値 $\\dfrac{4}{e^2}$.\n\n"
-            "**答3** $y''=6x+2a$ が $x=1$ で $0$ になるので $a=-3$. 点 $(1,\\ -3)$ を通るので $1+a+b=-3$ より $b=-1$. "
-            "このとき $y''=6(x-1)$ は $x=1$ の前後で符号が変わるので, 条件をみたす.")
+    st.markdown("第2次導関数を用いて, $f(x)=x^2e^{-x}$ の極値を求めよ.")
+    if st.toggle("解答・解説を表示", key="pr_ccx"):
+        st.markdown("$f'(x)=(2x-x^2)e^{-x}=0$ より $x=0,\\ 2$. $f''(x)=(x^2-4x+2)e^{-x}$ で, $f''(0)=2>0$, $f''(2)=-\\dfrac{2}{e^2}<0$. $x=0$ で極小値 $0$, $x=2$ で極大値 $\\dfrac{4}{e^2}$.")
 
 
-def tab_concave():
-    _cc_def()
-    _cc_figure()
-    _cc_examples()
+def tab_concave_extra():
     _second_test()
-    _cc_practice()
 
 
 # ------------------------------------------------------------
@@ -263,13 +277,6 @@ GR = {
         first="定義域は実数全体. $f(-x)=f(x)$ なので**偶関数**で, グラフは $y$ 軸について対称. つねに $f(x)>0$ で, $x\\to\\pm\\infty$ のとき $f(x)\\to 0$ なので, $x$ 軸が漸近線.",
         d1=r"f'(x)=-2xe^{-x^2}", d2=r"f''(x)=(4x^2-2)e^{-x^2}", ext_t="$x=0$ で極大値 $1$.", inf_t="変曲点は $\\left(\\pm\\dfrac{1}{\\sqrt2},\\ \\dfrac{1}{\\sqrt e}\\right)$.",
         table=curve_table([r"-\frac{1}{\sqrt2}", "0", r"\frac{1}{\sqrt2}"], [1, 1, -1, -1], [1, -1, -1, 1], [("+", "0", r"\frac{1}{\sqrt e}"), ("0", "-", "1"), ("-", "0", r"\frac{1}{\sqrt e}")])),
-    "$x+\\dfrac1x$": dict(
-        f=lambda x: x + 1 / x, x=(-5, 5), y=(-6, 6), vert=[0], lines=[(1, 0)], ext=[(-1, -2), (1, 2)], inf=[],
-        first="定義域は $x\\neq 0$. $f(-x)=-f(x)$ なので**奇関数**で, グラフは原点について対称. $x\\to +0$ で $f(x)\\to\\infty$, $x\\to -0$ で $f(x)\\to-\\infty$ なので, $y$ 軸が漸近線. "
-              "$x\\to\\pm\\infty$ のとき $f(x)-x=\\dfrac1x\\to 0$ なので, 直線 $y=x$ も漸近線.",
-        d1=r"f'(x)=1-\frac{1}{x^2}=\frac{(x+1)(x-1)}{x^2}", d2=r"f''(x)=\frac{2}{x^3}", ext_t="$x=-1$ で極大値 $-2$, $x=1$ で極小値 $2$.",
-        inf_t="$x=0$ の前後で凹凸は変わるが, $x=0$ は定義域に入らない. 変曲点はない.",
-        table=curve_table(["-1", "0", "1"], [1, -1, -1, 1], [-1, -1, 1, 1], [("0", "-", "-2"), ("/", "/", "/"), ("0", "+", "2")])),
     "$\\dfrac{\\log x}{x}$": dict(
         f=lambda x: np.where(x > 0, np.log(np.maximum(x, 1e-9)) / np.maximum(x, 1e-9), np.nan), x=(-0.8, 12), y=(-1.2, 0.6), vert=[0], lines=[(0, 0)], ext=[(E, 1 / E)], inf=[(E ** 1.5, 1.5 / E ** 1.5)],
         first="定義域は $x>0$. $x\\to +0$ で $f(x)\\to-\\infty$ なので, $y$ 軸が漸近線. ロピタルの定理より $x\\to\\infty$ で $f(x)\\to 0$ なので, $x$ 軸も漸近線. $x$ 軸とは点 $(1,\\ 0)$ で交わる.",
@@ -290,8 +297,7 @@ def _gr_steps():
     st.subheader("漸近線")
     st.markdown("曲線が限りなく近づいていく直線を**漸近線**という.\n\n"
                 "- $x\\to a+0$ または $x\\to a-0$ のとき $f(x)\\to\\infty$ または $f(x)\\to-\\infty$ ならば, 直線 $x=a$\n"
-                "- $x\\to\\infty$ または $x\\to-\\infty$ のとき $f(x)\\to b$ ならば, 直線 $y=b$\n"
-                "- $x\\to\\infty$ または $x\\to-\\infty$ のとき $f(x)-(mx+k)\\to 0$ ならば, 直線 $y=mx+k$")
+                "- $x\\to\\infty$ または $x\\to-\\infty$ のとき $f(x)\\to b$ ならば, 直線 $y=b$")
 
 
 def _gr_figure():
@@ -343,29 +349,29 @@ def _gr_figure():
 def _gr_example():
     st.subheader("分数関数のグラフ")
     with st.container(border=True):
-        st.markdown("**例** $f(x)=\\dfrac{x^2}{x-1}$. 定義域は $x\\neq 1$. 分子を分母で割ると")
-        st.latex(r"f(x)=x+1+\frac{1}{x-1},\qquad f'(x)=\frac{x(x-2)}{(x-1)^2},\qquad f''(x)=\frac{2}{(x-1)^3}")
-        st.latex(curve_table(["0", "1", "2"], [1, -1, -1, 1], [-1, -1, 1, 1], [("0", "-", "0"), ("/", "/", "/"), ("0", "+", "4")]))
-        st.markdown("$x=0$ で極大値 $0$, $x=2$ で極小値 $4$. $x\\to 1\\pm 0$ で $f(x)\\to\\pm\\infty$ (複号同順), $x\\to\\pm\\infty$ で $f(x)-(x+1)\\to 0$ なので, 漸近線は $x=1$ と $y=x+1$.")
-    st.info("分子の次数が分母の次数以上のときは, 割り算をして「整式+分数式」の形にすると, 漸近線がすぐに読みとれ, 微分も簡単になる.")
+        st.markdown("**例** $f(x)=\\dfrac{x^2}{x^2+3}$. 定義域は実数全体で, 偶関数である. $f(x)=1-\\dfrac{3}{x^2+3}$ と変形してから微分すると")
+        st.latex(r"f'(x)=\frac{6x}{(x^2+3)^2},\qquad f''(x)=\frac{18(1-x^2)}{(x^2+3)^3}")
+        st.latex(curve_table(["-1", "0", "1"], [-1, -1, 1, 1], [-1, 1, 1, -1], [("-", "0", r"\frac14"), ("0", "+", "0"), ("+", "0", r"\frac14")]))
+        st.markdown("$x=0$ で極小値 $0$, 変曲点は $\\left(\\pm 1,\\ \\dfrac14\\right)$. $x\\to\\pm\\infty$ で $f(x)\\to 1$ なので, 漸近線は $y=1$.")
+    st.info("分子の次数が分母の次数以上のときは, 割り算をして「整式+分数式」の形にすると, 極限が読みとりやすく, 微分も簡単になる.")
 
 
 def _gr_practice():
     st.subheader("練習問題")
     st.markdown(
         "次の関数の増減, 極値, 凹凸, 変曲点, 漸近線を調べて, グラフをかけ.\n\n"
-        "(1) $y=\\dfrac{x^2-x+4}{x-1}$　(2) $y=xe^{-x}$　(3) $y=\\dfrac{1}{x^2+3}$")
+        "(1) $y=\\dfrac{x^2-1}{x^2}$　(2) $y=xe^{-x}$　(3) $y=\\dfrac{1}{x^2+3}$")
     if st.toggle("解答・解説を表示", key="pr_gr"):
         ans = st.radio("グラフ", ["(1)", "(2)", "(3)"], horizontal=True, key="gr_ans")
         fig = go.Figure()
         if ans == "(1)":
-            st.markdown("$y=x+\\dfrac{4}{x-1}$. $y'=1-\\dfrac{4}{(x-1)^2}=\\dfrac{(x+1)(x-3)}{(x-1)^2}$, $y''=\\dfrac{8}{(x-1)^3}$.\n\n"
-                        "$x=-1$ で極大値 $-3$, $x=3$ で極小値 $5$. $x<1$ で上に凸, $1<x$ で下に凸で, 変曲点はない. 漸近線は $x=1$, $y=x$.")
-            for i, x in enumerate((np.linspace(-7, 0.98, 400), np.linspace(1.02, 9, 400))):
-                fig.add_trace(_line(x, x + 4 / (x - 1), "y = f(x)" if i == 0 else None))
-            fig.add_trace(_line([-7, 9], [-7, 9], "漸近線", C4, 2, "dash"))
-            fig.add_trace(_line([1, 1], [-12, 14], None, C4, 2, "dash"))
-            pts, inf, xr, yr = [(-1, -3), (3, 5)], [], (-7, 9), (-12, 14)
+            st.markdown("$y=1-\\dfrac{1}{x^2}$ $(x\\neq 0)$. 偶関数. $y'=\\dfrac{2}{x^3}$, $y''=-\\dfrac{6}{x^4}$.\n\n"
+                        "$x<0$ で減少, $0<x$ で増加し, 極値はない. つねに上に凸で, 変曲点もない. $x\\to 0$ で $y\\to-\\infty$, $x\\to\\pm\\infty$ で $y\\to 1$ なので, 漸近線は $x=0$ と $y=1$.")
+            for i, x in enumerate((np.linspace(-5, -0.35, 300), np.linspace(0.35, 5, 300))):
+                fig.add_trace(_line(x, 1 - 1 / x ** 2, "y = f(x)" if i == 0 else None))
+            fig.add_trace(_line([-5, 5], [1, 1], "漸近線", C4, 2, "dash"))
+            fig.add_trace(_line([0, 0], [-6, 2], None, C4, 2, "dash"))
+            pts, inf, xr, yr = [], [], (-5, 5), (-6, 2)
         elif ans == "(2)":
             st.markdown("$y'=(1-x)e^{-x}$, $y''=(x-2)e^{-x}$.\n\n$x=1$ で極大値 $\\dfrac1e$. $x<2$ で上に凸, $2<x$ で下に凸で, 変曲点は $\\left(2,\\ \\dfrac{2}{e^2}\\right)$. "
                         "$x\\to-\\infty$ で $y\\to-\\infty$. ロピタルの定理より $x\\to\\infty$ で $y\\to 0$ なので, $x$ 軸が漸近線.")
@@ -380,7 +386,8 @@ def _gr_practice():
             fig.add_trace(_line(x, 1 / (x * x + 3), "y = f(x)"))
             fig.add_trace(_line([-6, 6], [0, 0], "漸近線", C4, 2, "dash"))
             pts, inf, xr, yr = [(0, 1 / 3)], [(-1, 0.25), (1, 0.25)], (-6, 6), (-0.08, 0.42)
-        fig.add_trace(_dots(pts, "極値の点", C2))
+        if pts:
+            fig.add_trace(_dots(pts, "極値の点", C2))
         if inf:
             fig.add_trace(_dots(inf, "変曲点", C3))
         layout(fig, height=360, xlab="x", ylab="y", xrange=xr, yrange=yr)
@@ -392,3 +399,47 @@ def tab_graph():
     _gr_figure()
     _gr_example()
     _gr_practice()
+
+
+# ------------------------------------------------------------
+# 3+. いろいろな関数のグラフの補足(斜めの漸近線)
+# ------------------------------------------------------------
+def _ob_def():
+    st.subheader("斜めの漸近線")
+    st.markdown("$x\\to\\infty$ または $x\\to-\\infty$ のとき")
+    st.latex(r"f(x)-(mx+k)\to 0")
+    st.markdown("ならば, 直線 $y=mx+k$ は曲線 $y=f(x)$ の**漸近線**である. 分子の次数が分母の次数より $1$ だけ高い分数関数では, 割り算の商が $mx+k$ になる.")
+    k = st.slider("$k$ — $y=x+\\dfrac kx$", 1.0, 4.0, 1.0, 0.5, key="ob_k")
+    fig = go.Figure()
+    for i, x in enumerate((np.linspace(-8, -0.1, 300), np.linspace(0.1, 8, 300))):
+        fig.add_trace(_line(x, x + k / x, "y = x + k/x" if i == 0 else None))
+    fig.add_trace(_line([-8, 8], [-8, 8], "漸近線", C4, 2, "dash"))
+    fig.add_trace(_line([0, 0], [-10, 10], None, C4, 2, "dash"))
+    r = math.sqrt(k)
+    fig.add_trace(_dots([(-r, -2 * r), (r, 2 * r)], "極値の点", C2))
+    layout(fig, height=380, xlab="x", ylab="y", xrange=(-8, 8), yrange=(-10, 10))
+    show(fig, key="ob_fig")
+    st.markdown(f"$y'=1-\\dfrac{{k}}{{x^2}}$ より, $x=\\sqrt k$ で極小値 $2\\sqrt k={2 * r:.3f}$, $x=-\\sqrt k$ で極大値 $-2\\sqrt k$ をとる. 漸近線は $y$ 軸と直線 $y=x$.")
+
+
+def _ob_example():
+    st.subheader("グラフをかく")
+    with st.container(border=True):
+        st.markdown("**例** $f(x)=\\dfrac{x^2}{x-1}$. 定義域は $x\\neq 1$. 分子を分母で割ると")
+        st.latex(r"f(x)=x+1+\frac{1}{x-1},\qquad f'(x)=\frac{x(x-2)}{(x-1)^2},\qquad f''(x)=\frac{2}{(x-1)^3}")
+        st.latex(curve_table(["0", "1", "2"], [1, -1, -1, 1], [-1, -1, 1, 1], [("0", "-", "0"), ("/", "/", "/"), ("0", "+", "4")]))
+        st.markdown("$x=0$ で極大値 $0$, $x=2$ で極小値 $4$. $x\\to 1\\pm 0$ で $f(x)\\to\\pm\\infty$ (複号同順), $x\\to\\pm\\infty$ で $f(x)-(x+1)\\to 0$ なので, 漸近線は $x=1$ と $y=x+1$.")
+
+
+def _ob_practice():
+    st.subheader("練習問題")
+    st.markdown("$y=\\dfrac{x^2-x+4}{x-1}$ の増減, 極値, 凹凸, 漸近線を調べよ.")
+    if st.toggle("解答・解説を表示", key="pr_ob"):
+        st.markdown("$y=x+\\dfrac{4}{x-1}$. $y'=1-\\dfrac{4}{(x-1)^2}=\\dfrac{(x+1)(x-3)}{(x-1)^2}$, $y''=\\dfrac{8}{(x-1)^3}$.\n\n"
+                    "$x=-1$ で極大値 $-3$, $x=3$ で極小値 $5$. $x<1$ で上に凸, $1<x$ で下に凸で, 変曲点はない. 漸近線は $x=1$, $y=x$.")
+
+
+def tab_graph_extra():
+    _ob_def()
+    _ob_example()
+    _ob_practice()

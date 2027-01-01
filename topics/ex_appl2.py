@@ -1,7 +1,7 @@
 """数学IIA 2章 1節 の演習(4. 関数の最大・最小, 5. 不定形の極限)
 
-REGISTRY_MAX 基本:3次関数 / x + c²/x　標準:閉区間でない場合 / 根号を含む関数 / 図形への応用
-REGISTRY_LIM 基本:0/0 / ∞/∞　標準:くり返し使う / 積や差の形 / 累乗の形 / 定理が使えるか
+REGISTRY_MAX 基本:3次関数 / x + c²/x　標準:閉区間でない場合 / 根号を含む関数 / 図形への応用 / 不等式が成り立つ条件
+REGISTRY_LIM 基本:0/0 / ∞/∞　標準:くり返し使う / 積の形 / 定理が使えるか　補足:差の形 / 累乗の形
 meta は検算用。graph はダウンロード用 HTML の動かせるグラフ(worksheet.py)。
 """
 from fractions import Fraction
@@ -161,6 +161,21 @@ def g_max_apply(rng):
     return Problem("最大・最小の図形への応用", "標準", st, pick(v, cands), hints=h, solution=sol, meta=dict(kind="apply", f=e, a=x[0], b=str(x[1]), v=v), graph=tr(e, x, t, x))
 
 
+def g_max_ineq(rng):
+    k = rng.randint(2, 5)
+    K = k ** 4
+    f, e, cond, d, at, v, rg, bad = rng.choice([
+        (f"e^x-{k}x", f"exp(x)-{k}*x", "すべての実数 $x$", f"e^x-{k}", rf"\log {k}", rf"{k}-{k}\log {k}", (-1, 3), ["1", str(k), rf"\log {k}"]),
+        (rf"x-{k}\log x", f"x-{k}*log(x)", "$x>0$ であるすべての $x$", rf"\dfrac{{x-{k}}}{{x}}", str(k), rf"{k}-{k}\log {k}", (0.1, 3 * k), ["1", str(k), rf"{k}+{k}\log {k}"]),
+        (f"x^4-{4 * k ** 3}x", f"x**4-{4 * k ** 3}*x", "すべての実数 $x$", f"4(x-{k})(x^2+{k}x+{k * k})", str(k), str(-3 * K), (-k, 2 * k), ["0", str(k), str(3 * K)]),
+        (rf"x^2-{2 * k * k}\log x", f"x**2-{2 * k * k}*log(x)", "$x>0$ であるすべての $x$", rf"\dfrac{{2(x+{k})(x-{k})}}{{x}}", str(k), rf"{k * k}-{2 * k * k}\log {k}", (0.2, 3 * k), ["1", str(k), str(k * k)]),
+    ])
+    why = ["端の値や $f(1)$ などではなく, $f(x)$ の最小値を求める.", "それは最小値をとる $x$ の値ではないか. $f(x)$ の値を求める.", "$f(x)$ に代入した値を確かめよう."]
+    return Problem("不等式が成り立つ条件", "標準", rf"{cond} について不等式 ${f}\geqq a$ が成り立つような, 定数 $a$ の最大値を求めよ.", four(v, list(zip(bad, why))), hints=[rf"$f(x)={f}$ の最小値を求める.", rf"$f'(x)={d}$."],
+                   solution=[rf"$f(x)={f}$ とおくと $f'(x)={d}$.", rf"$f'(x)$ の符号は $x={at}$ の前後で負から正に変わるので, $x={at}$ で最小値 ${v}$ をとる.", rf"$a$ が最小値以下であればよいので, 最大値は ${v}$."],
+                   meta=dict(kind="ineq", f=e, pos="log" in e), graph=tr(e, rg, rg[1] * 0.8))
+
+
 # ------------------------------------------------------------
 # 5. 不定形の極限:基本
 # ------------------------------------------------------------
@@ -263,37 +278,41 @@ def g_lhtwice(rng):
     return limp("ロピタルの定理をくり返し使う極限", "標準", "0", body, v, cands, [rf"$$\lim_{{x\to 0}}{body}{st}={tex_fr(v)}$$"], ["1回使っても $\\dfrac00$ のままなら, もう一度使う.", "使うたびに, 不定形かどうかを確かめる."], e, 0, w=2 / max(a, 1) if k != "log" else 1.6 / a)
 
 
-def g_lhprod(rng):
+def g_lhprod(rng, kinds=("xlog", "atan", "exp1x", "logprod")):
     a, n = rng.randint(1, 5), rng.randint(1, 3)
     A = "" if a == 1 else str(a)
     X = "x" if n == 1 else f"x^{n}"
-    k = rng.choice(["xlog", "atan", "exp1x", "logprod", "diff1", "diff2"])
+    k = rng.choice(kinds)
     if k == "xlog":
         b = F(0)
-        return limp("積や差の形の極限", "標準", "+0", rf"{X}\log x", b, [(r"-\infty", rf"$\log x\to-\infty$ だが, ${X}\to 0$ のほうが効く. 商に直して調べよう."), (F(1), "商に直して, ロピタルの定理を使おう."), (F(-1, n), rf"最後に残る ${X}$ も $0$ に近づく."), (INF, "商に直して, ロピタルの定理を使おう.")],
+        return limp("積の形の極限", "標準", "+0", rf"{X}\log x", b, [(r"-\infty", rf"$\log x\to-\infty$ だが, ${X}\to 0$ のほうが効く. 商に直して調べよう."), (F(1), "商に直して, ロピタルの定理を使おう."), (F(-1, n), rf"最後に残る ${X}$ も $0$ に近づく."), (INF, "商に直して, ロピタルの定理を使おう.")],
                     [rf"$$\lim_{{x\to +0}}{X}\log x=\lim_{{x\to +0}}\dfrac{{\log x}}{{x^{{-{n}}}}}=\lim_{{x\to +0}}\dfrac{{x^{{-1}}}}{{-{n if n > 1 else ''}x^{{-{n + 1}}}}}=\lim_{{x\to +0}}\left(-{X if n == 1 else rf'\dfrac{{{X}}}{{{n}}}'}\right)=0$$"],
                     ["$0\\cdot\\infty$ の形. 積を商に直す.", rf"$\dfrac{{\log x}}{{x^{{-{n}}}}}$ とみる."], f"x**{n}*log(x)", 0, side=1, w=2)
     if k == "atan":
-        return limp("積や差の形の極限", "標準", r"\infty", rf"{kx(a)}\left(\dfrac{{\pi}}{{2}}-\tan^{{-1}}x\right)", F(a), [(F(0), r"$\dfrac{\pi}{2}-\tan^{-1}x\to 0$ だが, $x\to\infty$ とのかけ算なので決まらない."), (INF, r"$x\to\infty$ だが, もう一方は $0$ に近づく."), (rf"{a // 2 if a > 2 else ''}\pi" if a % 2 == 0 else rf"\dfrac{{{A}\pi}}{{2}}", r"$\tan^{-1}x\to\dfrac{\pi}{2}$."), (F(-a), "符号を確かめよう.")],
+        return limp("積の形の極限", "標準", r"\infty", rf"{kx(a)}\left(\dfrac{{\pi}}{{2}}-\tan^{{-1}}x\right)", F(a), [(F(0), r"$\dfrac{\pi}{2}-\tan^{-1}x\to 0$ だが, $x\to\infty$ とのかけ算なので決まらない."), (INF, r"$x\to\infty$ だが, もう一方は $0$ に近づく."), (rf"{a // 2 if a > 2 else ''}\pi" if a % 2 == 0 else rf"\dfrac{{{A}\pi}}{{2}}", r"$\tan^{-1}x\to\dfrac{\pi}{2}$."), (F(-a), "符号を確かめよう.")],
                     [rf"$$\lim_{{x\to\infty}}\dfrac{{{a}\left(\frac{{\pi}}{{2}}-\tan^{{-1}}x\right)}}{{\frac1x}}=\lim_{{x\to\infty}}\dfrac{{-\frac{{{a}}}{{1+x^2}}}}{{-\frac{{1}}{{x^2}}}}=\lim_{{x\to\infty}}\dfrac{{{A}x^2}}{{1+x^2}}={a}$$"],
                     ["$\\infty\\cdot 0$ の形. 積を商に直す.", r"$x=\dfrac{1}{\frac1x}$ と書きかえる."], f"{a}*x*(PI/2-atan(x))", "oo", M=1000)
     if k == "exp1x":
-        return limp("積や差の形の極限", "標準", r"\infty", rf"x\left(e^{{\frac{{{a}}}{{x}}}}-1\right)", F(a), [(F(0), rf"$e^{{\frac{{{a}}}{{x}}}}-1\to 0$ だが, $x\to\infty$ とのかけ算なので決まらない."), (INF, "$x\\to\\infty$ だが, もう一方は $0$ に近づく."), (F(a + 1), r"$t=\dfrac1x$ とおいて確かめよう."), (F(-a), "符号を確かめよう."), (F(1, a), "分母と分子が逆になっていないか.")],
+        return limp("積の形の極限", "標準", r"\infty", rf"x\left(e^{{\frac{{{a}}}{{x}}}}-1\right)", F(a), [(F(0), rf"$e^{{\frac{{{a}}}{{x}}}}-1\to 0$ だが, $x\to\infty$ とのかけ算なので決まらない."), (INF, "$x\\to\\infty$ だが, もう一方は $0$ に近づく."), (F(a + 1), r"$t=\dfrac1x$ とおいて確かめよう."), (F(-a), "符号を確かめよう."), (F(1, a), "分母と分子が逆になっていないか.")],
                     [rf"$t=\dfrac1x$ とおくと $t\to +0$ で $$\lim_{{t\to +0}}\dfrac{{e^{{{kx(a).replace('x', 't')}}}-1}}{{t}}=\lim_{{t\to +0}}{A}e^{{{kx(a).replace('x', 't')}}}={a}$$"],
                     ["$\\infty\\cdot 0$ の形. 積を商に直す.", r"$t=\dfrac1x$ とおくとよい."], f"x*(exp({a}/x)-1)", "oo", M=1000)
     if k == "logprod":
-        return limp("積や差の形の極限", "標準", r"\infty", rf"x\{{\log(x+{a})-\log x\}}", F(a), [(F(0), rf"$\log\left(1+\dfrac{{{a}}}{{x}}\right)\to 0$ だが, $x\to\infty$ とのかけ算なので決まらない."), (INF, "$x\\to\\infty$ だが, もう一方は $0$ に近づく."), (rf"\log {a + 1}", r"$t=\dfrac1x$ とおいて確かめよう."), (F(-a), "符号を確かめよう."), (F(a + 1), r"$t=\dfrac1x$ とおいて確かめよう.")],
+        return limp("積の形の極限", "標準", r"\infty", rf"x\{{\log(x+{a})-\log x\}}", F(a), [(F(0), rf"$\log\left(1+\dfrac{{{a}}}{{x}}\right)\to 0$ だが, $x\to\infty$ とのかけ算なので決まらない."), (INF, "$x\\to\\infty$ だが, もう一方は $0$ に近づく."), (rf"\log {a + 1}", r"$t=\dfrac1x$ とおいて確かめよう."), (F(-a), "符号を確かめよう."), (F(a + 1), r"$t=\dfrac1x$ とおいて確かめよう.")],
                     [rf"$t=\dfrac1x$ とおくと $t\to +0$ で $$\lim_{{t\to +0}}\dfrac{{\log(1+{kx(a).replace('x', 't')})}}{{t}}=\lim_{{t\to +0}}\dfrac{{{a}}}{{1+{kx(a).replace('x', 't')}}}={a}$$"],
                     [rf"$\log(x+{a})-\log x=\log\left(1+\dfrac{{{a}}}{{x}}\right)$.", r"$t=\dfrac1x$ とおくとよい."], f"x*(log(x+{a})-log(x))", "oo", M=1000)
     if k == "diff1":
         v = F(a, 2)
-        return limp("積や差の形の極限", "標準", "0", rf"\left(\dfrac1x-\dfrac{{{a}}}{{e^{{{kx(a)}}}-1}}\right)", v, [(F(0), r"$\infty-\infty$ は $0$ とは限らない. 通分しよう."), (INF, r"$\infty-\infty$ は $\infty$ とは限らない. 通分しよう."), (F(a), "分母を微分した式を確かめよう."), (-v, "符号を確かめよう."), (F(1), "通分してから, ロピタルの定理を2回使う.")],
+        return limp("∞ − ∞ の形の極限", "補足", "0", rf"\left(\dfrac1x-\dfrac{{{a}}}{{e^{{{kx(a)}}}-1}}\right)", v, [(F(0), r"$\infty-\infty$ は $0$ とは限らない. 通分しよう."), (INF, r"$\infty-\infty$ は $\infty$ とは限らない. 通分しよう."), (F(a), "分母を微分した式を確かめよう."), (-v, "符号を確かめよう."), (F(1), "通分してから, ロピタルの定理を2回使う.")],
                     [rf"通分すると $\dfrac{{e^{{{kx(a)}}}-1-{kx(a)}}}{{x(e^{{{kx(a)}}}-1)}}$ で, $\dfrac00$ の形.", rf"$$\lim_{{x\to 0}}\dfrac{{{A}e^{{{kx(a)}}}-{a}}}{{e^{{{kx(a)}}}-1+{A}xe^{{{kx(a)}}}}}=\lim_{{x\to 0}}\dfrac{{{a * a if a > 1 else ''}e^{{{kx(a)}}}}}{{{2 * a}e^{{{kx(a)}}}+{a * a if a > 1 else ''}xe^{{{kx(a)}}}}}={tex_fr(v)}$$"],
                     ["$\\infty-\\infty$ の形. 通分して1つの分数にする.", "ロピタルの定理を2回使う."], f"1/x-{a}/(exp({a}*x)-1)", 0, w=2)
     v = F(a, 2)
-    return limp("積や差の形の極限", "標準", "1", rf"\left(\dfrac{{{a}x}}{{x-1}}-\dfrac{{{a}}}{{\log x}}\right)".replace("{1x}", "{x}"), v, [(F(0), r"$\infty-\infty$ は $0$ とは限らない. 通分しよう."), (INF, r"$\infty-\infty$ は $\infty$ とは限らない. 通分しよう."), (F(a), "分母を微分した式を確かめよう."), (-v, "符号を確かめよう."), (F(2 * a), "通分してから, ロピタルの定理を2回使う.")],
+    return limp("∞ − ∞ の形の極限", "補足", "1", rf"\left(\dfrac{{{a}x}}{{x-1}}-\dfrac{{{a}}}{{\log x}}\right)".replace("{1x}", "{x}"), v, [(F(0), r"$\infty-\infty$ は $0$ とは限らない. 通分しよう."), (INF, r"$\infty-\infty$ は $\infty$ とは限らない. 通分しよう."), (F(a), "分母を微分した式を確かめよう."), (-v, "符号を確かめよう."), (F(2 * a), "通分してから, ロピタルの定理を2回使う.")],
                 [rf"通分すると ${A}\cdot\dfrac{{x\log x-x+1}}{{(x-1)\log x}}$ で, $\dfrac00$ の形.".replace(r"$\cdot", "$"), rf"$$\lim_{{x\to 1}}\dfrac{{x\log x-x+1}}{{(x-1)\log x}}=\lim_{{x\to 1}}\dfrac{{\log x}}{{\log x+\frac{{x-1}}{{x}}}}=\lim_{{x\to 1}}\dfrac{{\frac1x}}{{\frac1x+\frac{{1}}{{x^2}}}}=\dfrac12$$" + (rf"よって ${tex_fr(v)}$." if a > 1 else "")],
                 ["$\\infty-\\infty$ の形. 通分して1つの分数にする.", "ロピタルの定理を2回使う."], f"{a}*x/(x-1)-{a}/log(x)", 1, w=0.9)
+
+
+def g_lhdiff(rng):
+    return g_lhprod(rng, ("diff1", "diff2"))
 
 
 def g_lhpow(rng):
@@ -303,7 +322,7 @@ def g_lhpow(rng):
 
     def go(lim, body, v, log, e, at, side=0, **kw):
         cands = [(F(0), "$\\log y$ の極限を求めたあと, もとの極限は $e$ の累乗で表す." if v else "$\\log y\\to 0$ なので $y\\to e^0$."), (F(1), "$\\log y$ の極限を求めたあと, もとの極限は $e$ の累乗で表す."), (-v, "符号を確かめよう."), (2 * v, "$\\log y$ の極限を確かめよう."), (INF, "対数をとって調べよう."), ("0", "対数をとって調べよう.")]
-        return limp("累乗の形の極限", "標準", lim, body, v, cands, [rf"$y={body}$ とおいて対数をとると $${log}$$", rf"よって, もとの極限は $e^{{{tex_fr(v).replace('dfrac', 'frac')}}}{'=1' if v == 0 else '=e' if v == 1 else ''}$."],
+        return limp("累乗の形の極限", "補足", lim, body, v, cands, [rf"$y={body}$ とおいて対数をとると $${log}$$", rf"よって, もとの極限は $e^{{{tex_fr(v).replace('dfrac', 'frac')}}}{'=1' if v == 0 else '=e' if v == 1 else ''}$."],
                     ["対数をとって, $\\log y$ の極限を求める.", "$\\log y\\to\\alpha$ ならば $y\\to e^\\alpha$."], e, at, side=side, tex=etex, **kw)
     if k == "xx":
         return go("+0", rf"x^{{{kx(a)}}}", F(0), rf"\log y={kx(a)}\log x=\dfrac{{{A}\log x}}{{\frac1x}}\ \to\ \lim_{{x\to +0}}\dfrac{{\frac{{{a}}}{{x}}}}{{-\frac{{1}}{{x^2}}}}=\lim_{{x\to +0}}(-{kx(a)})=0", f"x**({a}*x)", 0, 1, w=2)
@@ -338,14 +357,16 @@ REGISTRY_MAX = [
     ProblemType("mx_open", "閉区間でないときの最大・最小", "標準", g_max_open),
     ProblemType("mx_sqrt", "根号を含む関数の最大・最小", "標準", g_max_sqrt),
     ProblemType("mx_app", "最大・最小の図形への応用", "標準", g_max_apply),
+    ProblemType("mx_ineq", "不等式が成り立つ条件", "標準", g_max_ineq),
 ]
 REGISTRY_LIM = [
     ProblemType("lh_00", "0/0 の形の極限", "基本", g_lh00),
     ProblemType("lh_inf", "∞/∞ の形の極限", "基本", g_lhinf),
     ProblemType("lh_two", "ロピタルの定理をくり返し使う極限", "標準", g_lhtwice),
-    ProblemType("lh_prod", "積や差の形の極限", "標準", g_lhprod),
-    ProblemType("lh_pow", "累乗の形の極限", "標準", g_lhpow),
+    ProblemType("lh_prod", "積の形の極限", "標準", g_lhprod),
     ProblemType("lh_valid", "ロピタルの定理が使える形か", "標準", g_lhvalid),
+    ProblemType("lh_diff", "∞ − ∞ の形の極限", "補足", g_lhdiff),
+    ProblemType("lh_pow", "累乗の形の極限", "補足", g_lhpow),
 ]
 
 

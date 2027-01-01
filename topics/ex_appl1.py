@@ -179,14 +179,14 @@ def g_inc_cubic(rng):
     c, p, q, s = cubic(rng)
     up = rng.random() < 0.5
     outer = (s > 0) == up                                    # 求める区間が外側の2つか
-    o, i = rf"x\leqq {p},\ {q}\leqq x", rf"{p}\leqq x\leqq {q}"
-    no, ni = rf"x\leqq {-q},\ {-p}\leqq x", rf"{-q}\leqq x\leqq {-p}"
+    o, i = rf"x<{p},\ {q}<x", rf"{p}<x<{q}"
+    no, ni = rf"x<{-q},\ {-p}<x", rf"{-q}<x<{-p}"
     word, anti = ("増加", "減少") if up else ("減少", "増加")
     ok, sw = (o, i) if outer else (i, o)
     wrong = [(sw, rf"そこでは{anti}する. $f'(x)$ の符号を確かめよう.")]
     if -p != q:
         wrong += [(no if outer else ni, "因数分解の符号を確かめよう."), (ni if outer else no, "因数分解と, $f'(x)$ の符号を確かめよう.")]
-    wrong += [(rf"x\leqq {p}" if outer else rf"x\leqq {q}", "区間の両側をそれぞれ調べよう."), (rf"{q}\leqq x" if outer else rf"{p}\leqq x", "区間の両側をそれぞれ調べよう.")]
+    wrong += [(rf"x<{p}" if outer else rf"x<{q}", "区間の両側をそれぞれ調べよう."), (rf"{q}<x" if outer else rf"{p}<x", "区間の両側をそれぞれ調べよう.")]
     d = pd(c)
     sg = [1, -1, 1] if s > 0 else [-1, 1, -1]
     return Problem("3次関数の増減", "基本", rf"関数 $f(x)={poly_tex(c, 'x')}$ が{word}する区間を求めよ.", four(ok, wrong),
@@ -199,15 +199,15 @@ def _trans(rng):
     """増加する区間が1つの関数:(f, f', 定義域, 増加する区間, 減少する区間など誤答, 表の引数, 式, 導関数の式, 図の範囲, 極値の種類, 極値の x, 値)"""
     k = rng.randint(2, 5)
     return rng.choice([
-        dict(f=rf"xe^{{-{k}x}}", d=rf"(1-{k}x)e^{{-{k}x}}", dom="", inc=rf"x\leqq\dfrac{{1}}{{{k}}}", dec=rf"\dfrac{{1}}{{{k}}}\leqq x", bad=[rf"x\leqq {k}", rf"{k}\leqq x"], at=rf"\dfrac{{1}}{{{k}}}", val=rf"\dfrac{{1}}{{{k}e}}", mx=True,
+        dict(f=rf"xe^{{-{k}x}}", d=rf"(1-{k}x)e^{{-{k}x}}", dom="", inc=rf"x<\dfrac{{1}}{{{k}}}", dec=rf"\dfrac{{1}}{{{k}}}<x", bad=[rf"x<{k}", rf"{k}<x"], at=rf"\dfrac{{1}}{{{k}}}", val=rf"\dfrac{{1}}{{{k}e}}", mx=True,
              vals=[rf"\dfrac{{1}}{{{k}}}", rf"\dfrac{{e}}{{{k}}}"], e=f"x*exp(-{k}*x)", de=f"(1-{k}*x)*exp(-{k}*x)", rg=(-0.3, 2)),
-        dict(f=rf"x-{k}\log x", d=rf"1-\dfrac{{{k}}}{{x}}=\dfrac{{x-{k}}}{{x}}", dom=" $(x>0)$", inc=rf"{k}\leqq x", dec=rf"0<x\leqq {k}", bad=[rf"\dfrac{{1}}{{{k}}}\leqq x", rf"0<x\leqq\dfrac{{1}}{{{k}}}"], at=str(k), val=rf"{k}-{k}\log {k}", mx=False,
+        dict(f=rf"x-{k}\log x", d=rf"1-\dfrac{{{k}}}{{x}}=\dfrac{{x-{k}}}{{x}}", dom=" $(x>0)$", inc=rf"{k}<x", dec=rf"0<x<{k}", bad=[rf"\dfrac{{1}}{{{k}}}<x", rf"0<x<\dfrac{{1}}{{{k}}}"], at=str(k), val=rf"{k}-{k}\log {k}", mx=False,
              vals=[str(k), rf"{k}+{k}\log {k}"], e=f"x-{k}*log(x)", de=f"1-{k}/x", rg=(0.05, 3 * k)),
-        dict(f=rf"\dfrac{{\log x}}{{x^{k}}}", d=rf"\dfrac{{1-{k}\log x}}{{x^{k + 1}}}", dom=" $(x>0)$", inc=rf"0<x\leqq e^{{\frac{{1}}{{{k}}}}}", dec=rf"e^{{\frac{{1}}{{{k}}}}}\leqq x", bad=[rf"0<x\leqq e^{{{k}}}", rf"e^{{{k}}}\leqq x"],
+        dict(f=rf"\dfrac{{\log x}}{{x^{k}}}", d=rf"\dfrac{{1-{k}\log x}}{{x^{k + 1}}}", dom=" $(x>0)$", inc=rf"0<x<e^{{\frac{{1}}{{{k}}}}}", dec=rf"e^{{\frac{{1}}{{{k}}}}}<x", bad=[rf"0<x<e^{{{k}}}", rf"e^{{{k}}}<x"],
              at=rf"e^{{\frac{{1}}{{{k}}}}}", val=rf"\dfrac{{1}}{{{k}e}}", mx=True, vals=[rf"\dfrac{{1}}{{{k}}}", rf"\dfrac{{1}}{{e}}"], e=f"log(x)/x**{k}", de=f"(1-{k}*log(x))/x**{k + 1}", rg=(0.6, 4)),
-        dict(f=rf"x^{k}\log x", d=rf"x^{{{k - 1}}}({k}\log x+1)".replace("^{1}", ""), dom=" $(x>0)$", inc=rf"e^{{-\frac{{1}}{{{k}}}}}\leqq x", dec=rf"0<x\leqq e^{{-\frac{{1}}{{{k}}}}}", bad=[rf"1\leqq x", rf"e^{{-{k}}}\leqq x"],
+        dict(f=rf"x^{k}\log x", d=rf"x^{{{k - 1}}}({k}\log x+1)".replace("^{1}", ""), dom=" $(x>0)$", inc=rf"e^{{-\frac{{1}}{{{k}}}}}<x", dec=rf"0<x<e^{{-\frac{{1}}{{{k}}}}}", bad=[rf"1<x", rf"e^{{-{k}}}<x"],
              at=rf"e^{{-\frac{{1}}{{{k}}}}}", val=rf"-\dfrac{{1}}{{{k}e}}", mx=False, vals=[rf"\dfrac{{1}}{{{k}e}}", rf"-\dfrac{{1}}{{{k}}}"], e=f"x**{k}*log(x)", de=f"x**{k - 1}*({k}*log(x)+1)", rg=(0.02, 1.5)),
-        dict(f=rf"e^x-{k}x", d=rf"e^x-{k}", dom="", inc=rf"\log {k}\leqq x", dec=rf"x\leqq\log {k}", bad=[rf"{k}\leqq x", rf"0\leqq x"], at=rf"\log {k}", val=rf"{k}-{k}\log {k}", mx=False,
+        dict(f=rf"e^x-{k}x", d=rf"e^x-{k}", dom="", inc=rf"\log {k}<x", dec=rf"x<\log {k}", bad=[rf"{k}<x", rf"0<x"], at=rf"\log {k}", val=rf"{k}-{k}\log {k}", mx=False,
              vals=[str(k), rf"{k}\log {k}"], e=f"exp(x)-{k}*x", de=f"exp(x)-{k}", rg=(-2, 3)),
     ])
 
@@ -335,9 +335,9 @@ def g_ext_coef(rng):
     return Problem("極値をとる点から係数を決める", "標準", rf"関数 $f(x)={f}$ が $x={p}$ で極大, $x={q}$ で極小になるように, 定数 $a$, $b$ の値を定めよ.", pick((a, b), cands, lambda v: rf"a={v[0]},\ b={v[1]}"),
                    hints=[rf"$f'(x)=3x^2+2ax+b$ で, $f'({p})=0$, $f'({q})=0$.", rf"$f'(x)=3{prod_tex('', p, q)}$ と書ける."],
                    solution=[rf"$f'(x)=3x^2+2ax+b$ が $x={p},\ {q}$ で $0$ になるので, $3x^2+2ax+b=3{prod_tex('', p, q)}={poly_tex([3 * p * q, -3 * (p + q), 3], 'x')}$.",
-                             rf"係数を比べて $a={a}$, $b={b}$. このとき $f'(x)$ の符号は $x={p}$ で $+$ から $-$, $x={q}$ で $-$ から $+$ に変わるので, 条件をみたす."],
+                             rf"係数を比べて $a={a}$, $b={b}$. このとき $f'(x)$ の符号は $x={p}$ で $+$ から $-$, $x={q}$ で $-$ から $+$ に変わるので, 条件を満たす."],
                    meta=dict(kind="coef", p=p, q=q), graph=dict(kind="params", base=ex(c), curve=f"x**3+a*x**2+b*x+({k})", view=[p - 3, q + 3, float(min(pv(c, p), pv(c, q))) - 15, float(max(pv(c, p), pv(c, q))) + 15],
-                                                              params=[dict(name="a", min=-12, max=12, step=0.5, init=0), dict(name="b", min=-40, max=40, step=1, init=0)], note="a, b を動かして, 条件をみたす曲線(太い線)に重ねよう."))
+                                                              params=[dict(name="a", min=-12, max=12, step=0.5, init=0), dict(name="b", min=-40, max=40, step=1, init=0)], note="a, b を動かして, 条件を満たす曲線(太い線)に重ねよう."))
 
 
 def g_roots(rng):
