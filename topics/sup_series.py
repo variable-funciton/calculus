@@ -85,7 +85,8 @@ def _rm_err():
         st.markdown("**例2** $\\sin x$ の $x=0$ における $4$ 次までの近似式は $\\sin x\\fallingdotseq x-\\dfrac{x^3}{6}$ ($x^4$ の係数は $0$). $(\\sin x)^{(5)}=\\cos x$ なので, $x=0.2$ のとき")
         st.latex(r"""\begin{aligned}
 \sin 0.2&\fallingdotseq 0.2-\frac{0.008}{6}=0.198666\cdots\\
-|\varepsilon_4|&=\left|\frac{\cos 0.2\theta}{5!}\cdot 0.2^5\right|\leqq\frac{0.00032}{120}<0.000003
+|\varepsilon_4|&=\left|\frac{\cos 0.2\theta}{5!}\cdot 0.2^5\right|\\
+&\leqq\frac{0.00032}{120}<0.000003
 \end{aligned}""")
         st.markdown(f"実際の値は $\\sin 0.2={np.sin(0.2):.7f}\\cdots$ で, 誤差はこの範囲に入っている.")
     st.warning("誤差の限界は, 誤差そのものではなく「これより大きくはならない」という値である. $|f^{(n+1)}(\\theta x)|$ を, $0<\\theta<1$ でのどの値よりも小さくない数でおきかえる.")

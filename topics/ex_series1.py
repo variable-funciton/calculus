@@ -562,7 +562,7 @@ def g_wty(rng):
         pre = ""
         bad = [([F((-1) ** k) for k in range(9)], "公比の符号を確かめよう."), ([F(1, factorial(k)) for k in range(9)], "階乗はつかない. $f^{(n)}(a)=n!$ である."), ([F(k + 1) for k in range(9)], "$f^{(n)}(a)$ の値を確かめよう.")]
     u = f"(x{-a:+d})"
-    T = lambda z: (rf"{pre}\left\{{{asc(z[:4], u)}+\cdots\right\}}" if pre else asc(z[:4], u) + r"+\cdots", ("E**(%d)*(" % a if pre else "(") + val(z[:4], str(a)) + ")")                 # noqa: E731
+    T = lambda z: (rf"{pre}\Bigl\{{{asc(z[:4], u)}+\cdots\Bigr\}}" if pre else asc(z[:4], u) + r"+\cdots", ("E**(%d)*(" % a if pre else "(") + val(z[:4], str(a)) + ")")                 # noqa: E731
     g = [float(z) * (2.718281828459045 ** a if pre else 1) for z in c]
     return Problem("テイラー展開", "標準", rf"関数 ${f}$ の $x={a}$ におけるテイラー展開を選べ.", ch(T(c), [(T(z)[0], w, T(z)[1]) for z, w in bad]), hints=[f"$x{-a:+d}$ を1つのかたまりとみて変形する.", r"または, $\dfrac{f^{(n)}(a)}{n!}$ を順に計算する."], solution=[s, f"はじめの項は ${T(c)[0]}$."],
                    meta=dict(kind="taylor", f=fe, a=str(a), n=3), graph=tgraph(fe, g, a, (a - 2, a + 2) if kind == "exp" else (0.1, a + R * 1.8) if kind != "ge" else (a - 2, a + 0.9), **({"R": float(R)} if R else {})))

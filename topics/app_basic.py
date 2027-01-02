@@ -64,8 +64,10 @@ def _ar_examples():
     with st.container(border=True):
         st.markdown("**例2** 2曲線 $y=\\sin x$, $y=\\sin 2x$ $\\left(0\\leqq x\\leqq\\dfrac{\\pi}{2}\\right)$ と直線 $x=\\dfrac{\\pi}{2}$ で囲まれた図形. $\\sin 2x-\\sin x=\\sin x(2\\cos x-1)$ なので, 大小は $x=\\dfrac{\\pi}{3}$ で入れかわる.")
         st.latex(r"""\begin{aligned}
-S&=\int_0^{\frac{\pi}{3}}(\sin 2x-\sin x)\,dx+\int_{\frac{\pi}{3}}^{\frac{\pi}{2}}(\sin x-\sin 2x)\,dx\\
-&=\left[-\frac12\cos 2x+\cos x\right]_0^{\frac{\pi}{3}}+\left[-\cos x+\frac12\cos 2x\right]_{\frac{\pi}{3}}^{\frac{\pi}{2}}\\
+S&=\int_0^{\frac{\pi}{3}}(\sin 2x-\sin x)\,dx\\
+&\qquad+\int_{\frac{\pi}{3}}^{\frac{\pi}{2}}(\sin x-\sin 2x)\,dx\\
+&=\left[-\frac12\cos 2x+\cos x\right]_0^{\frac{\pi}{3}}\\
+&\qquad+\left[-\cos x+\frac12\cos 2x\right]_{\frac{\pi}{3}}^{\frac{\pi}{2}}\\
 &=\frac14+\frac14=\frac12
 \end{aligned}""")
     st.info("**手順**: (1) 共有点の $x$ 座標を求める. (2) どちらの曲線が上にあるかを, グラフや差の符号で調べる. (3) (上)−(下) を積分する. 面積は必ず正の値になる.")
@@ -196,8 +198,10 @@ def _vl_cut():
     with st.container(border=True):
         st.markdown("**例1** 底面が, 原点を中心とする半径 $1$ の円で, $x$ 軸に垂直な平面で切った切り口がつねに正三角形である立体. 点 $x$ での切り口の1辺は, 円の弦の長さ $2\\sqrt{1-x^2}$ なので")
         st.latex(r"""\begin{aligned}
-S(x)&=\frac12\cdot\left(2\sqrt{1-x^2}\right)^2\cdot\frac{\sqrt3}{2}=\sqrt3(1-x^2)\\
-V&=\int_{-1}^1\sqrt3(1-x^2)\,dx=2\sqrt3\left[x-\frac13x^3\right]_0^1=\frac{4\sqrt3}{3}
+S(x)&=\frac12\cdot\left(2\sqrt{1-x^2}\right)^2\cdot\frac{\sqrt3}{2}\\
+&=\sqrt3(1-x^2)\\
+V&=\int_{-1}^1\sqrt3(1-x^2)\,dx\\
+&=2\sqrt3\left[x-\frac13x^3\right]_0^1=\frac{4\sqrt3}{3}
 \end{aligned}""")
     name = st.radio("切り口の形", list(CUT), horizontal=True, key="vl_c")
     P, k, tex, vt = CUT[name]

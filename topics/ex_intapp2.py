@@ -221,7 +221,7 @@ def g_rect(rng):
     bad = [(P(-sc, c, ss, s), "$x$ 座標の符号を, 点のある象限から確かめよう."), (P(sc, c, -ss, s), "$y$ 座標の符号を, 点のある象限から確かめよう."), (P(ss, s, sc, c), r"$x=r\cos\theta$, $y=r\sin\theta$ である. 逆にしていないか."), (P(-sc, c, -ss, s), "座標の符号を, 点のある象限から確かめよう.")]
     if c != s:
         bad = [bad[2], bad[0], bad[1]]
-    return prob("極座標から直交座標へ", "基本", rf"極座標が ${pair(r, pi_tex(th))}$ である点の直交座標を求めよ.", ok, bad, [r"$x=r\cos\theta$, $y=r\sin\theta$."], [rf"$x={r}\cos {pi_tex(th)}={sq_tex(sc * r, c)[0]}$, $y={r}\sin {pi_tex(th)}={sq_tex(ss * r, s)[0]}$."],
+    return prob("極座標から直交座標へ", "基本", rf"極座標が ${pair(r, pi_tex(th))}$ である点の直交座標を求めよ.", ok, bad, [r"$x=r\cos\theta$, $y=r\sin\theta$."], [rf"$x={'' if r == 1 else r}\cos {pi_tex(th)}={sq_tex(sc * r, c)[0]}$, $y={'' if r == 1 else r}\sin {pi_tex(th)}={sq_tex(ss * r, s)[0]}$."],
                 dict(kind="val", v=f"{r}*cos(PI*({th}))+1000*{r}*sin(PI*({th}))"), dict(kind="ppoint", r=r, th=float(th) * PI))
 
 

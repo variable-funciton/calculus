@@ -152,7 +152,8 @@ def _pt_rule():
     with st.container(border=True):
         st.markdown("**例3** $x^2$ があるときは, 部分積分法を2回くり返す.")
         st.latex(r"""\begin{aligned}
-\int x^2\sin x\,dx&=-x^2\cos x+2\int x\cos x\,dx\\
+&\int x^2\sin x\,dx\\
+&=-x^2\cos x+2\int x\cos x\,dx\\
 &=-x^2\cos x+2\left(x\sin x-\int\sin x\,dx\right)\\
 &=-x^2\cos x+2x\sin x+2\cos x
 \end{aligned}""")
@@ -217,14 +218,16 @@ def _ap_linear():
     with st.container(border=True):
         st.markdown("**例1** $\\displaystyle\\int x(x-2)^4\\,dx$. $x-2=t$ とおくと $dx=dt$, $x=t+2$ なので")
         st.latex(r"""\begin{aligned}
-\int x(x-2)^4\,dx&=\int(t+2)t^4\,dt=\int(t^5+2t^4)\,dt\\
+&\int x(x-2)^4\,dx\\
+&=\int(t+2)t^4\,dt=\int(t^5+2t^4)\,dt\\
 &=\frac16t^6+\frac25t^5\\
 &=\frac16(x-2)^6+\frac25(x-2)^5
 \end{aligned}""")
     with st.container(border=True):
         st.markdown("**例2** $\\displaystyle\\int\\dfrac{x}{\\sqrt{x+3}}\\,dx$. $x+3=t$ とおくと $x=t-3$ なので")
         st.latex(r"""\begin{aligned}
-\int\frac{x}{\sqrt{x+3}}\,dx&=\int\frac{t-3}{\sqrt t}\,dt=\int\left(t^{\frac12}-3t^{-\frac12}\right)dt\\
+&\int\frac{x}{\sqrt{x+3}}\,dx\\
+&=\int\frac{t-3}{\sqrt t}\,dt=\int\left(t^{\frac12}-3t^{-\frac12}\right)dt\\
 &=\frac23t^{\frac32}-6t^{\frac12}\\
 &=\frac23\sqrt{(x+3)^3}-6\sqrt{x+3}
 \end{aligned}""")
@@ -236,7 +239,8 @@ def _ap_circle():
     with st.container(border=True):
         st.markdown("**例3** $\\displaystyle\\int_0^2\\sqrt{16-x^2}\\,dx$. $x=4\\sin t$ とおくと $dx=4\\cos t\\,dt$. $x$ が $0$ から $2$ まで変わるとき, $t$ は $0$ から $\\dfrac{\\pi}{6}$ まで変わる. この範囲で $\\cos t>0$ なので $\\sqrt{16-16\\sin^2t}=4\\cos t$.")
         st.latex(r"""\begin{aligned}
-\int_0^2\sqrt{16-x^2}\,dx&=16\int_0^{\frac{\pi}{6}}\cos^2t\,dt\\
+&\int_0^2\sqrt{16-x^2}\,dx\\
+&=16\int_0^{\frac{\pi}{6}}\cos^2t\,dt\\
 &=8\int_0^{\frac{\pi}{6}}(1+\cos 2t)\,dt\\
 &=8\left[t+\frac12\sin 2t\right]_0^{\frac{\pi}{6}}=\frac{4\pi}{3}+2\sqrt3
 \end{aligned}""")
@@ -271,7 +275,8 @@ def _ap_exp():
         st.markdown("**例4** $\\displaystyle I=\\int e^x\\sin 2x\\,dx$ とおく. $e^x$ を積分する方に選ぶと")
         st.latex(r"""\begin{aligned}
 I&=e^x\sin 2x-2\int e^x\cos 2x\,dx\\
-&=e^x\sin 2x-2\left(e^x\cos 2x+2\int e^x\sin 2x\,dx\right)\\
+&=e^x\sin 2x\\
+&\qquad-2\left(e^x\cos 2x+2\int e^x\sin 2x\,dx\right)\\
 &=e^x\sin 2x-2e^x\cos 2x-4I
 \end{aligned}""")
         st.markdown("よって $5I=e^x(\\sin 2x-2\\cos 2x)$ から $I=\\dfrac{e^x}{5}(\\sin 2x-2\\cos 2x)$.")
@@ -324,7 +329,8 @@ def _vr_rational():
     with st.container(border=True):
         st.markdown("**例3** 分母に $x^2$ のような2乗の因数があるときは, $\\dfrac{2}{x^2(x+2)}=\\dfrac{ax+b}{x^2}+\\dfrac{c}{x+2}$ とおく. 分母をはらって係数を比べると $a=-\\dfrac12$, $b=1$, $c=\\dfrac12$ なので")
         st.latex(r"""\begin{aligned}
-\int\frac{2}{x^2(x+2)}\,dx&=\int\left(-\frac{1}{2x}+\frac{1}{x^2}+\frac{1}{2(x+2)}\right)dx\\
+&\int\frac{2}{x^2(x+2)}\,dx\\
+&=\int\left(-\frac{1}{2x}+\frac{1}{x^2}+\frac{1}{2(x+2)}\right)dx\\
 &=\frac12\log\left|\frac{x+2}{x}\right|-\frac1x
 \end{aligned}""")
     st.markdown("また, $\\dfrac{1}{x^2-a^2}=\\dfrac{1}{2a}\\left(\\dfrac{1}{x-a}-\\dfrac{1}{x+a}\\right)$ から, 正の定数 $a$ について")
@@ -335,7 +341,8 @@ def _vr_root():
     st.subheader("無理関数")
     st.markdown("次の公式は, $\\sqrt{a^2-x^2}=1\\cdot\\sqrt{a^2-x^2}$ とみて部分積分法を使うと得られる($a>0$, $A\\neq 0$).")
     st.latex(r"""\begin{aligned}
-&\int\sqrt{a^2-x^2}\,dx=\frac12\left(x\sqrt{a^2-x^2}+a^2\sin^{-1}\frac xa\right)\\
+&\int\sqrt{a^2-x^2}\,dx\\
+&\qquad=\frac12\left(x\sqrt{a^2-x^2}+a^2\sin^{-1}\frac xa\right)\\
 &\int\sqrt{x^2+A}\,dx\\
 &\qquad=\frac12\left(x\sqrt{x^2+A}+A\log\left|x+\sqrt{x^2+A}\right|\right)
 \end{aligned}""")

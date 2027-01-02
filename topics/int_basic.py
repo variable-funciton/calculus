@@ -94,13 +94,16 @@ def _in_formula():
     st.markdown("また, $f(x)$, $g(x)$ の不定積分があるとき")
     st.latex(r"""\begin{aligned}
 &\int k\,f(x)\,dx=k\int f(x)\,dx\\
-&\int\{f(x)\pm g(x)\}\,dx=\int f(x)\,dx\pm\int g(x)\,dx
+&\int\{f(x)\pm g(x)\}\,dx\\
+&\qquad=\int f(x)\,dx\pm\int g(x)\,dx
 \end{aligned}""")
     with st.container(border=True):
         st.markdown("**例1** 根号や分数は, **指数の形に直してから**公式を使う.")
         st.latex(r"""\begin{aligned}
-&\int\frac{dx}{x^5}=\int x^{-5}\,dx=\frac{1}{-4}x^{-4}+C=-\frac{1}{4x^4}+C\\
-&\int x\sqrt x\,dx=\int x^{\frac32}\,dx=\frac25x^{\frac52}+C=\frac25x^2\sqrt x+C
+&\int\frac{dx}{x^5}=\int x^{-5}\,dx\\
+&\qquad=\frac{1}{-4}x^{-4}+C=-\frac{1}{4x^4}+C\\
+&\int x\sqrt x\,dx=\int x^{\frac32}\,dx\\
+&\qquad=\frac25x^{\frac52}+C=\frac25x^2\sqrt x+C
 \end{aligned}""")
     with st.container(border=True):
         st.markdown("**例2** 積や商は, **展開や割り算で和の形に直してから**積分する.")
@@ -228,7 +231,8 @@ def _de_rules():
     st.latex(r"""\begin{aligned}
 &\int_a^bk\,dx=k(b-a)\\
 &\int_a^bk\,f(x)\,dx=k\int_a^bf(x)\,dx\\
-&\int_a^b\{f(x)\pm g(x)\}\,dx=\int_a^bf(x)\,dx\pm\int_a^bg(x)\,dx\\
+&\int_a^b\{f(x)\pm g(x)\}\,dx\\
+&\qquad=\int_a^bf(x)\,dx\pm\int_a^bg(x)\,dx\\
 &\int_a^bf(x)\,dx=\int_a^cf(x)\,dx+\int_c^bf(x)\,dx
 \end{aligned}""")
     st.markdown("**大小関係** 区間 $a\\leqq x\\leqq b$ で $f(x)\\geqq g(x)$ ならば")
@@ -396,8 +400,10 @@ def _ca_sym():
     st.subheader("偶関数・奇関数の定積分")
     st.markdown("積分する区間が $-a\\leqq x\\leqq a$ のとき")
     st.latex(r"""\begin{aligned}
-&f(x)\ \text{が偶関数ならば}\quad \int_{-a}^af(x)\,dx=2\int_0^af(x)\,dx\\
-&f(x)\ \text{が奇関数ならば}\quad \int_{-a}^af(x)\,dx=0
+&f(x)\ \text{が偶関数ならば}\\
+&\qquad\int_{-a}^af(x)\,dx=2\int_0^af(x)\,dx\\
+&f(x)\ \text{が奇関数ならば}\\
+&\qquad\int_{-a}^af(x)\,dx=0
 \end{aligned}""")
     name = st.radio("関数 $f(x)$", list(SYM), horizontal=True, key="ca_f")
     a = st.slider("$a$", 0.5, 2.5, 1.5, 0.1, key="ca_a")
@@ -482,7 +488,8 @@ def _fo_inv():
     st.latex(r"""\begin{aligned}
 &\int\frac{dx}{\sqrt{a^2-x^2}}=\sin^{-1}\frac xa+C\quad(a>0)\\
 &\int\frac{dx}{x^2+a^2}=\frac1a\tan^{-1}\frac xa+C\quad(a\neq 0)\\
-&\int\frac{dx}{\sqrt{x^2+A}}=\log\left|x+\sqrt{x^2+A}\right|+C\quad(A\neq 0)
+&\int\frac{dx}{\sqrt{x^2+A}}=\log\left|x+\sqrt{x^2+A}\right|+C\\
+&\qquad\quad(A\neq 0)
 \end{aligned}""")
     st.markdown("どれも, **右辺を微分すると左辺の被積分関数になる**ことで確かめられる. 例えば2番目は, 合成関数の微分法から")
     st.latex(r"\left(\frac1a\tan^{-1}\frac xa\right)'=\frac1a\cdot\frac{1}{1+\left(\dfrac xa\right)^2}\cdot\frac1a=\frac{1}{a^2+x^2}")

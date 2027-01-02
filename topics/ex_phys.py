@@ -342,7 +342,7 @@ def g_dragv(rng):
         raise Retry
     a = b * V
     c = v0 - V
-    E = lambda c0, c1, k: (f"{c0}{'+' if c1 > 0 else '-'}{co1(abs(c1))}e^{{{co1(k)}t}}", f"{c0}+({c1})*exp({k}*t)")     # noqa: E731
+    E = lambda c0, c1, k: (f"{c0}" if c1 == 0 else f"{c0}{'+' if c1 > 0 else '-'}{co1(abs(c1))}e^{{{co1(k)}t}}", f"{c0}+({c1})*exp({k}*t)")     # noqa: E731
     bad = [(E(V, -c, -b), "初期条件を確かめよう."), (E(V, c, b), "$e$ の指数の符号を確かめよう. 抵抗があると, 一定の値に近づく."), (E(a, v0 - a, -b), f"定数解は ${a}-{co1(b)}v=0$ から求める."), (E(V, v0 if v0 else 1, -b), "$v(0)$ の値を確かめよう."), (E(V, c, -b - 1), "$e$ の指数を確かめよう.")]
     return mk("抵抗を受ける物体の速度", HI, f"一定の力と, 速度に比例する抵抗を受けて動く物体の速度 $v$ が $\\dfrac{{dv}}{{dt}}={a}-{co1(b)}v$, $v(0)={v0}$ を満たす. $v$ を求めよ.", E(V, c, -b), bad, ["変数分離形としても, 1階線形微分方程式としても解ける.", f"一般解は $v={V}+Ce^{{{co1(-b)}t}}$ の形になる."],
               [f"一般解は $v={V}+Ce^{{{co1(-b)}t}}$.", f"$v(0)={V}+C={v0}$ より $C={c}$. よって $v={E(V, c, -b)[0]}$."], dict(F=f"{a}-{b}*x", x0=v0), field(f"{a}-{b}*x", (0, 4 / b), (0, 1.3 * max(v0, V)), (0, v0)))
@@ -379,8 +379,8 @@ def g_period(rng):
     w, m = rng.choice([2, 3, 4, 5, 6, 8, 10]), rng.choice([F(1, 2), 1, 2, F(1, 5), F(1, 4), 3])
     k = m * w * w
     bad = [(pit(F(w, 2)), "$\\dfrac{2\\pi}{\\omega}$ の分子と分母を確かめよう."), (pit(F(2, w * w)), "$\\omega$ は $\\dfrac km$ の平方根である."), (pit(F(1, w)), "1周期で $\\omega t$ は $2\\pi$ 変わる."), (pit(2 * w), "$T=\\dfrac{2\\pi}{\\omega}$ である."), (num(w), "これは角振動数 $\\omega$ である.")]
-    return mk("ばねの振動の周期", LO, f"ばね定数 ${dec(k)}$ N/m のばねに質量 ${dec(m)}$ kg のおもりをつけて振動させる. つりあいの位置からのずれ $x$ は ${'' if m == 1 else dec(m)}\\dfrac{{d^2x}}{{dt^2}}=-{dec(k)}x$ を満たす. 周期を求めよ.", unit(pit(F(2, w)), "s"), units(bad, "s"), ["$\\dfrac{d^2x}{dt^2}+\\omega^2x=0$ の形にすると, 解は $x=C_1\\cos\\omega t+C_2\\sin\\omega t$.", "周期は $T=\\dfrac{2\\pi}{\\omega}$."],
-              [f"$\\omega^2=\\dfrac{{{dec(k)}}}{{{dec(m)}}}={w * w}$ より $\\omega={w}$. $T=\\dfrac{{2\\pi}}{{{w}}}{'' if w % 2 else '=' + pit(F(2, w))[0]}$ (秒)."], dict(k=k, m=m), ode2(f"-{w * w}*x", (0, 14 / w), (-1.5, 1.5), (0, 1, 0)))
+    return mk("ばねの振動の周期", LO, f"ばね定数 ${dec(k)}$ N/m のばねに質量 ${dec(m)}$ kg のおもりをつけて振動させる. つりあいの位置からのずれ $x$ は ${'' if m == 1 else dec(m)}\\dfrac{{d^2x}}{{dt^2}}=-{'' if k == 1 else dec(k)}x$ を満たす. 周期を求めよ.", unit(pit(F(2, w)), "s"), units(bad, "s"), ["$\\dfrac{d^2x}{dt^2}+\\omega^2x=0$ の形にすると, 解は $x=C_1\\cos\\omega t+C_2\\sin\\omega t$.", "周期は $T=\\dfrac{2\\pi}{\\omega}$."],
+              [f"$\\omega^2={'' if m == 1 else f'{chr(92)}dfrac{{{dec(k)}}}{{{dec(m)}}}='}{w * w}$ より $\\omega={w}$. $T=\\dfrac{{2\\pi}}{{{w}}}{'' if w % 2 else '=' + pit(F(2, w))[0]}$ (秒)."], dict(k=k, m=m), ode2(f"-{w * w}*x", (0, 14 / w), (-1.5, 1.5), (0, 1, 0)))
 
 
 def osc(a, b, w, e=""):
@@ -504,7 +504,7 @@ def g_speed(rng):
     Y, e = rng.choice([(rf"\sin {at}\cos {bt}", f"sin({a}*x)*cos({b}*y)"), (rf"\cos({at}-{bt})", f"cos({a}*x-{b}*y)"), (rf"\sin({at}+{bt})", f"sin({a}*x+{b}*y)"), (f"e^{{{at}-{bt}}}", f"exp({a}*x-{b}*y)")])
     bad = [(num(F(a, b)), "分子と分母が逆である."), (num(F(b * b, a * a)), "これは $v^2$ である."), (num(a * b), "$y_{tt}$ と $y_{xx}$ の係数の比を考えよう."), (num(b), "$x$ の係数も考えよう."), (num(F(a * a, b * b)), "分子と分母が逆である."), (num(abs(b - a)), "2つの偏導関数の係数の比を考えよう.")]
     return mk("波の速さ", LO, f"$y={Y}$ が波動方程式 $\\dfrac{{\\partial^2y}}{{\\partial t^2}}=v^2\\dfrac{{\\partial^2y}}{{\\partial x^2}}$ を満たすとき, 速さ $v$ $(v>0)$ を求めよ.", ("v=" + num(F(b, a))[0], num(F(b, a))[1]), [(("v=" + z[0], z[1]), w) for z, w in bad], ["$y$ を $t$ で2回, $x$ で2回, それぞれ偏微分する."],
-              [f"$y_{{tt}}={'' if 'e^' in Y else '-'}{co1(b * b)}y,\\ y_{{xx}}={'' if 'e^' in Y else '-'}{co1(a * a)}y$.", f"$v^2=\\dfrac{{{b * b}}}{{{a * a}}}$ より $v={num(F(b, a))[0]}$."], dict(y=e), dict(kind="surf", e=e, x=[-1.5, 1.5], y=[-1.5, 1.5], z=[-1.5, 1.5] if "e^" not in Y else [0, 8], P=[0.5, 0.0], names=["x", "t", "y"]))
+              [f"$y_{{tt}}={'' if 'e^' in Y else '-'}{co1(b * b)}y,\\ y_{{xx}}={'' if 'e^' in Y else '-'}{co1(a * a)}y$.", f"$v^2={num(F(b * b, a * a))[0]}$ より $v={num(F(b, a))[0]}$."], dict(y=e), dict(kind="surf", e=e, x=[-1.5, 1.5], y=[-1.5, 1.5], z=[-1.5, 1.5] if "e^" not in Y else [0, 8], P=[0.5, 0.0], names=["x", "t", "y"]))
 
 
 def g_heat(rng):

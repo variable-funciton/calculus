@@ -626,7 +626,7 @@ def g_eul(rng):
     m, n, p, q = eul(rng)
     ok, Fv = pw2(m, n), f"-({p})*y/t-({q})*x/t**2"
     bad = [(sol(("r", m, n)), "解は $t$ の累乗の形である."), (pw2(-n, -m), "2次方程式の解の符号を確かめよう."), (pw2(m, m + 1 if m + 1 != n and m + 1 else m + 2), "2次方程式を解きなおそう."), (pw2(m + 1 if m + 1 else 1, n + 1 if n + 1 else 2), "$\\alpha(\\alpha-1)$ の $-\\alpha$ を忘れていないか."), ((f"C_1{mon(1, m)}" if m > 0 else mon(1, m).replace(r"\dfrac{1}", r"\dfrac{C_1}"), f"C1*t**({m})"), "任意定数を2個含む解を求める.")]
-    return mk("t^α の形の解", "基本", f"$t>0$ とする. 微分方程式 ${eq_eul(p, q)}$ の一般解を求めよ. {ANY2}", X(ok), [(X(z), w) for z, w in bad], ["$x=t^\\alpha$ の形の解を予想して代入する.", f"$\\alpha$ の2次方程式 $\\alpha(\\alpha-1){'' if p < 0 else '+'}{ce(p, chr(92) + 'alpha') if p else '0'}{'' if q < 0 else '+'}{q}=0$ を解く."],
+    return mk("t^α の形の解", "基本", f"$t>0$ とする. 微分方程式 ${eq_eul(p, q)}$ の一般解を求めよ. {ANY2}", X(ok), [(X(z), w) for z, w in bad], ["$x=t^\\alpha$ の形の解を予想して代入する.", f"$\\alpha$ の2次方程式 $\\alpha(\\alpha-1){'+' if p > 0 else ''}{ce(p, chr(92) + 'alpha') if p else ''}{'' if q < 0 else '+'}{q}=0$ を解く."],
               [f"$x=t^\\alpha$ を代入すると ${chq(p - 1, q, chr(92) + 'alpha')}$.", f"$\\alpha={m},\\ {n}$ なので $x={ok[0]}$."], dict(kind="o2", F=Fv), gr(Fv, (1, 1, 1), (0.1, 4)))
 
 

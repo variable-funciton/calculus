@@ -71,7 +71,8 @@ def _dd_gen():
         st.latex(r"V=\iint_D(6-x-2y)\,dxdy")
     st.markdown("$f,\\ g$ が $D$ で積分可能, $a,\\ b$ が定数のとき, 次の性質が成り立つ.")
     st.latex(r"""\begin{aligned}
-&\iint_D\{af+bg\}\,dxdy=a\iint_Df\,dxdy+b\iint_Dg\,dxdy\\
+&\iint_D\{af+bg\}\,dxdy\\
+&\qquad=a\iint_Df\,dxdy+b\iint_Dg\,dxdy\\
 &\iint_Df\,dxdy=\iint_{D_1}f\,dxdy+\iint_{D_2}f\,dxdy\\
 &m\leqq f\leqq M\ \text{ならば}\ \ mS\leqq\iint_Df\,dxdy\leqq MS
 \end{aligned}""")

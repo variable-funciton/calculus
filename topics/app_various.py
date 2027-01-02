@@ -70,7 +70,8 @@ def _pc_examples():
     with st.container(border=True):
         st.markdown("**例3** 曲線 $x=t^2$, $y=2t-t^2$ $(0\\leqq t\\leqq 2)$ と $x$ 軸で囲まれた図形を, $x$ 軸のまわりに回転してできる立体の体積")
         st.latex(r"""\begin{aligned}
-V&=\pi\int_0^2(2t-t^2)^2\cdot 2t\,dt=2\pi\int_0^2(4t^3-4t^4+t^5)\,dt\\
+V&=\pi\int_0^2(2t-t^2)^2\cdot 2t\,dt\\
+&=2\pi\int_0^2(4t^3-4t^4+t^5)\,dt\\
 &=2\pi\left[t^4-\frac45t^5+\frac16t^6\right]_0^2=\frac{32\pi}{15}
 \end{aligned}""")
     st.markdown("**サイクロイド** $x=a(t-\\sin t)$, $y=a(1-\\cos t)$ $(0\\leqq t\\leqq 2\\pi,\\ a>0)$ では, $1-\\cos t=2\\sin^2\\dfrac t2$ を使うと, すべて計算できる. $x$ 軸との間の面積は $3\\pi a^2$, 長さは $8a$, 回転体の体積は $5\\pi^2a^3$ である.")
@@ -264,8 +265,10 @@ def _im_examples():
     with st.container(border=True):
         st.markdown("**例2**")
         st.latex(r"""\begin{aligned}
-&\int_0^\infty e^{-\frac x2}\,dx=\lim_{b\to\infty}\left[-2e^{-\frac x2}\right]_0^b=\lim_{b\to\infty}\left(2-2e^{-\frac b2}\right)=2\\
-&\int_0^\infty\frac{dx}{x^2+4}=\lim_{b\to\infty}\left[\frac12\tan^{-1}\frac x2\right]_0^b=\frac12\cdot\frac{\pi}{2}=\frac{\pi}{4}
+&\int_0^\infty e^{-\frac x2}\,dx=\lim_{b\to\infty}\left[-2e^{-\frac x2}\right]_0^b\\
+&\qquad=\lim_{b\to\infty}\left(2-2e^{-\frac b2}\right)=2\\
+&\int_0^\infty\frac{dx}{x^2+4}=\lim_{b\to\infty}\left[\frac12\tan^{-1}\frac x2\right]_0^b\\
+&\qquad=\frac12\cdot\frac{\pi}{2}=\frac{\pi}{4}
 \end{aligned}""")
     st.markdown("慣れてきたら, 極限を考えながら $\\displaystyle\\int_0^\\infty\\dfrac{dx}{x^2+4}=\\left[\\dfrac12\\tan^{-1}\\dfrac x2\\right]_0^\\infty=\\dfrac{\\pi}{4}$ のように略記してよい.")
     st.warning("区間の**途中**に定義されない点があるときは, そこで区間を分け, **両方とも存在するときだけ**値を定める. 例えば $\\dfrac{1}{x^2}$ は $x=0$ で定義されず, $\\displaystyle\\int_0^1\\dfrac{dx}{x^2}$ が存在しないので, $\\displaystyle\\int_{-1}^1\\dfrac{dx}{x^2}$ も存在しない. "

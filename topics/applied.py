@@ -389,7 +389,8 @@ def _pp_flow():
     st.subheader("円管を流れる水の量")
     st.markdown("半径 $a$ の円管の中を水がゆっくり流れるとき, 壁では水がくっついて止まり, 中心ほど速い. 中心からの距離を $r$ とすると, 速さは $u=U\\left(1-\\dfrac{r^2}{a^2}\\right)$ となることが知られている($U$ は中心での速さ). 1秒間に断面 $D:x^2+y^2\\leqq a^2$ を通る水の体積(**流量**)は, 小さな面積 $dxdy$ を通る量 $u\\,dxdy$ の合計なので")
     st.latex(r"""\begin{aligned}
-Q&=\iint_Du\,dxdy=\int_0^{2\pi}\left\{\int_0^aU\left(1-\frac{r^2}{a^2}\right)r\,dr\right\}d\theta\\
+Q&=\iint_Du\,dxdy\\
+&=\int_0^{2\pi}\left\{\int_0^aU\left(1-\frac{r^2}{a^2}\right)r\,dr\right\}d\theta\\
 &=2\pi U\left[\frac{r^2}2-\frac{r^4}{4a^2}\right]_0^a=\frac{\pi a^2U}2
 \end{aligned}""")
     st.markdown("断面積 $\\pi a^2$ で割ると, 平均の速さは $\\dfrac U2$. 半径の方向だけで平均すると $\\dfrac1a\\displaystyle\\int_0^au\\,dr=\\dfrac23U$ となり, 正しくない. 壁に近い, 遅い部分の**面積が広い**ためである.")

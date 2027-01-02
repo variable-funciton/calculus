@@ -147,7 +147,7 @@ def _circle():
 def _formulas():
     st.subheader("三角関数の公式")
     st.markdown("**相互関係**")
-    st.latex(r"\begin{aligned}&\sin^2\theta+\cos^2\theta=1\\ &\tan\theta=\frac{\sin\theta}{\cos\theta},\quad 1+\tan^2\theta=\frac{1}{\cos^2\theta}\quad(\cos\theta\neq 0)\end{aligned}")
+    st.latex(r"\begin{aligned}&\sin^2\theta+\cos^2\theta=1\\ &\tan\theta=\frac{\sin\theta}{\cos\theta}\\ &1+\tan^2\theta=\frac{1}{\cos^2\theta}\quad(\cos\theta\neq 0)\end{aligned}")
     st.markdown("**加法定理**(複号同順)")
     st.latex(r"""\begin{aligned}
 \sin(\alpha\pm\beta)&=\sin\alpha\cos\beta\pm\cos\alpha\sin\beta\\
