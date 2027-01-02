@@ -429,7 +429,7 @@ const KINDS = {
     const S = inf ? [1, 2, 5, 10, 100, 1000, 10000].map(v => g.a + v * Math.max(1, Math.abs(g.a))) : [0.5, 0.2, 0.1, 0.01, 0.001, 0.0001, 0.000001].map(v => g.side === "a" ? g.a + v * w : g.b - v * w);
     let k = 1;
     const rng = () => g.side === "a" ? [S[k], g.b] : [g.sym ? -S[k] : g.a, S[k]];
-    part(host, "note").textContent = inf ? "端 b を大きくして, 定積分の値がどうなるか見よう." : "端を, 定義されない点に近づけて, 定積分の値がどうなるか見よう.";
+    part(host, "note").textContent = (g.note || "") + (inf ? "端 b を大きくして, 定積分の値がどうなるか見よう." : "端を, 定義されない点に近づけて, 定積分の値がどうなるか見よう.");
     const row = part(host, "row"), plot = new Plot(host, g.view), out = part(host, "out");
     const upd = () => { const [u, v] = rng(); out.textContent = `${num(u, 6)} から ${num(v, 6)} までの定積分: ${num(F(v) - F(u), 5)}`; plot.render(); };
     slider(row, { label: inf ? "b" : "端", min: 0, max: S.length - 1, step: 1, value: k, show: i => num(S[i], 6), on: i => { k = i; upd(); } });
@@ -672,7 +672,7 @@ const KINDS = {
     if (g.swap) P = P.map(([s, t]) => [t, s]);
     for (const [x, y] of P) R = [Math.min(R[0], x), Math.max(R[1], x), Math.min(R[2], y), Math.max(R[3], y)];
     const mx = (R[1] - R[0]) * 0.18, my = (R[3] - R[2]) * 0.18;
-    part(host, "note").textContent = "領域 D を縦に切る線(赤)と横に切る線(緑)を動かして, 積分の範囲を確かめよう.";
+    part(host, "note").textContent = "領域 D を縦に切る線(赤)と横に切る線(緑)を動かして, 積分の範囲を確かめよう." + (g.G ? " 橙の点が重心." : "");
     const row = part(host, "row"), plot = new Plot(host, [Math.min(R[0], 0) - mx, R[1] + mx, Math.min(R[2], 0) - my, R[3] + my]), out = part(host, "out");
     let x0 = R[0] + 0.4 * (R[1] - R[0]), y0 = R[2] + 0.4 * (R[3] - R[2]);
     const span = d => {                                        // 線が領域を通る範囲
@@ -699,6 +699,45 @@ const KINDS = {
       const v = span("v"), h = span("h");
       if (v) { p.seg(x0, v[0], x0, v[1], COL.red, 3.5); p.dot(x0, v[0], COL.red); p.dot(x0, v[1], COL.red); }
       if (h) { p.seg(h[0], y0, h[1], y0, COL.green, 3.5); p.dot(h[0], y0, COL.green); p.dot(h[1], y0, COL.green); }
+      if (g.G) p.dot(g.G[0], g.G[1], COL.orange);
+    };
+    upd();
+  },
+  map(host, g) {
+    // (u, v) の長方形の網目を (x, y) 平面にうつす。1つのます目の面積と Δu Δv の比を見る
+    const fx = compile(g.fx, ["u", "v"]), fy = compile(g.fy, ["u", "v"]), [a, b] = g.u, [c, d] = g.v, [nu, nv] = g.names || ["u", "v"], N = 8;
+    const du = (b - a) / N, dv = (d - c) / N, R = [Infinity, -Infinity, Infinity, -Infinity], at = (u, v) => [fx(u, v), fy(u, v)];
+    for (let i = 0; i <= 64; i++) for (let j = 0; j <= 64; j++) { const [x, y] = at(a + (b - a) * i / 64, c + (d - c) * j / 64); R[0] = Math.min(R[0], x); R[1] = Math.max(R[1], x); R[2] = Math.min(R[2], y); R[3] = Math.max(R[3], y); }
+    const half = Math.max((R[1] - R[0]) * 0.6, (R[3] - R[2]) * 1.35), mx = (R[0] + R[1]) / 2, my = (R[2] + R[3]) / 2;
+    part(host, "note").textContent = `領域 D を ${nu}, ${nv} の値で分けた図. 橙のます目を動かして, 面積の比を調べよう.`;
+    const row = part(host, "row"), plot = new Plot(host, [mx - half, mx + half, my - half, my + half], { square: true }), out = part(host, "out");
+    let i = 4, j = 2;
+    const cell = () => {
+      const P = [], u = a + i * du, v = c + j * dv, M = 16;
+      for (let k = 0; k < M; k++) P.push(at(u + du * k / M, v));
+      for (let k = 0; k < M; k++) P.push(at(u + du, v + dv * k / M));
+      for (let k = 0; k < M; k++) P.push(at(u + du - du * k / M, v + dv));
+      for (let k = 0; k < M; k++) P.push(at(u, v + dv - dv * k / M));
+      return P;
+    };
+    const upd = () => {
+      const P = cell(), u = a + i * du, v = c + j * dv; let S = 0;
+      P.forEach(([x, y], k) => { const [X, Y] = P[(k + 1) % P.length]; S += x * Y - X * y; });
+      S = Math.abs(S) / 2;
+      out.textContent = `${nu}: ${num(u, 3)} から ${num(u + du, 3)}, ${nv}: ${num(v, 3)} から ${num(v + dv, 3)}　ます目の面積 ${num(S, 4)}　Δ${nu} Δ${nv} = ${num(du * dv, 4)}　比 ${num(S / (du * dv), 4)}`;
+      plot.render();
+    };
+    slider(row, { label: nu + " の番号", min: 1, max: N, step: 1, value: i + 1, show: v => v, on: v => { i = v - 1; upd(); } });
+    slider(row, { label: nv + " の番号", min: 1, max: N, step: 1, value: j + 1, show: v => v, on: v => { j = v - 1; upd(); } });
+    plot.draw = p => {
+      const k = p.cx; k.save(); k.beginPath(); cell().forEach(([x, y], m) => k[m ? "lineTo" : "moveTo"](p.X(x), p.Y(y))); k.closePath();
+      k.fillStyle = "rgba(224,123,0,.55)"; k.fill(); k.strokeStyle = COL.main; k.lineWidth = 1.5;
+      for (let m = 0; m <= N; m++) for (const s of [0, 1]) {
+        k.beginPath();
+        for (let t = 0; t <= 60; t++) { const [x, y] = s ? at(a + (b - a) * t / 60, c + m * dv) : at(a + m * du, c + (d - c) * t / 60); k[t ? "lineTo" : "moveTo"](p.X(x), p.Y(y)); }
+        k.stroke();
+      }
+      k.restore();
     };
     upd();
   },

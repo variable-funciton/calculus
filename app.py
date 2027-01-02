@@ -45,8 +45,8 @@ from common import is_phone  # noqa: E402
 try:
     from topics import (  # noqa: E402
         app_basic, app_various, appl_curve, appl_extrema, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
-        diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, double_basic, ex_appl1, ex_appl2, ex_chain,
-        ex_cont, ex_curve, ex_dbl1, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_ode1, ex_ode2, ex_part1, ex_part2, ex_series1, ex_trig,
+        diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, double_basic, double_change, ex_appl1, ex_appl2, ex_chain,
+        ex_cont, ex_curve, ex_dbl1, ex_dbl2, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_ode1, ex_ode2, ex_part1, ex_part2, ex_series1, ex_trig,
         int_basic, int_tech, ode_first, ode_second, ode_second_various, partial_basic, partial_extrema, partial_implicit, partial_total, references, series_basic, series_power)
 except ImportError:
     for name in [n for n in sys.modules if n.split(".")[0] in ("topics", "common")]:
@@ -259,11 +259,15 @@ CURRICULUM = {
                 ("演習(立体の体積)", ex_dbl1.tab_volume),
             ],
             "2 変数の変換と重積分": [
-                ("1. 極座標による2重積分", None),
-                ("2. 変数変換", None),
-                ("3. 広義積分", None),
-                ("4. 2重積分のいろいろな応用", None),
-                ("コラム 3重積分とその応用", None),
+                ("1. 極座標による2重積分", double_change.tab_polar),
+                ("演習(極座標による2重積分)", ex_dbl2.tab_polar),
+                ("2. 変数変換", double_change.tab_change),
+                ("演習(変数変換)", ex_dbl2.tab_change),
+                ("3. 広義積分", double_change.tab_improper),
+                ("演習(広義積分)", ex_dbl2.tab_improper),
+                ("4. 2重積分のいろいろな応用", double_change.tab_apply),
+                ("演習(2重積分のいろいろな応用)", ex_dbl2.tab_apply),
+                ("コラム 3重積分とその応用", double_change.tab_column),
             ],
         },
     },
