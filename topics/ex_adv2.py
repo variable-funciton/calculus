@@ -1,6 +1,6 @@
 """数学IIIA, IIIB, IV の発展の演習(問題集の発展問題や大学編入試験でよく扱われる考え方)。問題は自作で, 資料の問題は写していない
 
-REGISTRY_AV5 (IIIA 1章) 展開を利用する極限 / 高次の微分係数
+REGISTRY_AV5 (IIIA 1章) 展開を利用する極限 / 高次の微分係数 / (ex_mono から)1次の漸化式の極限, 漸化式の極限値, 数列の近づき方
 REGISTRY_AV6 (IIIA 4章) ベルヌーイの微分方程式 / u = x + kt のおきかえ / 積分を含む等式 / (ex_applied から)関数方程式
 REGISTRY_AV7 (IIIB 2章) 陰関数の最大・最小 / 積の形の条件つき最大値 / 同次式と偏導関数
 REGISTRY_AV8 (IV 3章)   u = x + y, v = y/(x + y) の変数変換 / 2次式の指数関数の広義積分 / 平面と放物面で囲まれた立体
@@ -11,6 +11,7 @@ from math import factorial, isqrt
 
 from topics.courses import IIIA, IIIB, IV
 from topics.ex_applied import EXTRA_ODE
+from topics.ex_mono import EXTRA_REC
 from topics.ex_core import ProblemType, Retry, lin_tex, render, tex_fr
 from topics.ex_dbl1 import num
 from topics.ex_invtrig import pi_tex
@@ -275,7 +276,7 @@ def g_cap(rng):
               dict(kind="region", a=p - w, b=p + w, lo=f"{q}-sqrt(Abs({R2}-(x-({p}))**2))", hi=f"{q}+sqrt(Abs({R2}-(x-({p}))**2))", f=f"{R2}-(x-({p}))**2-(y-({q}))**2"))
 
 
-REGISTRY_AV5 = [ProblemType("av_lims", "展開を利用する極限", LV, g_lims), ProblemType("av_nder", "高次の微分係数", LV, g_nder)]
+REGISTRY_AV5 = [ProblemType("av_lims", "展開を利用する極限", LV, g_lims), ProblemType("av_nder", "高次の微分係数", LV, g_nder)] + EXTRA_REC
 REGISTRY_AV6 = [ProblemType("av_bern", "ベルヌーイの微分方程式", LV, g_bern), ProblemType("av_lsub", "x + kt を1つの文字でおく", LV, g_lsub), ProblemType("av_inteq", "積分を含む等式", LV, g_inteq)] + EXTRA_ODE
 REGISTRY_AV7 = [ProblemType("av_impex", "陰関数で表された曲線の最も高い点", LV, g_impex), ProblemType("av_cobb", "積の形の条件つき最大値", LV, g_cobb), ProblemType("av_homo", "同次式と偏導関数", LV, g_homo)]
 REGISTRY_AV8 = [ProblemType("av_cone", "x + y と比による変数変換", LV, g_cone), ProblemType("av_gqf", "2次式の指数関数の広義積分", LV, g_gqf), ProblemType("av_cap", "平面と放物面で囲まれた立体", LV, g_cap)]

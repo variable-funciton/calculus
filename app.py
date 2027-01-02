@@ -44,10 +44,10 @@ from common import is_phone  # noqa: E402
 # 更新の直後は, 前の版のモジュールが残っていて ImportError になることがある. そのときは読み直して, 1回だけやり直す
 try:
     from topics import (  # noqa: E402
-        app_basic, app_various, appl_curve, appl_extrema, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
+        app_basic, app_various, appl_curve, appl_extrema, appl_ineq, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
         applied, diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, double_basic, double_change, ex_adv1, ex_adv2, ex_appl1, ex_appl2, ex_applied, ex_chain,
         ex_cont, ex_curve, ex_dbl1, ex_dbl2, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_ode1, ex_ode2, ex_part1, ex_part2, ex_phys, ex_series1, ex_sup_ode, ex_sup_series, ex_sup_two, ex_trig, fields,
-        int_basic, int_tech, ode_first, ode_second, ode_second_various, partial_basic, partial_extrema, partial_implicit, partial_total, phys_iia, phys_iiia, phys_iiib, phys_iv, references, series_basic, series_power,
+        int_basic, int_tech, ode_first, ode_second, ode_second_various, partial_basic, partial_extrema, partial_implicit, partial_total, phys_iia, phys_iiia, phys_iiib, phys_iv, references, seq_rec, series_basic, series_power,
         sup_double, sup_ode, sup_partial, sup_series)
 except ImportError:
     for name in [n for n in sys.modules if n.split(".")[0] in ("topics", "common")]:
@@ -122,6 +122,7 @@ CURRICULUM = {
                 ("演習(曲線の凹凸)", ex_curve.tab_cc),
                 ("3. いろいろな関数のグラフ", appl_curve.tab_graph),
                 ("3+. いろいろな関数のグラフの補足(斜めの漸近線)", appl_curve.tab_graph_extra),
+                ("3+. グラフの補足(方程式の解の個数と凸性)", appl_ineq.tab_ineq),
                 ("演習(いろいろな関数のグラフ)", ex_curve.tab_gr),
                 ("4. 媒介変数表示と微分法", appl_motion.tab_param),
                 ("演習(媒介変数表示と微分法)", ex_motion.tab_par),
@@ -204,6 +205,7 @@ CURRICULUM = {
                 ("3. 数列の極限", series_basic.tab_sequence),
                 ("演習(数列の極限)", ex_series1.tab_sequence),
                 ("補章 いろいろな数列の極限", sup_series.tab_seqlim),
+                ("3+. 数列の極限の補足(漸化式とグラフ)", seq_rec.tab_recurrence),
                 ("4. 級数", series_basic.tab_series),
                 ("演習(級数)", ex_series1.tab_series),
                 ("補章 いろいろな級数", sup_series.tab_series2),

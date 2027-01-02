@@ -467,6 +467,23 @@ const KINDS = {
     };
     upd();
   },
+  cobweb(host, g) {
+    const f = compile(g.e), [lo, hi] = g.x;
+    let a = g.a, n = g.n || 4;
+    part(host, "note").textContent = (g.note ? g.note + " " : "") + "項の数を増やして, 青い曲線 y = f(x) と灰色の直線 y = x の間を進む線(橙)を見よう. 赤い点の x 座標が最後の項.";
+    const row = part(host, "row"), plot = new Plot(host, [lo, hi, lo, hi]), out = part(host, "out");
+    const terms = () => { const T = [a]; while (T.length < n && Math.abs(T[T.length - 1]) < 1e6) T.push(f(T[T.length - 1])); return T; };
+    const upd = () => { const T = terms(); out.textContent = `第 ${T.length} 項: ${num(T[T.length - 1], 5)}`; plot.render(); };
+    slider(row, { label: "項の数", min: 1, max: 20, step: 1, value: n, show: v => v, on: v => { n = v; upd(); } });
+    slider(row, { label: "初項", min: g.r ? g.r[0] : lo, max: g.r ? g.r[1] : hi, step: 0.05, value: a, show: v => num(v, 2), on: v => { a = v; upd(); } });
+    plot.draw = p => {
+      p.seg(lo, lo, hi, hi, COL.gray, 1.5); p.curve(f);
+      const T = terms();
+      for (let i = 0; i + 1 < T.length; i++) { p.seg(T[i], i ? T[i] : 0, T[i], T[i + 1], COL.orange, 2); p.seg(T[i], T[i + 1], T[i + 1], T[i + 1], COL.orange, 2); }
+      p.dot(T[T.length - 1], T.length > 1 ? T[T.length - 1] : 0, COL.red);
+    };
+    a = g.a; upd();
+  },
   cpow(host, g) {
     const R = 1.3 * Math.max(1, g.r ** g.n, g.r), z = k => [g.r ** k * Math.cos(k * g.th), g.r ** k * Math.sin(k * g.th)];
     let n = 1;
@@ -637,7 +654,7 @@ const KINDS = {
     const f = compile(g.e, ["x", "y", "k"]), base = g.base && compile(g.base, ["x", "y"]);
     let k = g.k ? g.k.init : 0;
     part(host, "note").textContent = g.note;
-    const row = part(host, "row"), plot = new Plot(host, g.view, { square: true }), out = part(host, "out");
+    const row = part(host, "row"), plot = new Plot(host, g.view, { square: !g.free }), out = part(host, "out");
     const draw = (p, F, col, w) => {                             // 小さな正方形ごとに F = 0 の線分をかく
       const c = p.cx, [a, b, lo, hi] = p.v, nx = Math.min(160, Math.round(p.w / 4)), ny = Math.max(20, Math.round(nx * p.h / p.w)), V = [];
       for (let j = 0; j <= ny; j++) { V.push([]); for (let i = 0; i <= nx; i++) V[j].push(F(a + (b - a) * i / nx, lo + (hi - lo) * j / ny)); }
