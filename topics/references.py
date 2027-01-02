@@ -32,6 +32,22 @@ REFS = {
         dict(key="yamamoto1996", kind="book", authors="山本茂年, 小川徹夫, 阿部雄二, 荒木重蔵", title="大学入試 数学コメンタール", publisher="駿台文庫", year=1996, isbn="4-7961-1236-7",
              note="高校数学全体を扱う大学受験の参考書. 当時の教育課程の本である."),
     ],
+    "モノグラフシリーズ(テーマ別にくわしく学びたい人へ)": [
+        dict(key="ishihara1988", kind="book", authors="石原繁(矢野健太郎 監修)", title="モノグラフ 微分方程式 改訂版", publisher="科学新興新社", year=1988, isbn="978-4-89428-184-4",
+             note="いろいろな解き方と, 曲線の決定, 積分方程式, 現象への応用(数学IIIA 4章)."),
+        dict(key="takahashi1988", kind="book", authors="高橋正明(矢野健太郎 監修)", title="モノグラフ 微分 改訂版", publisher="科学新興新社", year=1988, isbn="4-89428-169-4",
+             note="極限, 連続, 平均値の定理, 方程式・不等式への応用(数学IIA 1章, 2章)."),
+        dict(key="takahashi1990", kind="book", authors="高橋正明(矢野健太郎 監修)", title="モノグラフ 積分", publisher="科学新興新社", year=1990, isbn="4-89428-170-8",
+             note="積分の計算, 級数の和や不等式との関係, 面積, 体積, 曲線の長さ(数学IIA 3章, 4章)."),
+        dict(key="miyagi1990", kind="book", authors="味八木徹(矢野健太郎 監修)", title="モノグラフ 微積分 整関数", publisher="科学新興新社", year=1990, isbn="4-89428-182-1",
+             note="多項式で表された関数の微分積分(数学IIA の復習)."),
+        dict(key="yamashita1989", kind="book", authors="山下正昭(矢野健太郎 監修)", title="モノグラフ 関数", publisher="科学新興新社", year=1989, isbn="4-89428-175-9",
+             note="いろいろな関数, 周期関数, 凸関数, 関数方程式(数学IIA 1章)."),
+        dict(key="kubo1989", kind="book", authors="久保季夫(矢野健太郎 監修)", title="モノグラフ 数列 3訂版", publisher="科学新興新社", year=1989, isbn="4-89428-167-8",
+             note="数列の和, 漸化式, 無限数列と級数(数学IIIA 1章)."),
+        dict(key="miyahara1988", kind="book", authors="宮原繁(矢野健太郎 監修)", title="モノグラフ 漸化式 4訂版", publisher="科学新興新社", year=1988, isbn="4-89428-168-6",
+             note="漸化式の型ごとの解き方, グラフと極限(数学IIIA 1章)."),
+    ],
     "物理の教科書(物理への応用)": [
         dict(key="shibata2010a", kind="book", authors="柴田洋一, 勝山智男 ほか", title="初歩から学ぶ基礎物理学 力学I", publisher="大日本図書", year=2010, isbn="978-4-477-02049-5",
              note="物体の運動, 力, 運動量, 力学的エネルギー, 円運動と単振動, 万有引力."),
@@ -165,7 +181,7 @@ def _song():
 
 def page():
     st.title("参考文献")
-    st.caption("教科書, 演習書, 物理の教科書, 応用の文献, 学科での応用の文献と, コラムで取り上げた話題の文献. 書誌は2027年1月に確認した.")
+    st.caption("教科書, 演習書, モノグラフシリーズ, 物理の教科書, 応用の文献, 学科での応用の文献と, コラムで取り上げた話題の文献. 書誌は2027年1月に確認した.")
     for name, refs in REFS.items():
         st.header(name)
         st.markdown("\n".join(f"- {line(r)}  \n  {r['note']}" for r in refs))
