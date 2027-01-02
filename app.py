@@ -45,7 +45,7 @@ from common import is_phone  # noqa: E402
 try:
     from topics import (  # noqa: E402
         app_basic, app_various, appl_curve, appl_extrema, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
-        diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, double_basic, double_change, ex_adv1, ex_adv2, ex_appl1, ex_appl2, ex_chain,
+        applied, diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, double_basic, double_change, ex_adv1, ex_adv2, ex_appl1, ex_appl2, ex_applied, ex_chain,
         ex_cont, ex_curve, ex_dbl1, ex_dbl2, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_ode1, ex_ode2, ex_part1, ex_part2, ex_phys, ex_series1, ex_sup_ode, ex_sup_series, ex_sup_two, ex_trig,
         int_basic, int_tech, ode_first, ode_second, ode_second_various, partial_basic, partial_extrema, partial_implicit, partial_total, phys_iia, phys_iiia, phys_iiib, phys_iv, references, series_basic, series_power,
         sup_double, sup_ode, sup_partial, sup_series)
@@ -110,6 +110,8 @@ CURRICULUM = {
                 ("5. 不定形の極限", appl_maxmin.tab_lhopital),
                 ("5+. 不定形の極限の補足(0の0乗など)", appl_maxmin.tab_lhopital_extra),
                 ("演習(不定形の極限)", ex_appl2.tab_lim),
+                ("応用 電気と熱の最大・最小", applied.tab_maxmin),
+                ("演習(応用: 電気と熱の最大・最小)", ex_applied.tab_maxmin),
             ],
             "2 いろいろな応用": [
                 ("1. 高次導関数", appl_curve.tab_higher),
@@ -180,6 +182,8 @@ CURRICULUM = {
                 ("物理への応用 力のする仕事と宇宙速度", phys_iia.tab_work),
                 ("物理への応用 気体のする仕事", phys_iia.tab_gas),
                 ("演習(物理への応用: 仕事)", ex_phys.tab_work),
+                ("応用 交流の実効値と帯電した棒", applied.tab_mean),
+                ("演習(応用: 交流の実効値と帯電した棒)", ex_applied.tab_mean),
                 ("演習(発展: 積分の応用)", ex_adv1.tab_area),
                 ("コラム ニュートンによるケプラーの3法則の証明", app_various.tab_column),
             ],
@@ -229,6 +233,8 @@ CURRICULUM = {
                 ("演習(補章: 1階微分方程式)", ex_sup_ode.tab_first),
                 ("物理への応用 空気抵抗と気圧", phys_iiia.tab_drag),
                 ("演習(物理への応用: 空気抵抗と気圧)", ex_phys.tab_drag),
+                ("応用 いろいろな現象のモデル", applied.tab_models),
+                ("演習(応用: いろいろな現象のモデル)", ex_applied.tab_models),
             ],
             "2 2階微分方程式": [
                 ("1. 微分方程式の解", ode_second.tab_solution),
@@ -248,6 +254,8 @@ CURRICULUM = {
                 ("演習(補章: 2階微分方程式)", ex_sup_ode.tab_second),
                 ("物理への応用 ばねの振動", phys_iiia.tab_spring),
                 ("演習(物理への応用: ばねの振動)", ex_phys.tab_spring),
+                ("応用 冷却用のフィンの温度", applied.tab_fin),
+                ("演習(応用: 冷却用のフィンの温度)", ex_applied.tab_fin),
                 ("演習(発展: 微分方程式)", ex_adv2.tab_ode),
                 ("コラム 微分方程式による現象の解析", ode_second_various.tab_column),
             ],
@@ -287,6 +295,8 @@ CURRICULUM = {
                 ("物理への応用 波動方程式と熱伝導方程式", phys_iiib.tab_pde),
                 ("物理への応用 実在の気体の状態方程式", phys_iiib.tab_vdw),
                 ("演習(物理への応用: 波・熱・気体)", ex_phys.tab_pde),
+                ("応用 温度・電位とラプラスの方程式", applied.tab_laplace),
+                ("演習(応用: 温度・電位とラプラスの方程式)", ex_applied.tab_laplace),
                 ("演習(発展: 偏微分)", ex_adv2.tab_part),
                 ("コラム 関数の不連続性", partial_implicit.tab_column),
             ],
@@ -318,6 +328,8 @@ CURRICULUM = {
                 ("物理への応用 慣性モーメント", phys_iv.tab_inertia),
                 ("物理への応用 気体分子の速さの分布", phys_iv.tab_maxwell),
                 ("演習(物理への応用: 慣性モーメントと気体分子)", ex_phys.tab_inertia),
+                ("応用 円管の流量と帯電した円板", applied.tab_pipe),
+                ("演習(応用: 円管の流量と帯電した円板)", ex_applied.tab_pipe),
                 ("演習(発展: 重積分)", ex_adv2.tab_dbl),
                 ("コラム 3重積分とその応用", double_change.tab_column),
             ],
