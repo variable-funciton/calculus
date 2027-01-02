@@ -478,6 +478,41 @@ const KINDS = {
     };
     upd();
   },
+  ode(host, g) {
+    const F = compile(g.e, ["t", "x"]), [a, b] = g.t, [lo, hi] = g.x, cut = a > 0 && a < 0.1 ? 0 : a;
+    let [t0, x0] = g.P;
+    part(host, "note").textContent = "赤い点を動かして, その点を通る解曲線を見よう. 灰色の短い線は, その点での傾き dx/dt を表す. 横軸は t, 縦軸は x.";
+    const row = part(host, "row"), plot = new Plot(host, [cut, b, lo, hi]), out = part(host, "out");
+    const solve = (T, X, end) => {                             // ルンゲ・クッタ法。図の外へ出るか, 傾きが急に変わったら止める
+      const n = 1500, h = (end - T) / n, P = [[T, X]], big = 25 * (hi - lo) / (b - cut);
+      for (let i = 0; i < n && h; i++) {
+        const k1 = F(T, X), k2 = F(T + h / 2, X + h / 2 * k1), k3 = F(T + h / 2, X + h / 2 * k2), k4 = F(T + h, X + h * k3), y = X + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4);
+        if (!Number.isFinite(y) || Math.abs(y - X) > (hi - lo) * 0.3 || y > hi + (hi - lo) || y < lo - (hi - lo)) break;
+        if (Math.abs(k1) > big && k1 * F(T + h, y) < 0) break;
+        T += h; X = y; P.push([T, X]);
+      }
+      return P;
+    };
+    const upd = () => { out.textContent = `点 (${num(t0, 2)}, ${num(x0, 2)}) での傾き dx/dt = ${num(F(t0, x0), 3)}`; plot.render(); };
+    const st = (b - cut) / 80, sx = (hi - lo) / 100;
+    slider(row, { label: "点の t", min: cut === a ? a : st, max: b, step: "any", value: t0, show: v => num(v, 2), on: v => { t0 = v; upd(); } });
+    slider(row, { label: "点の x", min: lo, max: hi, step: "any", value: x0, show: v => num(v, 2), on: v => { x0 = Math.abs(v) < sx / 2 ? 0 : v; upd(); } });
+    plot.draw = p => {
+      const [l, r, d, u] = p.v, nx = Math.max(10, Math.round(p.w / 32)), ny = Math.max(8, Math.round(p.h / 32));
+      for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+        const t = l + (r - l) * (i + 0.5) / nx, x = d + (u - d) * (j + 0.5) / ny, m = F(t, x);
+        if (!Number.isFinite(m)) continue;
+        const s = m * (p.h / (u - d)) / (p.w / (r - l)), q = 10 / Math.hypot(1, s) / p.w * (r - l);      // 画面の上で長さをそろえる
+        p.seg(t - q, x - q * m, t + q, x + q * m, "#b3bcc5", 1.5);
+      }
+      for (const end of [cut, b]) {
+        const P = solve(t0, x0, end);
+        for (let i = 3; i < P.length + 2; i += 3) { const A = P[i - 3], B = P[Math.min(i, P.length - 1)]; p.seg(...A, ...B, COL.main, 3); }
+      }
+      p.dot(t0, x0, COL.red);
+    };
+    upd();
+  },
   riemann(host, g) {
     const f = compile(g.e), { a, b } = g, N = [...new Set([1, 2, 3, 4, 6, 10, 20, 50, 100, g.n])].sort((p, q) => p - q);
     let n = g.n;

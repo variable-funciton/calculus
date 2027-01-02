@@ -46,8 +46,8 @@ try:
     from topics import (  # noqa: E402
         app_basic, app_various, appl_curve, appl_extrema, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
         diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, ex_appl1, ex_appl2, ex_chain,
-        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_series1, ex_trig,
-        int_basic, int_tech, series_basic, series_power)
+        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_ode1, ex_series1, ex_trig,
+        int_basic, int_tech, ode_first, series_basic, series_power)
 except ImportError:
     for name in [n for n in sys.modules if n.split(".")[0] in ("topics", "common")]:
         del sys.modules[name]
@@ -193,11 +193,16 @@ CURRICULUM = {
         },
         "4章 微分方程式": {
             "1 1階微分方程式": [
-                ("1. 微分方程式の意味", None),
-                ("2. 微分方程式の解", None),
-                ("3. 変数分離形", None),
-                ("4. 1階線形微分方程式", None),
-                ("5. 同次形", None),
+                ("1. 微分方程式の意味", ode_first.tab_meaning),
+                ("演習(微分方程式の意味)", ex_ode1.tab_meaning),
+                ("2. 微分方程式の解", ode_first.tab_solution),
+                ("演習(微分方程式の解)", ex_ode1.tab_solution),
+                ("3. 変数分離形", ode_first.tab_separable),
+                ("演習(変数分離形)", ex_ode1.tab_separable),
+                ("4. 1階線形微分方程式", ode_first.tab_linear),
+                ("演習(1階線形微分方程式)", ex_ode1.tab_linear),
+                ("5. 同次形", ode_first.tab_homogeneous),
+                ("演習(同次形)", ex_ode1.tab_homogeneous),
             ],
             "2 2階微分方程式": [
                 ("1. 微分方程式の解", None),
