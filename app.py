@@ -46,8 +46,8 @@ try:
     from topics import (  # noqa: E402
         app_basic, app_various, appl_curve, appl_extrema, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
         diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, ex_appl1, ex_appl2, ex_chain,
-        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_trig,
-        int_basic, int_tech)
+        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_series1, ex_trig,
+        int_basic, int_tech, series_basic, series_power)
 except ImportError:
     for name in [n for n in sys.modules if n.split(".")[0] in ("topics", "common")]:
         del sys.modules[name]
@@ -170,6 +170,42 @@ CURRICULUM = {
                 ("4. 変化率と積分", app_various.tab_rate),
                 ("演習(変化率と積分)", ex_intapp2.tab_rate),
                 ("コラム ニュートンによるケプラーの3法則の証明", app_various.tab_column),
+            ],
+        },
+    },
+    "数学IIIA": {
+        "1章 関数の展開": {
+            "1 関数の展開": [
+                ("1. 多項式による近似(1)", series_basic.tab_approx1),
+                ("演習(多項式による近似(1))", ex_series1.tab_approx1),
+                ("2. 多項式による近似(2)", series_basic.tab_approx2),
+                ("演習(多項式による近似(2))", ex_series1.tab_approx2),
+                ("3. 数列の極限", series_basic.tab_sequence),
+                ("演習(数列の極限)", ex_series1.tab_sequence),
+                ("4. 級数", series_basic.tab_series),
+                ("演習(級数)", ex_series1.tab_series),
+                ("5. べき級数とマクローリン展開", series_power.tab_power),
+                ("演習(べき級数とマクローリン展開)", ex_series1.tab_power),
+                ("6. オイラーの公式", series_power.tab_euler),
+                ("演習(オイラーの公式)", ex_series1.tab_euler),
+                ("コラム べき級数", series_power.tab_column),
+            ],
+        },
+        "4章 微分方程式": {
+            "1 1階微分方程式": [
+                ("1. 微分方程式の意味", None),
+                ("2. 微分方程式の解", None),
+                ("3. 変数分離形", None),
+                ("4. 1階線形微分方程式", None),
+                ("5. 同次形", None),
+            ],
+            "2 2階微分方程式": [
+                ("1. 微分方程式の解", None),
+                ("2. 線形微分方程式", None),
+                ("3. 定数係数斉次線形微分方程式", None),
+                ("4. 定数係数非斉次線形微分方程式", None),
+                ("5. いろいろな線形微分方程式", None),
+                ("コラム 微分方程式による現象の解析", None),
             ],
         },
     },
