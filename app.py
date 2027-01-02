@@ -46,8 +46,8 @@ try:
     from topics import (  # noqa: E402
         app_basic, app_various, appl_curve, appl_extrema, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
         diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, ex_appl1, ex_appl2, ex_chain,
-        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_ode1, ex_series1, ex_trig,
-        int_basic, int_tech, ode_first, series_basic, series_power)
+        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_ode1, ex_ode2, ex_series1, ex_trig,
+        int_basic, int_tech, ode_first, ode_second, ode_second_various, series_basic, series_power)
 except ImportError:
     for name in [n for n in sys.modules if n.split(".")[0] in ("topics", "common")]:
         del sys.modules[name]
@@ -205,12 +205,17 @@ CURRICULUM = {
                 ("演習(同次形)", ex_ode1.tab_homogeneous),
             ],
             "2 2階微分方程式": [
-                ("1. 微分方程式の解", None),
-                ("2. 線形微分方程式", None),
-                ("3. 定数係数斉次線形微分方程式", None),
-                ("4. 定数係数非斉次線形微分方程式", None),
-                ("5. いろいろな線形微分方程式", None),
-                ("コラム 微分方程式による現象の解析", None),
+                ("1. 微分方程式の解", ode_second.tab_solution),
+                ("演習(2階微分方程式の解)", ex_ode2.tab_solution),
+                ("2. 線形微分方程式", ode_second.tab_linear2),
+                ("演習(線形微分方程式)", ex_ode2.tab_linear2),
+                ("3. 定数係数斉次線形微分方程式", ode_second.tab_const),
+                ("演習(定数係数斉次線形微分方程式)", ex_ode2.tab_const),
+                ("4. 定数係数非斉次線形微分方程式", ode_second_various.tab_nonhom),
+                ("演習(定数係数非斉次線形微分方程式)", ex_ode2.tab_nonhom),
+                ("5. いろいろな線形微分方程式", ode_second_various.tab_various),
+                ("演習(いろいろな線形微分方程式)", ex_ode2.tab_various),
+                ("コラム 微分方程式による現象の解析", ode_second_various.tab_column),
             ],
         },
     },

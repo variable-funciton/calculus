@@ -243,7 +243,7 @@ const KINDS = {
     const upd = () => {
       const f = fs[k];
       out.textContent = g.overlay ? `青(太線, もとの式): ${num(fs[0](t))}　橙(破線, 正解の式): ${num(fs[1](t))}`
-        : g.sym ? `f(${num(t, 2)}) = ${num(f(t))}　f(${num(-t, 2)}) = ${num(f(-t))}` : `x = ${num(t, 2)} のとき ${num(f(t))}`;
+        : g.sym ? `f(${num(t, 2)}) = ${num(f(t))}　f(${num(-t, 2)}) = ${num(f(-t))}` : `${g.var || "x"} = ${num(t, 2)} のとき ${num(f(t))}`;
       plot.render();
     };
     const [lo, hi] = g.dom || (g.sym ? [0, g.x[1]] : g.x);
@@ -509,6 +509,44 @@ const KINDS = {
         const P = solve(t0, x0, end);
         for (let i = 3; i < P.length + 2; i += 3) { const A = P[i - 3], B = P[Math.min(i, P.length - 1)]; p.seg(...A, ...B, COL.main, 3); }
       }
+      p.dot(t0, x0, COL.red);
+    };
+    upd();
+  },
+  ode2(host, g) {
+    const fx = compile(g.fx, ["t", "x", "y"]), fy = compile(g.fy, ["t", "x", "y"]), [a, b] = g.t, [lo, hi] = g.x, [t0] = g.P;
+    let [, x0, y0] = g.P;
+    part(host, "note").textContent = (g.sys ? "t = 0 での x, y の値を変えて, 解 x (青), y (橙)のグラフを見よう." : `t = ${num(t0, 3)} での x の値と傾き dx/dt を変えて, 解のグラフを見よう.`) + " 横軸は t.";
+    const row = part(host, "row"), plot = new Plot(host, [a, b, lo, hi]), out = part(host, "out");
+    const solve = end => {                                     // ルンゲ・クッタ法
+      const n = 2000, h = (end - t0) / n, P = [[t0, x0, y0]], M = 20 * (hi - lo);
+      let T = t0, X = x0, Y = y0;
+      for (let i = 0; i < n && h; i++) {
+        const k1 = fx(T, X, Y), l1 = fy(T, X, Y), q = h / 2;
+        const k2 = fx(T + q, X + q * k1, Y + q * l1), l2 = fy(T + q, X + q * k1, Y + q * l1), k3 = fx(T + q, X + q * k2, Y + q * l2), l3 = fy(T + q, X + q * k2, Y + q * l2);
+        const k4 = fx(T + h, X + h * k3, Y + h * l3), l4 = fy(T + h, X + h * k3, Y + h * l3);
+        X += h / 6 * (k1 + 2 * k2 + 2 * k3 + k4); Y += h / 6 * (l1 + 2 * l2 + 2 * l3 + l4); T += h;
+        if (!Number.isFinite(X) || !Number.isFinite(Y) || Math.abs(X) > M) break;
+        P.push([T, X, Y]);
+      }
+      return P;
+    };
+    const upd = () => { out.textContent = g.sys ? `x(0) = ${num(x0, 2)}, y(0) = ${num(y0, 2)}` : `t = ${num(t0, 3)} のとき x = ${num(x0, 2)}, dx/dt = ${num(y0, 2)}`; plot.render(); };
+    const w = Math.max(6, Math.ceil(Math.abs(y0)) + 2), near = v => Math.abs(v) < 0.04 ? 0 : v;
+    slider(row, { label: g.sys ? "x(0)" : "x の値", min: lo, max: hi, step: "any", value: x0, show: v => num(v, 2), on: v => { x0 = near(v); upd(); } });
+    slider(row, { label: g.sys ? "y(0)" : "傾き", min: -w, max: w, step: "any", value: y0, show: v => num(v, 2), on: v => { y0 = near(v); upd(); } });
+    plot.draw = p => {
+      for (const end of [a, b]) {
+        const P = solve(end);
+        for (let i = 4; i < P.length + 3; i += 4) {
+          const A = P[i - 4], B = P[Math.min(i, P.length - 1)];
+          p.seg(A[0], A[1], B[0], B[1], COL.main, 3);
+          if (g.sys) p.seg(A[0], A[2], B[0], B[2], COL.orange, 3);
+        }
+      }
+      const d = (b - a) / 14;
+      if (g.sys) p.dot(t0, y0, COL.orange); else p.seg(t0 - d, x0 - d * y0, t0 + d, x0 + d * y0, COL.orange, 2);
+      for (const [T, X] of g.goal || []) p.dot(T, X, COL.green);
       p.dot(t0, x0, COL.red);
     };
     upd();
