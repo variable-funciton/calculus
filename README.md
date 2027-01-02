@@ -121,7 +121,7 @@ streamlit run app.py
 
 ### 参考文献
 
-`topics/references.py`. 教科書, 演習書, 物理の教科書と, コラムの話題ごとの文献. 文献は `REFS` に足す.
+`topics/references.py`. 教科書, 演習書, 物理の教科書, 応用の文献と, コラムの話題ごとの文献. 文献は `REFS` に足す.
 
 ## 演習の内容
 
