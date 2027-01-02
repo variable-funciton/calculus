@@ -2,7 +2,7 @@
 
 REGISTRY_AV1 (1章) 漸近線の決定 / 簡単な導関数になる逆三角関数 / 連続性と微分可能性
 REGISTRY_AV2 (2章) 極限値をもつ条件 / 媒介変数と第2次導関数 / 接線の本数
-REGISTRY_AV3 (3章) 定積分の漸化式 / 区分求積法 / tan(x/2) = t の置換 / 定積分で表された関数
+REGISTRY_AV3 (3章) 定積分の漸化式 / 区分求積法 / tan(x/2) = t の置換 / 定積分で表された関数 / (ex_applied から)対称性を使う定積分, 逆関数の定積分
 REGISTRY_AV4 (4章) y 軸のまわりの回転体 / 面積を2等分する直線 / 広義積分と漸化式
 Choice.value は検算用の式。meta は検算用。graph は worksheet.py。
 """
@@ -10,6 +10,7 @@ from fractions import Fraction
 from math import factorial
 
 from topics.courses import IIA
+from topics.ex_applied import EXTRA_INT
 from topics.ex_core import ProblemType, Retry, lin_tex, render, tex_fr
 from topics.ex_dbl1 import num
 from topics.ex_invtrig import pi_tex
@@ -317,7 +318,7 @@ def g_gam(rng):
 
 REGISTRY_AV1 = [ProblemType("av_asym", "漸近線の決定", LV, g_asym), ProblemType("av_simp", "簡単な形になる導関数", LV, g_simp), ProblemType("av_diff", "連続性と微分可能性", LV, g_diffb)]
 REGISTRY_AV2 = [ProblemType("av_coef", "極限値をもつ条件", LV, g_coef), ProblemType("av_par2", "媒介変数と第2次導関数", LV, g_par2), ProblemType("av_ntan", "接線の本数", LV, g_ntan)]
-REGISTRY_AV3 = [ProblemType("av_rec", "定積分の漸化式", LV, g_rec), ProblemType("av_quad", "区分求積法", LV, g_quad), ProblemType("av_half", "tan(x/2) = t の置換", LV, g_half), ProblemType("av_dint", "定積分で表された関数", LV, g_lim)]
+REGISTRY_AV3 = [ProblemType("av_rec", "定積分の漸化式", LV, g_rec), ProblemType("av_quad", "区分求積法", LV, g_quad), ProblemType("av_half", "tan(x/2) = t の置換", LV, g_half), ProblemType("av_dint", "定積分で表された関数", LV, g_lim)] + EXTRA_INT
 REGISTRY_AV4 = [ProblemType("av_yrev", "y 軸のまわりの回転体", LV, g_yrev), ProblemType("av_cut", "面積を分ける直線", LV, g_half2), ProblemType("av_gam", "広義積分と漸化式", LV, g_gam)]
 
 
