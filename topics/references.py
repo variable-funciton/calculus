@@ -1,6 +1,6 @@
 """参考文献: 教科書と, コラムの話題ごとの文献リスト(要点のまとめと BibTeX つき)
 
-書誌は 2027年1月に, 国立国会図書館サーチ, 論文の本文とその文献表, 公式サイトで確認した. 確認できない項目(ISBN など)は書かない.
+書誌は 2027年1月に, 国立国会図書館サーチ, 論文の本文とその文献表, 本の奥付, 公式サイトで確認した. 確認できない項目(ISBN など)は書かない.
 文献を足すときは REFS に dict を足す. 要点(summary)は, 本文を読んだ文献だけに, 自分の言葉で書く.
 """
 import streamlit as st
@@ -11,6 +11,22 @@ REFS = {
              note="数学IIA の教科書. 微分法, 微分の応用, 積分法, 積分の応用."),
         dict(key="takato2022", kind="book", authors="高遠節夫 ほか", title="新微分積分II 改訂版", publisher="大日本図書", year=2022,
              note="数学IIIA, IIIB, IV の教科書. 関数の展開, 偏微分, 重積分, 微分方程式."),
+    ],
+    "演習書(もっと練習したい人へ)": [
+        dict(key="takato2021ex", kind="book", authors="高遠節夫 ほか", title="新微分積分I問題集 改訂版", publisher="大日本図書", year=2021, isbn="978-4-477-03344-0",
+             note="教科書Iに対応する問題集."),
+        dict(key="okamoto2020", kind="book", authors="岡本和夫 監修", title="新版数学シリーズ 新版微分積分II 演習 改訂版", publisher="実教出版", year=2020, isbn="978-4-407-34945-0",
+             note="1変数・2変数の微分積分と微分方程式の演習書."),
+        dict(key="tashiro2001a", kind="book", authors="田代嘉宏 編", title="新編 高専の数学2 問題集(第2版)", publisher="森北出版", year=2001, isbn="978-4-627-04852-2",
+             note="数列, 微分法, 積分法など. 各節の後半に大学編入試験の問題を含む."),
+        dict(key="tashiro2001b", kind="book", authors="田代嘉宏 編", title="新編 高専の数学3 問題集(第2版)", publisher="森北出版", year=2001, isbn="4-627-04862-9",
+             note="いろいろな関数の微分積分, 偏微分と重積分, 微分方程式など. 各節の後半に大学編入試験の問題を含む."),
+        dict(key="usui2015", kind="book", authors="碓氷久, 齋藤純一, 篠原知子, 西浦孝治, 野澤武司, 前田善文", title="大学編入のための数学問題集", publisher="大日本図書", year=2015, isbn="978-4-477-02717-3",
+             note="大学編入試験の問題を分野別に集めた問題集."),
+        dict(key="egawa2005", kind="book", authors="江川博康", title="弱点克服 大学生の微積分", publisher="東京図書", year=2005, isbn="978-4-489-00719-4",
+             note="大学で学ぶ微分積分の100題を, 見開き2ページずつで解説する."),
+        dict(key="yano1957", kind="book", authors="矢野健太郎", title="大学演習 微分方程式", publisher="裳華房", year=1957,
+             note="常微分方程式と偏微分方程式の演習書."),
     ],
     "タコマ橋の落下(数学IIIA 4章 コラム)": [
         dict(key="song2022", kind="article", authors="D. Song, W. Kim, O.-K. Kwon, H. Choi",
@@ -84,7 +100,7 @@ def _song():
 
 def page():
     st.title("参考文献")
-    st.caption("教科書と, コラムで取り上げた話題の文献. 書誌は2027年1月に確認した.")
+    st.caption("教科書, 演習書と, コラムで取り上げた話題の文献. 書誌は2027年1月に確認した.")
     for name, refs in REFS.items():
         st.header(name)
         st.markdown("\n".join(f"- {line(r)}  \n  {r['note']}" for r in refs))

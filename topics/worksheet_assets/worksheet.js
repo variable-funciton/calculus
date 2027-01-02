@@ -196,9 +196,9 @@ function part(host, cls) { const d = document.createElement("div"); d.className 
 
 const KINDS = {
   near(host, g) {
-    const f = compile(g.e), H = [1, 0.5, 0.2, 0.1, 0.05, 0.01, 0.001].filter(v => v <= (g.w || 4) / 2);   // 図に入る距離だけ
+    const f = compile(g.e), H = [1, 0.5, 0.2, 0.1, 0.05, 0.01, 0.001].filter(v => v <= (g.w || 4) / 2 && v >= (g.eps || 0));   // 図に入る距離だけ
     let h = H[0];
-    const lim = s => f(g.a + s * 1e-5);
+    const lim = s => f(g.a + s * (g.eps || 1e-5));
     const R = g.w || 4, view = [g.a - R, g.a + R, ...autoY([f], g.a - R / 2, g.a + R / 2, [lim(1), lim(-1)])];
     const row = part(host, "row"), plot = new Plot(host, view, { pi: g.pi }), out = part(host, "out");
     const upd = () => {
@@ -208,7 +208,7 @@ const KINDS = {
     };
     slider(row, { label: `${num(g.a)} からの距離`, min: 0, max: H.length - 1, step: 1, value: 0, show: i => H[i], on: i => { h = H[i]; upd(); } });
     plot.draw = p => {
-      p.curve(x => Math.abs(x - g.a) < 1e-9 ? NaN : f(x));
+      p.curve(x => Math.abs(x - g.a) < 1e-9 ? NaN : Math.abs(x - g.a) < (g.eps || 0) ? lim(1) : f(x));
       for (const s of [-1, 1]) p.dot(g.a, lim(s), COL.main, true);
       if (g.side !== 1) p.dot(g.a - h, f(g.a - h), COL.green);
       if (g.side !== -1) p.dot(g.a + h, f(g.a + h), COL.red);
