@@ -36,6 +36,18 @@ REFS = {
         dict(key="shibata2010c", kind="book", authors="柴田洋一, 勝山智男 ほか", title="初歩から学ぶ基礎物理学 熱・波動", publisher="大日本図書", year=2010, isbn="978-4-477-02051-8",
              note="気体の状態変化, マクスウェル分布, ファンデルワールスの状態方程式, 熱伝導方程式, 波動方程式."),
     ],
+    "応用の文献(もっと知りたい人へ)": [
+        dict(key="burghes1990", kind="book", authors="D. バージェス, M. ボリー(垣田高夫, 大町比佐栄 訳)", title="微分方程式で数学モデルを作ろう", publisher="日本評論社", year=1990, isbn="4-535-78173-7",
+             note="現象を微分方程式で表す方法の入門書. 成長と減衰, 変数分離形, 線形の1階・2階微分方程式, 微分方程式系(数学IIIA 4章)."),
+        dict(key="ishikawa2022", kind="book", authors="石川裕", title="弱点克服 大学生の初等力学 改訂版", publisher="東京図書", year=2022, isbn="978-4-489-02376-7",
+             note="力学の問題集(数学IIA, IIIA, IV の「物理への応用」)."),
+        dict(key="hikihara2016", kind="book", authors="引原俊哉(鈴木久男 監修)", title="演習しよう 物理数学", publisher="数理工学社", year=2016, isbn="978-4-86481-037-1",
+             note="微分方程式, ベクトル解析, ガンマ関数・ベータ関数などの演習書. 大学院入試の問題も含む(数学IIIA 4章, 数学IV 3章の発展)."),
+        dict(key="mafune2017", kind="book", authors="真船文隆, 廣川淳", title="反応速度論(物理化学入門シリーズ)", publisher="裳華房", year=2017, isbn="978-4-7853-3420-8",
+             note="化学反応の速さを微分方程式で扱う教科書(数学IIIA 4章1節)."),
+        dict(key="oiwa1979", kind="book", authors="大岩正芳", title="化学者のための数学十講", publisher="化学同人", year=1979,
+             note="化学で使う数学の本."),
+    ],
     "タコマ橋の落下(数学IIIA 4章 コラム)": [
         dict(key="song2022", kind="article", authors="D. Song, W. Kim, O.-K. Kwon, H. Choi",
              title="Vertical and torsional vibrations before the collapse of the Tacoma Narrows Bridge in 1940",
@@ -108,7 +120,7 @@ def _song():
 
 def page():
     st.title("参考文献")
-    st.caption("教科書, 演習書, 物理の教科書と, コラムで取り上げた話題の文献. 書誌は2027年1月に確認した.")
+    st.caption("教科書, 演習書, 物理の教科書, 応用の文献と, コラムで取り上げた話題の文献. 書誌は2027年1月に確認した.")
     for name, refs in REFS.items():
         st.header(name)
         st.markdown("\n".join(f"- {line(r)}  \n  {r['note']}" for r in refs))
