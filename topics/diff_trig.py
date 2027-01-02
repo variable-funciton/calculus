@@ -64,6 +64,38 @@ def _limits():
 \end{aligned}""")
 
 
+def _sinc():
+    st.subheader("$y=\\dfrac{\\sin x}{x}$ のグラフ")
+    st.markdown("「基本になる極限」を, 関数 $y=\\dfrac{\\sin x}{x}$ のグラフで見よう. $x=0$ では分母が $0$ になるので, この関数は $x=0$ で定義されない. しかし, $x\\to 0$ のとき $1$ に近づくので, グラフは点 $(0,\\ 1)$ だけがぬけた曲線になる.")
+    a = st.slider("$a$ ($y=\\dfrac{\\sin ax}{x}$)", 0.5, 4.0, 1.0, 0.5, key="sinc_a")
+    c1, c2 = st.columns(2)
+    with c1:
+        t = st.slider("$x$", -10.0, 10.0, 2.0, 0.1, key="sinc_t")
+    with c2:
+        env = st.checkbox("$y=\\pm\\dfrac{1}{x}$ もかく", value=True, key="sinc_env")
+    x = np.linspace(-15, 15, 2000)                            # 点の数が偶数なので x = 0 は入らない
+    fig = go.Figure()
+    if env:
+        for i, (lo, hi) in enumerate([(-15, -0.1), (0.1, 15)]):
+            u = np.linspace(lo, hi, 400)
+            for j, s in enumerate((1, -1)):
+                fig.add_trace(go.Scatter(x=u, y=s / u, mode="lines", line=dict(color=GRAY, width=1.2, dash="dash"), name="±1/x", showlegend=i + j == 0))
+    fig.add_trace(go.Scatter(x=x, y=np.sin(a * x) / x, mode="lines", line=dict(color=C1, width=3), name="sin ax / x", showlegend=True))
+    fig.add_trace(go.Scatter(x=[0], y=[a], mode="markers", marker=dict(color="white", size=10, line=dict(color=C1, width=2)), name="ぬけている点", showlegend=True))
+    if abs(t) > 1e-9:
+        fig.add_trace(go.Scatter(x=[t], y=[float(np.sin(a * t) / t)], mode="markers", marker=dict(color=C2, size=10), name="x の位置", showlegend=True))
+    layout(fig, height=400, xlab="x", ylab="y", xrange=(-15, 15), yrange=(-1.2, max(1.3, a * 1.15)))
+    show(fig, key="sinc_fig")
+    n = "" if a == 1 else f"{a:g}"
+    st.markdown(f"$x={t + 0.0:.1f}$ のとき " + (f"$\\dfrac{{\\sin {n}x}}{{x}}={float(np.sin(a * t) / t) + 0.0:.5f}$." if abs(t) > 1e-9 else "この関数の値はない.") + f" $\\displaystyle\\lim_{{x\\to 0}}\\dfrac{{\\sin {n}x}}{{x}}={a:g}$.")
+    st.markdown("**グラフからわかること** ($a=1$ のとき)\n\n"
+                "- $\\dfrac{\\sin(-x)}{-x}=\\dfrac{\\sin x}{x}$ なので**偶関数**で, グラフは $y$ 軸について対称である.\n"
+                "- $x$ 軸と交わるのは, $\\sin x=0$ で $x\\neq 0$ のところ, すなわち $x=\\pm\\pi,\\ \\pm 2\\pi,\\ \\cdots$ である.\n"
+                "- $-1\\leqq\\sin x\\leqq 1$ なので, $x>0$ では $-\\dfrac1x\\leqq\\dfrac{\\sin x}{x}\\leqq\\dfrac1x$. 2つの曲線 $y=\\pm\\dfrac1x$ の間で振動しながら小さくなり, はさみうちの原理から $\\displaystyle\\lim_{x\\to\\infty}\\dfrac{\\sin x}{x}=0$ となる.")
+    st.warning("$x\\to 0$ の極限は $1$, $x\\to\\infty$ の極限は $0$ である. 同じ式でも, $x$ を何に近づけるかで極限値が変わる.")
+    st.info("$x=0$ での値を $1$ と決めて, すべての実数で定義した関数を **sinc 関数**(シンク関数)という. 信号処理では, $\\dfrac{\\sin\\pi x}{\\pi x}$ を sinc 関数ということも多い. このとき, $x$ 軸との交点は $x=\\pm 1,\\ \\pm 2,\\ \\cdots$ になる.")
+
+
 def _formulas():
     st.subheader("三角関数の導関数")
     st.latex(r"""\begin{aligned}
@@ -92,6 +124,7 @@ def _formulas():
     st.markdown("**例**\n\n"
                 "- $(x\\sin x)'=1\\cdot\\sin x+x\\cos x=\\sin x+x\\cos x$\n"
                 "- $\\left(\\dfrac{1}{\\cos x}\\right)'=-\\dfrac{-\\sin x}{\\cos^2x}=\\dfrac{\\sin x}{\\cos^2x}$\n"
+                "- $\\left(\\dfrac{\\sin x}{x}\\right)'=\\dfrac{x\\cos x-\\sin x}{x^2}$ $(x\\neq 0)$\n"
                 "- $\\{f(ax+b)\\}'=a\\,f'(ax+b)$ より $\\{\\sin(3x+1)\\}'=3\\cos(3x+1)$, $\\quad(\\cos 2x)'=-2\\sin 2x$")
 
 
@@ -101,7 +134,8 @@ def _practice():
         "**問1** 次の極限値を求めよ. (1) $\\displaystyle\\lim_{x\\to 0}\\dfrac{\\sin 3x}{x}$　"
         "(2) $\\displaystyle\\lim_{x\\to 0}\\dfrac{\\tan 2x}{\\sin 5x}$　(3) $\\displaystyle\\lim_{x\\to 0}\\dfrac{1-\\cos 2x}{x^2}$\n\n"
         "**問2** 次の関数を微分せよ. (1) $y=3\\sin x-2\\cos x$　(2) $y=x^2\\sin x$　(3) $y=\\dfrac{\\cos x}{1+\\sin x}$　(4) $y=\\tan 4x$\n\n"
-        "**問3** $y=\\sin x\\cos x$ を微分し, 2倍角の公式を使って簡単にせよ.")
+        "**問3** $y=\\sin x\\cos x$ を微分し, 2倍角の公式を使って簡単にせよ.\n\n"
+        "**問4** 関数 $y=\\dfrac{\\sin 2x}{x}$ $(x\\neq 0)$ について, 次の問いに答えよ. (1) $x\\to 0$ のときの極限値を求めよ.　(2) グラフと $x$ 軸の交点のうち, $x>0$ で最も原点に近い点の $x$ 座標を求めよ.　(3) 導関数を求めよ.")
     if answer("pr_tg"):
         st.markdown(
             "**答1** (1) $3\\cdot\\dfrac{\\sin 3x}{3x}\\to 3$. "
@@ -109,11 +143,13 @@ def _practice():
             "(3) $1-\\cos 2x=2\\sin^2x$ なので $2\\left(\\dfrac{\\sin x}{x}\\right)^2\\to 2$.\n\n"
             "**答2** (1) $y'=3\\cos x+2\\sin x$. (2) $y'=2x\\sin x+x^2\\cos x$. "
             "(3) $y'=\\dfrac{-\\sin x(1+\\sin x)-\\cos^2x}{(1+\\sin x)^2}=\\dfrac{-(1+\\sin x)}{(1+\\sin x)^2}=-\\dfrac{1}{1+\\sin x}$. (4) $y'=\\dfrac{4}{\\cos^2 4x}$.\n\n"
-            "**答3** $y'=\\cos^2x-\\sin^2x=\\cos 2x$.")
+            "**答3** $y'=\\cos^2x-\\sin^2x=\\cos 2x$.\n\n"
+            "**答4** (1) $2\\cdot\\dfrac{\\sin 2x}{2x}\\to 2$. (2) $\\sin 2x=0$ より $2x=\\pi$, $x=\\dfrac{\\pi}{2}$. (3) $y'=\\dfrac{2x\\cos 2x-\\sin 2x}{x^2}$.")
 
 
 def tab_trig():
     _key_limit()
+    _sinc()
     _limits()
     _formulas()
     trace(FUNCS, "tg", "$\\sin x$ の接線の傾きをたどると, $\\cos x$ のグラフが現れる. $\\cos x$, $\\tan x$ でも確かめよう.", pi=True)
