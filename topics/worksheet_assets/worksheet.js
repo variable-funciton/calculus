@@ -551,6 +551,85 @@ const KINDS = {
     };
     upd();
   },
+  surf(host, g) {
+    const f = compile(g.e, ["x", "y"]), [a, b] = g.x, [c, d] = g.y, [lo, hi] = g.z, [lx, ly] = g.names || ["x", "y"], N = 32;
+    let [px, py] = g.P, rot = 0.55, tilt = 0.6;
+    part(host, "note").textContent = "図をなぞると回転する. 点を動かして" + (g.plane ? ", 接平面(橙)の傾きを調べよう." : ", 切り口の曲線(赤, 緑)と接線の傾きを調べよう.");
+    const row = part(host, "row"), cv = document.createElement("canvas");
+    cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "曲面"); host.append(cv);
+    const out = part(host, "out"), ctx = cv.getContext("2d");
+    const ok = (x, y) => { const z = f(x, y); return z >= lo && z <= hi ? z : NaN; };
+    const h = 1e-4, fx = (x, y) => (f(x + h, y) - f(x - h, y)) / (2 * h), fy = (x, y) => (f(x, y + h) - f(x, y - h)) / (2 * h);
+    let W = 1, H = 1;
+    const proj = (x, y, z) => {
+      const X = (x - (a + b) / 2) / (b - a), Y = (y - (c + d) / 2) / (d - c), Z = (z - (lo + hi) / 2) / (hi - lo) * 0.85;
+      const u = X * Math.cos(rot) - Y * Math.sin(rot), v = -(X * Math.sin(rot) + Y * Math.cos(rot)), s = Math.min(W * 0.66, H * 0.7);   // v: 手前への距離
+      return [W / 2 + u * s, H / 2 + (v * Math.sin(tilt) * 0.9 - Z * Math.cos(tilt)) * s, v * Math.cos(tilt) + Z * Math.sin(tilt)];
+    };
+    const path = (P, col, w, dash = []) => {
+      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.beginPath();
+      let on = false;
+      for (const q of P) { if (!q.every(Number.isFinite)) { on = false; continue; } const [X, Y] = proj(...q); ctx[on ? "lineTo" : "moveTo"](X, Y); on = true; }
+      ctx.stroke(); ctx.restore();
+    };
+    const render = () => {
+      const r = cv.getBoundingClientRect(), k = window.devicePixelRatio || 1;
+      if (!r.width) return;
+      W = r.width; H = r.height; cv.width = Math.round(W * k); cv.height = Math.round(H * k); ctx.setTransform(k, 0, 0, k, 0, 0);
+      // 床と軸
+      path([[a, c, lo], [b, c, lo], [b, d, lo], [a, d, lo], [a, c, lo]], "#c4ccd4", 1);
+      for (const [x, y] of [[a, c], [b, c], [b, d], [a, d]]) path([[x, y, lo], [x, y, hi]], "#e1e6eb", 1);
+      // 曲面の小さな四角形を, 奥から順にぬる
+      const Q = [], at = (i, j) => { const x = a + (b - a) * i / N, y = c + (d - c) * j / N; return [x, y, f(x, y)]; };
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const V = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
+        if (!V.every(v => Number.isFinite(v[2])) || !V.some(v => v[2] >= lo && v[2] <= hi)) continue;
+        for (const v of V) v[2] = Math.max(lo, Math.min(hi, v[2]));
+        const S = V.map(v => proj(...v)), m = (V.reduce((p, v) => p + v[2], 0) / 4 - lo) / (hi - lo);
+        Q.push([S.reduce((p, v) => p + v[2], 0), S, m]);
+      }
+      Q.sort((p, q) => p[0] - q[0]);
+      for (const [, S, m] of Q) {
+        ctx.beginPath(); S.forEach(([X, Y], i) => ctx[i ? "lineTo" : "moveTo"](X, Y)); ctx.closePath();
+        ctx.fillStyle = `hsla(207, 60%, ${88 - 42 * m}%, .88)`; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.65)"; ctx.lineWidth = 0.7; ctx.stroke();
+      }
+      const z = f(px, py), p = fx(px, py), q = fy(px, py), L = (b - a) * 0.28, M = (d - c) * 0.28, line = [];
+      for (let i = 0; i <= 80; i++) line.push(a + (b - a) * i / 80);
+      path(line.map(x => [x, py, ok(x, py)]), COL.red, 2.5); path(line.map((_, i) => { const y = c + (d - c) * i / 80; return [px, y, ok(px, y)]; }), COL.green, 2.5);
+      if (Number.isFinite(z) && Number.isFinite(p) && Number.isFinite(q)) {
+        if (g.plane) {
+          const R = [[-L, -M], [L, -M], [L, M], [-L, M]].map(([u, v]) => proj(px + u, py + v, z + p * u + q * v));
+          ctx.beginPath(); R.forEach(([X, Y], i) => ctx[i ? "lineTo" : "moveTo"](X, Y)); ctx.closePath(); ctx.fillStyle = "rgba(224,123,0,.38)"; ctx.fill(); ctx.strokeStyle = COL.orange; ctx.lineWidth = 1.5; ctx.stroke();
+        } else { path([[px - L, py, z - p * L], [px + L, py, z + p * L]], COL.red, 2, [6, 4]); path([[px, py - M, z - q * M], [px, py + M, z + q * M]], COL.green, 2, [6, 4]); }
+        const [X, Y] = proj(px, py, z); ctx.beginPath(); ctx.arc(X, Y, 5.5, 0, 7); ctx.fillStyle = "#333"; ctx.fill();
+      }
+      ctx.fillStyle = "#4a5763"; ctx.font = "italic 15px serif"; ctx.textAlign = "center";
+      const mx = (a + b) / 2, my = (c + d) / 2, e = 0.09;
+      for (const [n, q3] of [[lx, [mx, Math.cos(rot) > 0 ? c - (d - c) * e : d + (d - c) * e, lo]], [ly, [Math.sin(rot) > 0 ? a - (b - a) * e : b + (b - a) * e, my, lo]], ["z", [a, d, hi + (hi - lo) * 0.06]]]) { const [X, Y] = proj(...q3); ctx.fillText(n, X, Y + 5); }
+    };
+    const upd = () => { out.textContent = `${lx} = ${num(px, 2)}, ${ly} = ${num(py, 2)} のとき z = ${num(f(px, py), 3)}　${lx} 方向の傾き(赤) ${num(fx(px, py), 3)}　${ly} 方向の傾き(緑) ${num(fy(px, py), 3)}`; render(); };
+    const near = v => Math.round(v * 20) / 20;
+    slider(row, { label: lx, min: a, max: b, step: "any", value: px, show: v => num(near(v), 2), on: v => { px = near(v); upd(); } });
+    slider(row, { label: ly, min: c, max: d, step: "any", value: py, show: v => num(near(v), 2), on: v => { py = near(v); upd(); } });
+    let drag = null;
+    cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY, rot, tilt]; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointermove", e => { if (!drag) return; rot = drag[2] + (e.clientX - drag[0]) / 120; tilt = Math.max(0.05, Math.min(1.45, drag[3] + (e.clientY - drag[1]) / 150)); render(); });
+    for (const ev of ["pointerup", "pointercancel"]) cv.addEventListener(ev, () => { drag = null; });
+    new ResizeObserver(render).observe(cv);
+    upd();
+  },
+  ray(host, g) {
+    const f = compile(g.e, ["x", "y"]), R = 1;
+    let th = 0.5, r = 1;
+    part(host, "note").textContent = "点 (x, y) を, いろいろな方向から原点に近づけて, 値がどうなるか見よう.";
+    const row = part(host, "row"), plot = new Plot(host, [-1.2, 1.2, -1.2, 1.2], { square: true }), out = part(host, "out");
+    const upd = () => { const x = r * Math.cos(th), y = r * Math.sin(th); out.textContent = `方向 ${num(th * 180 / Math.PI, 0)}°, 原点からの距離 ${num(r, 3)} のとき z = ${num(f(x, y), 4)}`; plot.render(); };
+    slider(row, { label: "方向", min: 0, max: 360, step: 5, value: 30, show: v => `${v}°`, on: v => { th = v * Math.PI / 180; upd(); } });
+    slider(row, { label: "距離", min: 0, max: 60, step: 1, value: 0, show: v => num(R * 10 ** (-v / 20), 3), on: v => { r = R * 10 ** (-v / 20); upd(); } });
+    th = Math.PI / 6;
+    plot.draw = p => { p.seg(0, 0, 2 * Math.cos(th), 2 * Math.sin(th), COL.orange, 2, [6, 4]); p.dot(0, 0, COL.gray, true); p.dot(r * Math.cos(th), r * Math.sin(th), COL.red); };
+    upd();
+  },
   riemann(host, g) {
     const f = compile(g.e), { a, b } = g, N = [...new Set([1, 2, 3, 4, 6, 10, 20, 50, 100, g.n])].sort((p, q) => p - q);
     let n = g.n;
