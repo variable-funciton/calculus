@@ -6,6 +6,7 @@ import streamlit as st
 from common import C1, C2, C3, C4, GRAY, layout, show
 from topics.int_basic import _dot, _line
 from topics.ode_second import ANY2, cut
+from topics.practice import answer
 
 
 # ------------------------------------------------------------
@@ -64,7 +65,7 @@ def _uc_practice():
         "**問1** 次の微分方程式の一般解を求めよ. " + ANY2 + "\n\n"
         "(1) $\\dfrac{d^2x}{dt^2}-3\\dfrac{dx}{dt}+2x=2t+1$　(2) $\\dfrac{d^2x}{dt^2}+9x=26e^{2t}$　(3) $\\dfrac{d^2x}{dt^2}+2\\dfrac{dx}{dt}+x=2\\cos t$\n\n"
         "**問2** $\\dfrac{d^2x}{dt^2}-x=3e^{2t}$ の解のうち, 初期条件「$t=0$ のとき $x=1,\\ \\dfrac{dx}{dt}=4$」を満たすものを求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_uc"):
+    if answer("pr_uc"):
         st.markdown(
             "**答1** (1) $x=At+B$ と予想すると $2At+(-3A+2B)=2t+1$, $A=1,\\ B=2$. $x=t+2+C_1e^t+C_2e^{2t}$. (2) $x=Ae^{2t}$ と予想すると $13A=26$, $A=2$. $x=2e^{2t}+C_1\\cos 3t+C_2\\sin 3t$. "
             "(3) $x=A\\cos t+B\\sin t$ と予想すると $2B\\cos t-2A\\sin t=2\\cos t$, $A=0,\\ B=1$. $x=\\sin t+(C_1+C_2t)e^{-t}$.\n\n"
@@ -161,7 +162,7 @@ def _sy_practice():
         ANY2 + "\n\n"
         "**問1** 連立微分方程式 $\\dfrac{dx}{dt}=x-y,\\ \\dfrac{dy}{dt}=4x+y$ の一般解を求めよ.\n\n"
         "**問2** 次の微分方程式の一般解を求めよ. (1) $t^2\\dfrac{d^2x}{dt^2}+4t\\dfrac{dx}{dt}-4x=0$　(2) $t^2\\dfrac{d^2x}{dt^2}-3t\\dfrac{dx}{dt}-5x=0$")
-    if st.toggle("解答・解説を表示", key="pr_sy"):
+    if answer("pr_sy"):
         st.markdown(
             "**答1** $y=x-\\dfrac{dx}{dt}$, $\\dfrac{dy}{dt}=\\dfrac{dx}{dt}-\\dfrac{d^2x}{dt^2}$ を第2式に代入すると $\\dfrac{d^2x}{dt^2}-2\\dfrac{dx}{dt}+5x=0$. $\\lambda=1\\pm 2i$ より $x=e^t(C_1\\cos 2t+C_2\\sin 2t)$. "
             "$y=x-\\dfrac{dx}{dt}=2e^t(C_1\\sin 2t-C_2\\cos 2t)$.\n\n"

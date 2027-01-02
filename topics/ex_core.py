@@ -10,6 +10,7 @@ from fractions import Fraction
 
 import streamlit as st
 
+from topics.graph_view import show_graph
 from topics.courses import nendo
 from topics.worksheet import worksheet_html
 
@@ -183,6 +184,8 @@ def problem_block(i, v, vkey, p):
             st.markdown(f"正解:{correct}")
             for s_ in p.solution:
                 st.markdown(md(s_))
+    if p.graph and st.toggle("グラフを動かして確かめる", key=f"{base}_g"):
+        show_graph(p.graph)
     st.divider()
 
 

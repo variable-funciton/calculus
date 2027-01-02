@@ -4,7 +4,7 @@ REGISTRY_HP 基本:整式 / 合成関数　標準:積・商など / 直線に沿
 REGISTRY_XT 基本:極値をとり得る点 / 極値の判定　標準:2次関数の極値 / 3次関数の極値
 REGISTRY_IP 基本:dy/dx / 接線の傾き　標準:3変数の陰関数 / 接平面
 REGISTRY_CX 基本:成り立つ関係式 / 円の上の1次式　標準:楕円の上の xy / 文章題
-REGISTRY_NV 基本:α での偏微分 / 直線群　標準:分数をふくむ直線群 / 円群・放物線群
+REGISTRY_NV 基本:α での偏微分 / 直線群　標準:分数を含む直線群 / 円群・放物線群
 Choice.value は検算用の式。graph は worksheet.py の surf, level2。
 """
 import re
@@ -431,7 +431,7 @@ def g_nfa(rng):
     i = rng.randrange(len(FM))
     t, e, a, av, b1, b1v, b2, b2v = FM[i](c)
     T = lambda z: (z[0] + "=0", z[1])                                                        # noqa: E731
-    bad = [(T((b1, b1v)), "$x,\\ y$ は定数とみなして, $\\alpha$ で偏微分する."), (T((b2, b2v)), "$\\alpha$ で偏微分した式を確かめよう."), (T((f"{a}-y" if i != 1 else f"x-{AL}-y", f"{av}-y")), "$y$ をふくむ項を $\\alpha$ で偏微分すると $0$ になる.")]
+    bad = [(T((b1, b1v)), "$x,\\ y$ は定数とみなして, $\\alpha$ で偏微分する."), (T((b2, b2v)), "$\\alpha$ で偏微分した式を確かめよう."), (T((f"{a}-y" if i != 1 else f"x-{AL}-y", f"{av}-y")), "$y$ を含む項を $\\alpha$ で偏微分すると $0$ になる.")]
     v = {0: [-4, 4, -2.4, 2.4], 1: [-3 * c - 2, 3 * c + 2, -2 * c, 2 * c], 2: [-6, 6, -4, 3.2], 3: [-4, 4, -2.4, 2.4]}[i]
     return mk("パラメータによる偏微分", "基本", f"曲線群 ${t}$ の包絡線を求めるとき, もとの式と連立する式 $f_{AL}=0$ と同じ意味の式を選べ.", T((a, av)), bad, ["式を $f(x,\\ y,\\ \\alpha)=0$ の形に直す.", "$x,\\ y$ を定数とみなして, $\\alpha$ で偏微分する."], [f"$f(x,\\ y,\\ {AL})$ を ${AL}$ で偏微分して $0$ とおくと ${a}=0$."],
               dict(kind="nfa", f=e), fam(e, rngf(-3, 3, 19), v, 1))
@@ -465,7 +465,7 @@ def g_ninv(rng):
         s1 = f"${AL}$ で偏微分すると $2{AL}x{'-' if c > 0 else '+'}{2 * abs(c)}=0$, ${AL}=\\dfrac{{{c}}}{{x}}$.".replace(r"\dfrac{-", r"-\dfrac{")
         s2 = f"もとの式に代入して $y=\\dfrac{{{c * c}}}{{x}}-\\dfrac{{{2 * c * c}}}{{x}}=-\\dfrac{{{c * c}}}{{x}}$. よって ${T(ok)[0]}$."
         vals, view = rngf(-3, 3, 25), [-5, 5, -3, 3]
-    return mk("分数式や2次式をふくむ直線群の包絡線", "標準", f"${AL}$ をパラメータとする直線群 ${t}$ の包絡線の方程式を求めよ.", T(ok), bad, [f"${AL}$ で偏微分して $0$ とおく.", f"もとの式と連立して, ${AL}$ を消去する."], [s1, s2], dict(kind="env", f=e), fam(e, vals, view, 1))
+    return mk("分数式や2次式を含む直線群の包絡線", "標準", f"${AL}$ をパラメータとする直線群 ${t}$ の包絡線の方程式を求めよ.", T(ok), bad, [f"${AL}$ で偏微分して $0$ とおく.", f"もとの式と連立して, ${AL}$ を消去する."], [s1, s2], dict(kind="env", f=e), fam(e, vals, view, 1))
 
 
 def g_ncir(rng):
@@ -529,7 +529,7 @@ REGISTRY_CX = [
 REGISTRY_NV = [
     ProblemType("nv_fa", "パラメータによる偏微分", "基本", g_nfa),
     ProblemType("nv_ln", "直線群の包絡線", "基本", g_nln),
-    ProblemType("nv_inv", "分数式や2次式をふくむ直線群の包絡線", "標準", g_ninv),
+    ProblemType("nv_inv", "分数式や2次式を含む直線群の包絡線", "標準", g_ninv),
     ProblemType("nv_cir", "円群・放物線群の包絡線", "標準", g_ncir),
 ]
 

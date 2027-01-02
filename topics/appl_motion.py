@@ -6,6 +6,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
+from topics.practice import answer
 
 PI = float(np.pi)
 
@@ -119,7 +120,7 @@ def _par_practice():
         "**問1** $\\dfrac{dy}{dx}$ を $t$ の式で表せ. (1) $x=t^2+1$, $y=t^3-t$　(2) $x=e^t$, $y=e^{-2t}$　(3) $x=\\cos^3t$, $y=\\sin^3t$\n\n"
         "**問2** 楕円 $x=4\\cos t$, $y=3\\sin t$ の, $t=\\dfrac{\\pi}{4}$ の点における接線の方程式を求めよ.\n\n"
         "**問3** 曲線 $x=t^2-1$, $y=t^3-3t$ で, 接線が $x$ 軸に平行になる点と, $y$ 軸に平行になる点を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_pm"):
+    if answer("pr_pm"):
         st.markdown(
             "**答1** (1) $\\dfrac{3t^2-1}{2t}$. (2) $\\dfrac{-2e^{-2t}}{e^t}=-2e^{-3t}$. (3) $\\dfrac{3\\sin^2t\\cos t}{-3\\cos^2t\\sin t}=-\\dfrac{\\sin t}{\\cos t}=-\\tan t$.\n\n"
             "**答2** $\\dfrac{dy}{dx}=-\\dfrac{3\\cos t}{4\\sin t}$ より傾きは $-\\dfrac34$. 点 $\\left(2\\sqrt2,\\ \\dfrac{3\\sqrt2}{2}\\right)$ を通るので $y=-\\dfrac34x+3\\sqrt2$.\n\n"
@@ -231,7 +232,7 @@ def _vel_practice():
         "**問1** 数直線上を動く点 P の座標が $x=t^3-6t^2+9t$ $(t\\geqq 0)$ であるとき, (1) $t=2$ での速度と加速度を求めよ. (2) P が運動の向きを変える時刻を求めよ.\n\n"
         "**問2** 数直線上を動く点 P の座標が $x=e^{-t}\\sin t$ であるとき, P の速度と加速度を求めよ.\n\n"
         "**問3** 長さ $5\\ \\mathrm{m}$ のはしごが壁に立てかけてある. 下の端を毎秒 $0.6\\ \\mathrm{m}$ の速さで壁から離すとき, 下の端が壁から $3\\ \\mathrm{m}$ のところにある瞬間の, 上の端が下がる速さを求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_ve"):
+    if answer("pr_ve"):
         st.markdown(
             "**答1** (1) $v=3t^2-12t+9$, $\\alpha=6t-12$ より, $t=2$ で $v=-3$, $\\alpha=0$. "
             "(2) $v=3(t-1)(t-3)$ の符号は $t=1$ で正から負に, $t=3$ で負から正に変わる. 向きを変えるのは $t=1,\\ 3$.\n\n"
@@ -254,7 +255,7 @@ def tab_velocity_extra():
     _vel_plane()
     st.subheader("練習問題")
     st.markdown("平面上を動く点 P の座標が $x=e^t\\cos t$, $y=e^t\\sin t$ であるとき, 速さを求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_vex"):
+    if answer("pr_vex"):
         st.markdown("$\\dfrac{dx}{dt}=e^t(\\cos t-\\sin t)$, $\\dfrac{dy}{dt}=e^t(\\sin t+\\cos t)$. 2乗の和は $e^{2t}\\cdot 2(\\cos^2t+\\sin^2t)=2e^{2t}$ なので, 速さは $\\sqrt2\\,e^t$.")
 
 
@@ -323,7 +324,7 @@ def _lis_practice():
         "**問1** 上の図で $a=3$, $b=4$, $\\delta=\\dfrac{\\pi}{2}$ とし, 上の辺と右の辺に触れる回数を数えよ.\n\n"
         "**問2** $x=\\sin\\left(t+\\dfrac{\\pi}{2}\\right)$, $y=\\sin t$ が円を表すことを示せ.\n\n"
         "**問3** $x=\\sin t$, $y=\\sin 2t$ の, 原点での2本の接線の傾きを求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_li"):
+    if answer("pr_li"):
         st.markdown(
             "**答1** 上の辺に $4$ 回, 右の辺に $3$ 回触れる.\n\n"
             "**答2** $x=\\cos t$ なので $x^2+y^2=\\cos^2t+\\sin^2t=1$.\n\n"

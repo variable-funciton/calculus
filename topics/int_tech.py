@@ -8,6 +8,7 @@ import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
 from topics.int_basic import _dot, _fill, _line, riemann
+from topics.practice import answer
 
 PI = float(np.pi)
 E = float(np.e)
@@ -53,7 +54,8 @@ def _sb_log():
     st.markdown("**例3** 分子が分母の導関数の定数倍になっていないかを見る.")
     st.latex(r"""\begin{aligned}
 &\int\tan x\,dx=-\int\frac{(\cos x)'}{\cos x}\,dx=-\log|\cos x|\\
-&\int\frac{x+1}{x^2+2x+5}\,dx=\frac12\int\frac{(x^2+2x+5)'}{x^2+2x+5}\,dx=\frac12\log(x^2+2x+5)
+&\int\frac{x+1}{x^2+2x+5}\,dx=\frac12\int\frac{(x^2+2x+5)'}{x^2+2x+5}\,dx\\
+&\qquad=\frac12\log(x^2+2x+5)
 \end{aligned}""")
     st.caption("2つ目の例では, 分母は (x + 1)² + 4 で, つねに正なので, 絶対値の記号はいらない.")
 
@@ -100,7 +102,7 @@ def _sb_practice():
         "**問1** 次の不定積分を求めよ. (1) $\\displaystyle\\int\\sin^5x\\cos x\\,dx$　(2) $\\displaystyle\\int xe^{-x^2}\\,dx$　(3) $\\displaystyle\\int\\dfrac{(\\log x)^3}{x}\\,dx$\n\n"
         "**問2** 次の不定積分を求めよ. (1) $\\displaystyle\\int\\dfrac{x^2}{x^3+1}\\,dx$　(2) $\\displaystyle\\int\\dfrac{e^{2x}}{e^{2x}+3}\\,dx$\n\n"
         "**問3** 次の定積分の値を求めよ. (1) $\\displaystyle\\int_0^{\\frac{\\pi}{2}}\\dfrac{\\cos x}{1+\\sin x}\\,dx$　(2) $\\displaystyle\\int_0^2x\\sqrt{4-x^2}\\,dx$")
-    if st.toggle("解答・解説を表示", key="pr_sb"):
+    if answer("pr_sb"):
         st.markdown(
             "**答1** (1) $\\sin x=t$ とおいて $\\dfrac16\\sin^6x$. (2) $-x^2=t$ とおくと $x\\,dx=-\\dfrac12\\,dt$ なので $-\\dfrac12e^{-x^2}$. (3) $\\log x=t$ とおいて $\\dfrac14(\\log x)^4$.\n\n"
             "**答2** (1) $(x^3+1)'=3x^2$ なので $\\dfrac13\\log|x^3+1|$. (2) $(e^{2x}+3)'=2e^{2x}$ なので $\\dfrac12\\log(e^{2x}+3)$.\n\n"
@@ -191,7 +193,7 @@ def _pt_practice():
         "**問1** 次の不定積分を求めよ. (1) $\\displaystyle\\int x\\cos 2x\\,dx$　(2) $\\displaystyle\\int(x+1)e^{-x}\\,dx$　(3) $\\displaystyle\\int\\sqrt x\\log x\\,dx$\n\n"
         "**問2** 次の不定積分を求めよ. (1) $\\displaystyle\\int x^2e^{-x}\\,dx$　(2) $\\displaystyle\\int x(\\log x)^2\\,dx$\n\n"
         "**問3** 次の定積分の値を求めよ. (1) $\\displaystyle\\int_0^{\\pi}x\\sin x\\,dx$　(2) $\\displaystyle\\int_1^ex^2\\log x\\,dx$")
-    if st.toggle("解答・解説を表示", key="pr_pt"):
+    if answer("pr_pt"):
         st.markdown(
             "**答1** (1) $\\dfrac12x\\sin 2x-\\displaystyle\\int\\dfrac12\\sin 2x\\,dx=\\dfrac12x\\sin 2x+\\dfrac14\\cos 2x$. (2) $-(x+1)e^{-x}+\\displaystyle\\int e^{-x}\\,dx=-(x+2)e^{-x}$. "
             "(3) $\\dfrac23x^{\\frac32}\\log x-\\displaystyle\\int\\dfrac23x^{\\frac12}\\,dx=\\dfrac23x\\sqrt x\\log x-\\dfrac49x\\sqrt x$.\n\n"
@@ -234,7 +236,8 @@ def _ap_circle():
     with st.container(border=True):
         st.markdown("**例3** $\\displaystyle\\int_0^2\\sqrt{16-x^2}\\,dx$. $x=4\\sin t$ とおくと $dx=4\\cos t\\,dt$. $x$ が $0$ から $2$ まで変わるとき, $t$ は $0$ から $\\dfrac{\\pi}{6}$ まで変わる. この範囲で $\\cos t>0$ なので $\\sqrt{16-16\\sin^2t}=4\\cos t$.")
         st.latex(r"""\begin{aligned}
-\int_0^2\sqrt{16-x^2}\,dx&=16\int_0^{\frac{\pi}{6}}\cos^2t\,dt=8\int_0^{\frac{\pi}{6}}(1+\cos 2t)\,dt\\
+\int_0^2\sqrt{16-x^2}\,dx&=16\int_0^{\frac{\pi}{6}}\cos^2t\,dt\\
+&=8\int_0^{\frac{\pi}{6}}(1+\cos 2t)\,dt\\
 &=8\left[t+\frac12\sin 2t\right]_0^{\frac{\pi}{6}}=\frac{4\pi}{3}+2\sqrt3
 \end{aligned}""")
     c1, c2 = st.columns(2)
@@ -281,7 +284,7 @@ def _ap_practice():
         "**問1** 次の不定積分を求めよ. (1) $\\displaystyle\\int x(x+1)^6\\,dx$　(2) $\\displaystyle\\int x\\sqrt{x-4}\\,dx$　(3) $\\displaystyle\\int\\dfrac{x}{(x+2)^3}\\,dx$\n\n"
         "**問2** $x=\\sqrt2\\sin t$ とおいて, $\\displaystyle\\int_0^1\\sqrt{2-x^2}\\,dx$ の値を求めよ.\n\n"
         "**問3** 次の不定積分を求めよ. (1) $\\displaystyle\\int e^{-x}\\cos x\\,dx$　(2) $\\displaystyle\\int e^{2x}\\sin x\\,dx$")
-    if st.toggle("解答・解説を表示", key="pr_ap"):
+    if answer("pr_ap"):
         st.markdown(
             "**答1** (1) $x+1=t$ とおくと $\\displaystyle\\int(t-1)t^6\\,dt=\\dfrac18(x+1)^8-\\dfrac17(x+1)^7$. (2) $x-4=t$ とおくと $\\displaystyle\\int(t+4)\\sqrt t\\,dt=\\dfrac25\\sqrt{(x-4)^5}+\\dfrac83\\sqrt{(x-4)^3}$. "
             "(3) $x+2=t$ とおくと $\\displaystyle\\int(t^{-2}-2t^{-3})\\,dt=-\\dfrac{1}{x+2}+\\dfrac{1}{(x+2)^2}=-\\dfrac{x+1}{(x+2)^2}$.\n\n"
@@ -333,7 +336,8 @@ def _vr_root():
     st.markdown("次の公式は, $\\sqrt{a^2-x^2}=1\\cdot\\sqrt{a^2-x^2}$ とみて部分積分法を使うと得られる($a>0$, $A\\neq 0$).")
     st.latex(r"""\begin{aligned}
 &\int\sqrt{a^2-x^2}\,dx=\frac12\left(x\sqrt{a^2-x^2}+a^2\sin^{-1}\frac xa\right)\\
-&\int\sqrt{x^2+A}\,dx=\frac12\left(x\sqrt{x^2+A}+A\log\left|x+\sqrt{x^2+A}\right|\right)
+&\int\sqrt{x^2+A}\,dx\\
+&\qquad=\frac12\left(x\sqrt{x^2+A}+A\log\left|x+\sqrt{x^2+A}\right|\right)
 \end{aligned}""")
     with st.expander("2番目の公式の証明"):
         st.markdown("$I=\\displaystyle\\int\\sqrt{x^2+A}\\,dx$ とおくと")
@@ -346,7 +350,8 @@ I&=x\sqrt{x^2+A}-\int\frac{x^2}{\sqrt{x^2+A}}\,dx\\
     with st.container(border=True):
         st.markdown("**例4** 根号の中が2次式のときは, **平方完成**して $t$ とおく. $8-2x-x^2=9-(x+1)^2$ なので, $x+1=t$ とおくと")
         st.latex(r"""\begin{aligned}
-\int_{-1}^{2}\sqrt{8-2x-x^2}\,dx&=\int_0^3\sqrt{9-t^2}\,dt\\
+&\int_{-1}^{2}\sqrt{8-2x-x^2}\,dx\\
+&=\int_0^3\sqrt{9-t^2}\,dt\\
 &=\frac12\left[t\sqrt{9-t^2}+9\sin^{-1}\frac t3\right]_0^3=\frac{9\pi}{4}
 \end{aligned}""")
 
@@ -408,7 +413,7 @@ def _vr_practice():
         "**問2** 次の定積分の値を求めよ. (1) $\\displaystyle\\int_0^{\\sqrt2}\\sqrt{4-x^2}\\,dx$　(2) $\\displaystyle\\int_2^4\\sqrt{4x-x^2}\\,dx$　(3) $\\displaystyle\\int_0^3\\sqrt{x^2+16}\\,dx$\n\n"
         "**問3** 次の不定積分を求めよ. (1) $\\displaystyle\\int\\cos 5x\\cos 3x\\,dx$　(2) $\\displaystyle\\int\\sin 4x\\sin x\\,dx$\n\n"
         "**問4** 次の定積分の値を求めよ. (1) $\\displaystyle\\int_0^{\\frac{\\pi}{2}}\\sin^7x\\,dx$　(2) $\\displaystyle\\int_{-\\frac{\\pi}{2}}^{\\frac{\\pi}{2}}\\cos^4x\\,dx$　(3) $\\displaystyle\\int_0^{\\frac{\\pi}{2}}\\sin^2x\\cos^2x\\,dx$")
-    if st.toggle("解答・解説を表示", key="pr_vr"):
+    if answer("pr_vr"):
         st.markdown(
             "**答1** (1) $\\displaystyle\\int\\left(x+4+\\dfrac{4}{x-1}\\right)dx=\\dfrac12x^2+4x+4\\log|x-1|$. (2) $\\dfrac{x+7}{(x-1)(x+3)}=\\dfrac{2}{x-1}-\\dfrac{1}{x+3}$ より $2\\log|x-1|-\\log|x+3|$. (3) $\\dfrac16\\log\\left|\\dfrac{x-3}{x+3}\\right|$.\n\n"
             "**答2** (1) $\\dfrac12\\left[x\\sqrt{4-x^2}+4\\sin^{-1}\\dfrac x2\\right]_0^{\\sqrt2}=\\dfrac12(2+\\pi)=1+\\dfrac{\\pi}{2}$. (2) $4x-x^2=4-(x-2)^2$. $x-2=t$ とおくと $\\displaystyle\\int_0^2\\sqrt{4-t^2}\\,dt=\\pi$. "
@@ -472,7 +477,7 @@ def tab_column():
         "**問1** $\\displaystyle\\lim_{n\\to\\infty}\\dfrac{1}{n^4}\\sum_{k=1}^{n}k^3$ を, 定積分を用いて求めよ.\n\n"
         "**問2** $\\displaystyle\\lim_{n\\to\\infty}\\dfrac1n\\sum_{k=1}^{n}e^{\\frac kn}$ を求めよ.\n\n"
         "**問3** $\\displaystyle\\lim_{n\\to\\infty}\\sum_{k=1}^{n}\\dfrac{k}{n^2+k^2}$ を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_kb"):
+    if answer("pr_kb"):
         st.markdown(
             "**答1** $\\displaystyle\\dfrac1n\\sum_{k=1}^{n}\\left(\\dfrac kn\\right)^3\\to\\int_0^1x^3\\,dx=\\dfrac14$.\n\n"
             "**答2** $\\displaystyle\\int_0^1e^x\\,dx=e-1$.\n\n"

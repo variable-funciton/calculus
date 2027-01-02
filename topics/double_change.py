@@ -7,6 +7,7 @@ from common import C1, C2, C3, C4, GRAY, layout, show
 from topics.double_basic import simpson
 from topics.int_basic import _dot, _line
 from topics.partial_basic import curve3, grid, point3, scene3, surface
+from topics.practice import answer
 
 PI = np.pi
 
@@ -79,7 +80,8 @@ def _po_ex():
         st.markdown("**例1** $D:\\ x\\geqq 0,\\ y\\geqq 0,\\ 1\\leqq x^2+y^2\\leqq 4$ のとき, $D$ は $1\\leqq r\\leqq 2,\\ 0\\leqq\\theta\\leqq\\dfrac{\\pi}{2}$ と表されるので")
         st.latex(r"""\begin{aligned}
 \iint_Dxy\,dxdy&=\int_0^{\frac{\pi}{2}}\left\{\int_1^2r\cos\theta\cdot r\sin\theta\cdot r\,dr\right\}d\theta\\
-&=\int_0^{\frac{\pi}{2}}\sin\theta\cos\theta\,d\theta\int_1^2r^3\,dr=\frac12\cdot\frac{15}{4}=\frac{15}{8}
+&=\int_0^{\frac{\pi}{2}}\sin\theta\cos\theta\,d\theta\int_1^2r^3\,dr\\
+&=\frac12\cdot\frac{15}{4}=\frac{15}{8}
 \end{aligned}""")
     with st.container(border=True):
         st.markdown("**例2** 曲面 $z=3-\\sqrt{x^2+y^2}$ と $xy$ 平面で囲まれた立体(円錐)の体積. $z=0$ のとき $x^2+y^2=9$ なので, 底面は $D:\\ 0\\leqq r\\leqq 3,\\ 0\\leqq\\theta\\leqq 2\\pi$.")
@@ -93,7 +95,7 @@ def _po_practice():
         "(1) $\\displaystyle\\iint_Dx\\,dxdy$ $(x\\geqq 0,\\ x^2+y^2\\leqq 4)$　(2) $\\displaystyle\\iint_D\\dfrac{1}{x^2+y^2}\\,dxdy$ $(1\\leqq x^2+y^2\\leqq e^2)$\n\n"
         "(3) $\\displaystyle\\iint_De^{x^2+y^2}\\,dxdy$ $(0\\leqq y\\leqq x,\\ x^2+y^2\\leqq 1)$\n\n"
         "**問2** 曲面 $z=x^2+y^2$ と平面 $z=4$ で囲まれた立体の体積を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_pz"):
+    if answer("pr_pz"):
         st.markdown(
             "**答1** (1) $D:\\ 0\\leqq r\\leqq 2,\\ -\\dfrac{\\pi}{2}\\leqq\\theta\\leqq\\dfrac{\\pi}{2}$. $\\displaystyle\\int_{-\\frac{\\pi}{2}}^{\\frac{\\pi}{2}}\\cos\\theta\\,d\\theta\\int_0^2r^2\\,dr=2\\cdot\\dfrac83=\\dfrac{16}{3}$.\n\n"
             "(2) $\\displaystyle\\int_0^{2\\pi}\\left\\{\\int_1^e\\dfrac{1}{r^2}\\cdot r\\,dr\\right\\}d\\theta=2\\pi\\Bigl[\\log r\\Bigr]_1^e=2\\pi$.\n\n"
@@ -175,7 +177,7 @@ def _ch_practice():
         "**問1** 次の変数変換のヤコビアン $\\dfrac{\\partial(x,\\ y)}{\\partial(u,\\ v)}$ を求めよ. (1) $x=2u+v,\\ y=u-3v$　(2) $x=uv,\\ y=v$\n\n"
         "**問2** $D:\\ |x-y|\\leqq 1,\\ |x+y|\\leqq 2$ のとき, $x-y=u,\\ x+y=v$ とおいて, $\\displaystyle\\iint_D(x+y)^2\\,dxdy$ の値を求めよ.\n\n"
         "**問3** $D:\\ \\dfrac{x^2}{4}+y^2\\leqq 1,\\ y\\geqq 0$ のとき, $\\displaystyle\\iint_Dy\\,dxdy$ の値を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_jc"):
+    if answer("pr_jc"):
         st.markdown(
             "**答1** (1) $2\\cdot(-3)-1\\cdot 1=-7$. (2) $v\\cdot 1-u\\cdot 0=v$.\n\n"
             "**答2** $x=\\dfrac{u+v}{2},\\ y=\\dfrac{v-u}{2}$ より, ヤコビアンは $\\dfrac12\\cdot\\dfrac12-\\dfrac12\\cdot\\left(-\\dfrac12\\right)=\\dfrac12$. $D:\\ -1\\leqq u\\leqq 1,\\ -2\\leqq v\\leqq 2$ なので $\\dfrac12\\displaystyle\\int_{-1}^1du\\int_{-2}^2v^2\\,dv=\\dfrac12\\cdot 2\\cdot\\dfrac{16}{3}=\\dfrac{16}{3}$.\n\n"
@@ -276,7 +278,7 @@ def _im_practice():
         "(1) $\\displaystyle\\iint_D\\dfrac{1}{\\sqrt{4-x^2-y^2}}\\,dxdy$ $(x^2+y^2\\leqq 4)$　(2) $\\displaystyle\\iint_De^{-2x-3y}\\,dxdy$ $(x\\geqq 0,\\ y\\geqq 0)$\n\n"
         "(3) $\\displaystyle\\iint_D\\dfrac{1}{(x^2+y^2)^3}\\,dxdy$ $(x^2+y^2\\geqq 1)$\n\n"
         "**問2** $x=2t$ とおいて, $\\displaystyle\\int_{-\\infty}^{\\infty}e^{-\\frac{x^2}{4}}\\,dx$ の値を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_wi"):
+    if answer("pr_wi"):
         st.markdown(
             "**答1** (1) 円周の上で定義されないので, $0\\leqq r\\leqq 2-\\varepsilon$ で計算する. $2\\pi\\Bigl[-\\sqrt{4-r^2}\\Bigr]_0^{2-\\varepsilon}\\to 2\\pi\\cdot 2=4\\pi$ $(\\varepsilon\\to +0)$.\n\n"
             "(2) $0\\leqq x\\leqq a,\\ 0\\leqq y\\leqq a$ で計算すると $\\dfrac12\\left(1-e^{-2a}\\right)\\cdot\\dfrac13\\left(1-e^{-3a}\\right)\\to\\dfrac16$ $(a\\to\\infty)$.\n\n"
@@ -318,7 +320,8 @@ def _ap_surface():
     with st.container(border=True):
         st.markdown("**例1** 曲面 $z=x^2+y^2$ の, $D:\\ x^2+y^2\\leqq 2$ に対応する部分の面積. $z_x=2x,\\ z_y=2y$ なので, 極座標を用いて")
         st.latex(r"""\begin{aligned}
-S&=\iint_D\sqrt{4x^2+4y^2+1}\,dxdy=\int_0^{2\pi}\left\{\int_0^{\sqrt2}\sqrt{4r^2+1}\,r\,dr\right\}d\theta\\
+S&=\iint_D\sqrt{4x^2+4y^2+1}\,dxdy\\
+&=\int_0^{2\pi}\left\{\int_0^{\sqrt2}\sqrt{4r^2+1}\,r\,dr\right\}d\theta\\
 &=2\pi\left[\frac{1}{12}(4r^2+1)^{\frac32}\right]_0^{\sqrt2}=\frac{\pi}{6}(27-1)=\frac{13}{3}\pi
 \end{aligned}""")
 
@@ -368,7 +371,7 @@ def _ap_practice():
         "**問1** 次の面積を求めよ. (1) 平面 $2x+2y+z=4$ の $x\\geqq 0,\\ y\\geqq 0,\\ z\\geqq 0$ の部分　(2) 曲面 $z=\\sqrt{x^2+y^2}$ の, $1\\leqq x^2+y^2\\leqq 4$ に対応する部分\n\n"
         "**問2** $D:\\ 0\\leqq x\\leqq 2,\\ 0\\leqq y\\leqq x$ における $x+y$ の平均を求めよ.\n\n"
         "**問3** 曲線 $y=x^2$ と直線 $y=x$ で囲まれた図形の重心の座標を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_sa"):
+    if answer("pr_sa"):
         st.markdown(
             "**答1** (1) $z=4-2x-2y$, $D:\\ x\\geqq 0,\\ y\\geqq 0,\\ x+y\\leqq 2$ で, $D$ の面積は $2$. $\\displaystyle\\iint_D\\sqrt{4+4+1}\\,dxdy=3\\cdot 2=6$.\n\n"
             "(2) $z_x=\\dfrac{x}{\\sqrt{x^2+y^2}},\\ z_y=\\dfrac{y}{\\sqrt{x^2+y^2}}$ なので ${z_x}^2+{z_y}^2+1=2$. $D$ の面積は $3\\pi$ なので $3\\sqrt2\\,\\pi$.\n\n"

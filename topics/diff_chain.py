@@ -5,6 +5,7 @@ import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
 from topics.diff_derivative import trace
+from topics.practice import answer
 
 
 def _line(x, y, name, color=C1, width=3, dash="solid"):
@@ -30,7 +31,7 @@ INNER = {"$y=\\sin 2x$": ("2x", r"\sin u"), "$y=(x^2-1)^3$": ("x^2-1", "u^3"), "
 def _chain_rule():
     st.subheader("合成関数の導関数")
     st.markdown("$y=f(u)$, $u=g(x)$ のとき, $y$ は $x$ の関数 $y=f(g(x))$ になる. これを $f(u)$ と $g(x)$ の**合成関数**という. "
-                "たとえば $y=(x^2-1)^3$ は, $y=u^3$ と $u=x^2-1$ の合成関数である.")
+                "例えば $y=(x^2-1)^3$ は, $y=u^3$ と $u=x^2-1$ の合成関数である.")
     st.markdown("$g(x)$ が $x$ で微分可能, $f(u)$ が $u=g(x)$ で微分可能ならば, 合成関数も微分可能で")
     st.latex(r"\begin{aligned}&\frac{dy}{dx}=\frac{dy}{du}\cdot\frac{du}{dx}\\ &\{f(g(x))\}'=f'(g(x))\,g'(x)\end{aligned}")
     st.markdown("つまり, **外側の微分 × 内側の微分**である. 外側を微分するとき, 内側の式 $g(x)$ はそのまま残す.")
@@ -106,7 +107,7 @@ def _chain_practice():
         "**問1** (1) $y=(2x-3)^5$　(2) $y=\\sin(4x+1)$　(3) $y=e^{-x^2}$　(4) $y=\\sqrt{x^2+5}$\n\n"
         "**問2** (1) $y=\\cos^3x$　(2) $y=xe^{-2x}$　(3) $y=\\sin^2 3x$\n\n"
         "**問3** $y=\\dfrac{1}{(x^2+1)^2}$")
-    if st.toggle("解答・解説を表示", key="pr_ch"):
+    if answer("pr_ch"):
         st.markdown(
             "**答1** (1) $5(2x-3)^4\\cdot 2=10(2x-3)^4$. (2) $4\\cos(4x+1)$. (3) $-2xe^{-x^2}$. "
             "(4) $\\dfrac{2x}{2\\sqrt{x^2+5}}=\\dfrac{x}{\\sqrt{x^2+5}}$.\n\n"
@@ -193,7 +194,7 @@ def _log_practice():
         "**問1** 次の関数を微分せよ. (1) $y=\\log|2x+5|$　(2) $y=\\log|\\sin x|$　(3) $y=\\log\\sqrt{\\dfrac{x-1}{x+1}}$ $(x>1)$　"
         "(4) $y=\\log\\left(x+\\sqrt{x^2+1}\\right)$\n\n"
         "**問2** 対数微分法で微分せよ. (1) $y=x^{2x}$ $(x>0)$　(2) $y=(x+1)^2(x-2)^3$")
-    if st.toggle("解答・解説を表示", key="pr_lg"):
+    if answer("pr_lg"):
         st.markdown(
             "**答1** (1) $\\dfrac{2}{2x+5}$. (2) $\\dfrac{\\cos x}{\\sin x}=\\dfrac{1}{\\tan x}$. "
             "(3) $y=\\dfrac12\\{\\log(x-1)-\\log(x+1)\\}$ より $y'=\\dfrac12\\left(\\dfrac{1}{x-1}-\\dfrac{1}{x+1}\\right)=\\dfrac{1}{x^2-1}$. "
@@ -290,7 +291,7 @@ def _inverse_practice():
         "**問1** $x=y^2+2y$ $(y>-1)$ のとき, $\\dfrac{dy}{dx}$ を $y$ の式で表せ.\n\n"
         "**問2** $f(x)=x^3+2x+1$ の逆関数を $g(x)$ とするとき, $g(4)$ と $g'(4)$ の値を求めよ.\n\n"
         "**問3** 逆関数の導関数を使って, $y=\\sqrt[5]{x}$ $(x>0)$ を微分せよ.")
-    if st.toggle("解答・解説を表示", key="pr_iv"):
+    if answer("pr_iv"):
         st.markdown(
             "**答1** $\\dfrac{dx}{dy}=2y+2$ で, $y>-1$ より $0$ でない. $\\dfrac{dy}{dx}=\\dfrac{1}{2(y+1)}$.\n\n"
             "**答2** $f(1)=4$ なので $g(4)=1$. $f'(x)=3x^2+2$ より $g'(4)=\\dfrac{1}{f'(1)}=\\dfrac15$.\n\n"

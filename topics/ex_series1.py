@@ -2,7 +2,7 @@
 
 REGISTRY_T1 基本:1次近似式 / 2次近似式　標準:近似値
 REGISTRY_T2 基本:3次近似式 / 係数　標準:極値の判定
-REGISTRY_SQ 基本:分数の形 / 等比数列　標準:根号の差 / 等比数列をふくむ式
+REGISTRY_SQ 基本:分数の形 / 等比数列　標準:根号の差 / 等比数列を含む式
 REGISTRY_SR 基本:等比級数 / 循環小数　標準:部分分数 / 収束と発散の判定
 REGISTRY_PW 基本:収束する範囲と和 / マクローリン展開　標準:テイラー展開 / 積の展開の係数
 REGISTRY_EU 基本:e^{p+iq} の値 / 極形式 / 導関数　標準:ド・モアブルの公式 / 微分方程式を満たす λ
@@ -309,7 +309,7 @@ def g_srt(rng):
         t, e_, v = rf"\sqrt n\left(\sqrt{{n+{a}}}-\sqrt n\right)", f"sqrt(n)*(sqrt(n+{a})-sqrt(n))", F(a, 2)
         cands = [(F(a), r"分母は $\sqrt{n+a}+\sqrt n$ で, $\sqrt n$ で割ると $2$ に近づく."), (F(0), r"$\infty\times 0$ の形のままでは決まらない. 有理化しよう."), (INF, r"$\infty\times 0$ の形のままでは決まらない. 有理化しよう."), (F(a, 4), "計算を確かめよう."), (F(1), "有理化して確かめよう.")]
         s = rf"\dfrac{{{co(a)}\sqrt n}}{{\sqrt{{n+{a}}}+\sqrt n}}"
-    return Problem("根号をふくむ数列の極限", "標準", rf"極限 ${lim_tex(t)}$ を求めよ.", pick(v, cands), hints=["分子を有理化する. 分母と分子に, 根号の和の式をかける.", rf"${s}$ の形になる."], solution=[rf"有理化すると ${s}$.", ("分母が限りなく大きくなるので" if kind == "z" else ("分母と分子を " + (r"$\sqrt n$" if kind == "m" else "$n$") + " で割ると")) + rf", 極限は ${tex_fr(v)}$."],
+    return Problem("根号を含む数列の極限", "標準", rf"極限 ${lim_tex(t)}$ を求めよ.", pick(v, cands), hints=["分子を有理化する. 分母と分子に, 根号の和の式をかける.", rf"${s}$ の形になる."], solution=[rf"有理化すると ${s}$.", ("分母が限りなく大きくなるので" if kind == "z" else ("分母と分子を " + (r"$\sqrt n$" if kind == "m" else "$n$") + " で割ると")) + rf", 極限は ${tex_fr(v)}$."],
                    meta=dict(kind="lim", f=e_, v=v), graph=sgraph(e_, v))
 
 
@@ -346,7 +346,7 @@ def g_sfr(rng):
     if dq and c + d == 0 and abs(q) == p:
         raise Retry
     cands = [(F(b, d), rf"絶対値の最も大きい ${p}$ の累乗で, 分母と分子を割る."), (F(a, c) if up else F(a * p, c), rf"${p}^{{n+1}}={p}\cdot {p}^n$ である." if up else "計算を確かめよう."), (F(0), rf"分母と分子の両方に ${p}^n$ がある."), (INF, rf"${p}^n$ で, 分母と分子を割ってみよう."), (F(a + b, c + d) if c + d else F(1), "$n$ が大きいときに残る項を考える.")]
-    return Problem("等比数列をふくむ式の極限", "標準", rf"極限 ${lim_tex(t)}$ を求めよ.", pick(v, cands), hints=[rf"絶対値の最も大きい ${p}$ の累乗に注目し, ${p}^n$ で分母と分子を割る.", r"$|r|<1$ のとき $r^n\to 0$."], solution=[rf"${p}^n$ で割ると, 分子は ${tex_fr(P1[1])}$, 分母は ${c}$ に近づく.", f"よって, 極限は ${tex_fr(v)}$."],
+    return Problem("等比数列を含む式の極限", "標準", rf"極限 ${lim_tex(t)}$ を求めよ.", pick(v, cands), hints=[rf"絶対値の最も大きい ${p}$ の累乗に注目し, ${p}^n$ で分母と分子を割る.", r"$|r|<1$ のとき $r^n\to 0$."], solution=[rf"${p}^n$ で割ると, 分子は ${tex_fr(P1[1])}$, 分母は ${c}$ に近づく.", f"よって, 極限は ${tex_fr(v)}$."],
                    meta=dict(kind="lim", f=e_, v=v), graph=sgraph(e_, v, N=20))
 
 
@@ -466,7 +466,7 @@ def g_wrn(rng):
 
 
 def pw(a, e_):
-    """a^n などの TeX(分数や負の数には括弧)"""
+    """a^n などの TeX(分数や負の数にはかっこ)"""
     a = F(a)
     if a == 1:
         return ""
@@ -746,7 +746,7 @@ REGISTRY_SQ = [
     ProblemType("sq_rat", "分数の形", "基本", g_srat),
     ProblemType("sq_geo", "等比数列", "基本", g_sgeo),
     ProblemType("sq_root", "根号の差", "標準", g_srt),
-    ProblemType("sq_frac", "等比数列をふくむ式", "標準", g_sfr),
+    ProblemType("sq_frac", "等比数列を含む式", "標準", g_sfr),
 ]
 REGISTRY_SR = [
     ProblemType("sr_geo", "等比級数の和", "基本", g_rgeo),

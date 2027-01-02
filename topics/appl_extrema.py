@@ -4,6 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
+from topics.practice import answer
 
 
 def sign_table(xs, signs, vals, left=True, right=True):
@@ -98,7 +99,7 @@ def _inc_steps():
     st.subheader("増減の調べ方")
     st.markdown("1. 定義域を確かめ, $f'(x)$ を求める.\n"
                 "2. $f'(x)=0$ となる $x$ と, $f'(x)$ が存在しない $x$ を求める.\n"
-                "3. それらで区切った各区間での $f'(x)$ の符号を調べ, 増減表をつくる.")
+                "3. それらで区切った各区間での $f'(x)$ の符号を調べ, 増減表を作る.")
     with st.container(border=True):
         st.markdown("**例** $f(x)=2x^3-9x^2+12x$")
         st.markdown("$f'(x)=6x^2-18x+12=6(x-1)(x-2)$. $f'(x)=0$ となるのは $x=1,\\ 2$.")
@@ -115,7 +116,7 @@ def _inc_practice():
         "**問1** 次の関数の増減を調べよ. (1) $f(x)=x^3-6x^2+9x+1$　(2) $f(x)=\\dfrac{\\log x}{x}$　(3) $f(x)=x+\\sin x$\n\n"
         "**問2** 関数 $f(x)=x^3+ax^2+3x$ がつねに増加するような定数 $a$ の値の範囲を求めよ.\n\n"
         "**問3** $x>0$ のとき $x>\\log(1+x)$ を示せ.")
-    if st.toggle("解答・解説を表示", key="pr_in"):
+    if answer("pr_in"):
         st.markdown("**答1** (1) $f'(x)=3x^2-12x+9=3(x-1)(x-3)$.")
         st.latex(sign_table(["1", "3"], [1, -1, 1], [("0", "5"), ("0", "1")]))
         st.markdown("(2) 定義域は $x>0$. $f'(x)=\\dfrac{1-\\log x}{x^2}$ で, $f'(x)=0$ となるのは $x=e$.")
@@ -186,7 +187,7 @@ def _ext_figure():
 
 def _ext_examples():
     st.subheader("極値の求め方")
-    st.markdown("増減表をつくり, $f'(x)$ の符号が $+$ から $-$ に変わる点が極大, $-$ から $+$ に変わる点が極小である.")
+    st.markdown("増減表を作り, $f'(x)$ の符号が $+$ から $-$ に変わる点が極大, $-$ から $+$ に変わる点が極小である.")
     with st.container(border=True):
         st.markdown("**例1** $f(x)=x^3-6x^2+9x+2$. $f'(x)=3x^2-12x+9=3(x-1)(x-3)$ より")
         st.latex(sign_table(["1", "3"], [1, -1, 1], [("0", "6"), ("0", "2")]))
@@ -228,7 +229,7 @@ def _ext_practice():
         "**問1** 次の関数の極値を求めよ. (1) $f(x)=x^3-3x^2-9x+5$　(2) $f(x)=x+\\dfrac4x$　(3) $f(x)=x\\log x$\n\n"
         "**問2** $f(x)=x^3+ax^2+bx+1$ が $x=-1$ で極大, $x=3$ で極小になるように, 定数 $a$, $b$ の値を定めよ.\n\n"
         "**問3** 方程式 $x^3-3x^2-9x=k$ が異なる3つの実数解をもつような, 定数 $k$ の値の範囲を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_ex"):
+    if answer("pr_ex"):
         st.markdown("**答1** (1) $f'(x)=3(x+1)(x-3)$.")
         st.latex(sign_table(["-1", "3"], [1, -1, 1], [("0", "10"), ("0", "-22")]))
         st.markdown("$x=-1$ で極大値 $10$, $x=3$ で極小値 $-22$.\n\n(2) 定義域は $x\\neq 0$. $f'(x)=1-\\dfrac{4}{x^2}=\\dfrac{(x+2)(x-2)}{x^2}$.")

@@ -5,6 +5,7 @@ import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
 from topics.diff_derivative import trace
+from topics.practice import answer
 
 P = np.pi
 # 名前 → (もとの関数, 導関数, 制限した範囲, 全体をかく範囲, 図の範囲, 範囲の式)
@@ -104,7 +105,7 @@ def _practice():
         "**問1** 次の値を求めよ. (1) $\\sin^{-1}\\left(-\\dfrac{\\sqrt3}{2}\\right)$　(2) $\\cos^{-1}\\left(-\\dfrac{1}{\\sqrt2}\\right)$　"
         "(3) $\\tan^{-1}\\sqrt3$　(4) $\\sin^{-1}\\left(\\sin\\dfrac{2\\pi}{3}\\right)$　(5) $\\cos\\left(\\sin^{-1}\\dfrac35\\right)$\n\n"
         "**問2** 次の関数を微分せよ. (1) $y=\\tan^{-1}2x$　(2) $y=\\sin^{-1}\\dfrac x3$　(3) $y=x\\sin^{-1}x+\\sqrt{1-x^2}$　(4) $y=\\tan^{-1}\\dfrac1x$")
-    if st.toggle("解答・解説を表示", key="pr_it"):
+    if answer("pr_it"):
         st.markdown(
             "**答1** (1) $-\\dfrac{\\pi}{3}$. (2) $\\dfrac{3\\pi}{4}$. (3) $\\dfrac{\\pi}{3}$. "
             "(4) $\\sin\\dfrac{2\\pi}{3}=\\dfrac{\\sqrt3}{2}$ なので $\\dfrac{\\pi}{3}$ ($\\dfrac{2\\pi}{3}$ は値域に入っていない). "

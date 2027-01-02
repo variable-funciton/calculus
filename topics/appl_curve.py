@@ -8,6 +8,7 @@ import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
 from topics.appl_extrema import _runs
+from topics.practice import answer
 
 E = math.e
 
@@ -82,7 +83,7 @@ def _hi_def():
     st.latex(r"y'',\quad f''(x),\quad \frac{d^2y}{dx^2},\quad \frac{d^2}{dx^2}f(x)")
     st.markdown("同じように, $n$ 回続けて微分して得られる関数を**第 $n$ 次導関数**といい, $y^{(n)}$, $f^{(n)}(x)$, $\\dfrac{d^ny}{dx^n}$ などと表す. "
                 "第2次以上の導関数をまとめて**高次導関数**という.")
-    st.caption("f の右肩の (n) には必ず括弧をつける. 括弧がないと, 累乗とまちがえる.")
+    st.caption("f の右肩の (n) には必ずかっこをつける. かっこがないと, 累乗とまちがえる.")
 
 
 def _hi_figure():
@@ -148,7 +149,7 @@ def _hi_practice():
         "**問1** 次の関数の第2次導関数を求めよ. (1) $y=x^4-3x^2+5$　(2) $y=\\sin 3x$　(3) $y=e^{-x^2}$\n\n"
         "**問2** 次の関数の第 $n$ 次導関数を求めよ. (1) $y=e^{2x}$　(2) $y=\\log x$\n\n"
         "**問3** $y=e^{-x}\\sin x$ は $y''+2y'+2y=0$ を満たすことを示せ.")
-    if st.toggle("解答・解説を表示", key="pr_hi"):
+    if answer("pr_hi"):
         st.markdown(
             "**答1** (1) $y'=4x^3-6x$, $y''=12x^2-6$. (2) $y'=3\\cos 3x$, $y''=-9\\sin 3x$. (3) $y'=-2xe^{-x^2}$, $y''=-2e^{-x^2}+4x^2e^{-x^2}=(4x^2-2)e^{-x^2}$.\n\n"
             "**答2** (1) 1回微分するごとに $2$ がかかるので $y^{(n)}=2^ne^{2x}$. (2) $y'=\\dfrac1x$ なので, $\\dfrac1x$ を $n-1$ 回微分したもので $y^{(n)}=\\dfrac{(-1)^{n-1}(n-1)!}{x^n}$.\n\n"
@@ -229,7 +230,7 @@ def _cc_practice():
     st.markdown(
         "**問1** 次の曲線の凹凸を調べ, 変曲点を求めよ. (1) $y=-x^3+6x^2-5$　(2) $y=\\log(x^2+1)$　(3) $y=x^2\\log x$\n\n"
         "**問2** 曲線 $y=x^3+ax^2+bx$ の変曲点が $(1,\\ -3)$ であるように, 定数 $a$, $b$ の値を定めよ.")
-    if st.toggle("解答・解説を表示", key="pr_cc"):
+    if answer("pr_cc"):
         st.markdown(
             "**答1** (1) $y''=-6x+12=-6(x-2)$. $x<2$ で下に凸, $2<x$ で上に凸. 変曲点は $(2,\\ 11)$.\n\n"
             "(2) $y'=\\dfrac{2x}{x^2+1}$, $y''=\\dfrac{2(1-x^2)}{(x^2+1)^2}$. $-1<x<1$ で下に凸, $x<-1$, $1<x$ で上に凸. 変曲点は $(\\pm 1,\\ \\log 2)$.\n\n"
@@ -253,7 +254,7 @@ def _second_test():
     st.markdown("$f''(x)$ が $x=a$ の近くで連続で, $f'(a)=0$ であるとき\n\n"
                 "- $f''(a)>0$ ならば, $f(x)$ は $x=a$ で**極小**\n"
                 "- $f''(a)<0$ ならば, $f(x)$ は $x=a$ で**極大**")
-    st.markdown("接線が水平で, 下に凸なら谷, 上に凸なら山になる, と考えればよい. 増減表をつくらずに極大か極小かを判定できる.")
+    st.markdown("接線が水平で, 下に凸なら谷, 上に凸なら山になる, と考えればよい. 増減表を作らずに極大か極小かを判定できる.")
     with st.container(border=True):
         st.markdown("**例** $f(x)=\\sqrt3\\sin x+\\cos x$ $(0\\leqq x\\leqq 2\\pi)$. $f'(x)=\\sqrt3\\cos x-\\sin x=0$ より $\\tan x=\\sqrt3$, $x=\\dfrac{\\pi}{3},\\ \\dfrac{4\\pi}{3}$. $f''(x)=-\\sqrt3\\sin x-\\cos x$ なので")
         st.latex(r"f''\left(\frac{\pi}{3}\right)=-2<0,\qquad f''\left(\frac{4\pi}{3}\right)=2>0")
@@ -261,7 +262,7 @@ def _second_test():
     st.warning("$f'(a)=0$ かつ $f''(a)=0$ のときは, この方法では**判定できない**. $x^4$ は $x=0$ で極小だが, $x^3$ は $x=0$ で極値をとらない. このときは増減表で調べる.")
     st.subheader("練習問題")
     st.markdown("第2次導関数を用いて, $f(x)=x^2e^{-x}$ の極値を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_ccx"):
+    if answer("pr_ccx"):
         st.markdown("$f'(x)=(2x-x^2)e^{-x}=0$ より $x=0,\\ 2$. $f''(x)=(x^2-4x+2)e^{-x}$ で, $f''(0)=2>0$, $f''(2)=-\\dfrac{2}{e^2}<0$. $x=0$ で極小値 $0$, $x=2$ で極大値 $\\dfrac{4}{e^2}$.")
 
 
@@ -370,7 +371,7 @@ def _gr_practice():
     st.markdown(
         "次の関数の増減, 極値, 凹凸, 変曲点, 漸近線を調べて, グラフをかけ.\n\n"
         "(1) $y=\\dfrac{x^2-1}{x^2}$　(2) $y=xe^{-x}$　(3) $y=\\dfrac{1}{x^2+3}$")
-    if st.toggle("解答・解説を表示", key="pr_gr"):
+    if answer("pr_gr"):
         ans = st.radio("グラフ", ["(1)", "(2)", "(3)"], horizontal=True, key="gr_ans")
         fig = go.Figure()
         if ans == "(1)":
@@ -443,7 +444,7 @@ def _ob_example():
 def _ob_practice():
     st.subheader("練習問題")
     st.markdown("$y=\\dfrac{x^2-x+4}{x-1}$ の増減, 極値, 凹凸, 漸近線を調べよ.")
-    if st.toggle("解答・解説を表示", key="pr_ob"):
+    if answer("pr_ob"):
         st.markdown("$y=x+\\dfrac{4}{x-1}$. $y'=1-\\dfrac{4}{(x-1)^2}=\\dfrac{(x+1)(x-3)}{(x-1)^2}$, $y''=\\dfrac{8}{(x-1)^3}$.\n\n"
                     "$x=-1$ で極大値 $-3$, $x=3$ で極小値 $5$. $x<1$ で上に凸, $1<x$ で下に凸で, 変曲点はない. 漸近線は $x=1$, $y=x$.")
 

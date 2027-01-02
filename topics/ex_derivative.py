@@ -53,7 +53,7 @@ def ex(c):
 
 
 def par(t):
-    """負の数や2項以上の式に括弧を付ける"""
+    """負の数や2項以上の式にかっこを付ける"""
     return f"({t})" if t.startswith("-") or "+" in t or "-" in t else t
 
 
@@ -191,7 +191,7 @@ def g_limform(rng):
     else:
         sol.append(rf"$k={'' if m == 1 else m}h$ とおくと, $h\to 0$ のとき $k\to 0$ で $$\lim_{{k\to 0}}{cf(v)}\dfrac{{f(a+k)-f(a)}}{{k}}={t(v)}$$")
     return Problem("微分係数で表す極限", "標準", rf"関数 $f(x)$ が $x=a$ で微分可能なとき, 極限値 {st} を $f'(a)$ を用いて表せ.", pick(v, cands, t),
-                   hints=[r"$\displaystyle\lim_{k\to 0}\dfrac{f(a+k)-f(a)}{k}=f'(a)$ の形をつくる."] + (["分子に $f(a)$ を引いて足し, 2つの分数に分ける."] if n else [rf"${m}h$ をひとまとまりにみる."]),
+                   hints=[r"$\displaystyle\lim_{k\to 0}\dfrac{f(a+k)-f(a)}{k}=f'(a)$ の形を作る."] + (["分子に $f(a)$ を引いて足し, 2つの分数に分ける."] if n else [rf"${m}h$ をひとまとまりにみる."]),
                    solution=sol, meta=dict(kind="limform", m=m, n=n, r=r),
                    graph=dict(kind="secant", e="x**2", a=1, h=0.5, slope=2, m=m, n=n, r=r,
                               note=f"例として f(x) = x², a = 1 のときを調べる. このとき f′(a) = 2 なので, 式の値は正解の f′(a) の係数 × 2 に近づく."))
@@ -384,7 +384,7 @@ def g_determine(rng):
     return Problem("条件から係数を決める", "標準",
                    rf"関数 $f(x)={f}$ が $f({p})={s}$, $f'({q})={t}$ を満たすとき, 定数 $a$, $b$ の値を求めよ.",
                    pick((F(a), F(b)), cands, lambda v: rf"a={v[0]},\ b={v[1]}"),
-                   hints=["$f'(x)=2ax+b$.", "2つの条件から, $a$, $b$ の連立方程式をつくる."],
+                   hints=["$f'(x)=2ax+b$.", "2つの条件から, $a$, $b$ の連立方程式を作る."],
                    solution=[rf"$f'(x)=2ax+b$. $f({p})={s}$ より ${e1}={s - k}$. $f'({q})={t}$ より ${e2}={t}$.", rf"この連立方程式を解いて $a={a}$, $b={b}$."],
                    meta=dict(kind="determine", k=k, p=p, q=q, s=s, t=t),
                    graph=dict(kind="params", curve=f"a*x**2+b*x+({k})", base=f"({a})*x**2+({b})*x+({k})", view=[-5, 5, min(-8, s - 3), max(8, s + 3)], target=[p, s],

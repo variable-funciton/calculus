@@ -277,7 +277,7 @@ def g_rate(rng):
         st = rf"長さ ${L}\ \mathrm{{m}}$ のはしごが壁に立てかけてある. 下の端を毎秒 ${k}\ \mathrm{{m}}$ の速さで壁から離すとき, 下の端が壁から ${x}\ \mathrm{{m}}$ のところにある瞬間の, 上の端が下がる速さ(m/s)を求めよ."
         cands = [(F(y * k, x), "分母と分子が逆になっていないか."), (u, "上の端と下の端の速さは, 等しいとは限らない."), (F(x * k, L), rf"高さは, はしごの長さ ${L}$ ではなく $\sqrt{{{L}^2-{x}^2}}$."), (F(y * k, L), "関係式を $t$ で微分して求めよう.")]
         sol = [rf"壁からの距離を $x$, 高さを $y$ とすると $x^2+y^2={L * L}$. $t$ で微分して $2x\dfrac{{dx}}{{dt}}+2y\dfrac{{dy}}{{dt}}=0$.", rf"$x={x}$ のとき $y={y}$ なので $\dfrac{{dy}}{{dt}}=-\dfrac{{{x}}}{{{y}}}\cdot {k}=-{tex_fr(v)}$. 下がる速さは毎秒 ${tex_fr(v)}\ \mathrm{{m}}$."]
-        return Problem("いろいろな量の変化率", "標準", st, pick(v, cands), hints=["壁からの距離と高さの関係式をつくる.", "関係式の両辺を $t$ で微分してから, 値を代入する."], solution=sol, meta=dict(kind="rate", q=f"-sqrt({L * L}-x**2)", r=x, k=k, v=v),
+        return Problem("いろいろな量の変化率", "標準", st, pick(v, cands), hints=["壁からの距離と高さの関係式を作る.", "関係式の両辺を $t$ で微分してから, 値を代入する."], solution=sol, meta=dict(kind="rate", q=f"-sqrt({L * L}-x**2)", r=x, k=k, v=v),
                        graph=dict(kind="deriv", e=f"sqrt({L * L}-x**2)", d=f"-x/sqrt({L * L}-x**2)", x=[0, L * 0.98], t=x, note="青い曲線は, 下の端の位置 x と上の端の高さ y の関係. 接線の傾きが dy/dx で, これに dx/dt をかけると dy/dt になる."))
     name, unit, q, n, tx, cf = {"circle": ("円の半径", r"cm^2/s", "面積", 2, r"S=\pi r^2", F(1)), "sphere": ("球の半径", r"cm^3/s", "体積", 3, r"V=\dfrac43\pi r^3", F(4, 3)), "surf": ("球の半径", r"cm^2/s", "表面積", 2, r"S=4\pi r^2", F(4))}[kind]
     v = cf * n * r ** (n - 1) * k

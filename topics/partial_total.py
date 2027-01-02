@@ -6,6 +6,7 @@ import streamlit as st
 from common import C1, C2, C3, C4, GRAY, layout, show
 from topics.int_basic import _dot, _line
 from topics.partial_basic import curve3, grid, point3, scene3, surface
+from topics.practice import answer
 
 PI = float(np.pi)
 
@@ -84,7 +85,7 @@ def _tt_practice():
         "**問1** 次の関数の全微分を求めよ. (1) $z=x^3-5xy+2y^2$　(2) $z=e^x\\cos 2y$　(3) $z=\\dfrac{x}{y}$\n\n"
         "**問2** 次の曲面上の, 指定された点における接平面の方程式を求めよ. (1) $z=xy$, 点 $(2,\\ 3,\\ 6)$　(2) $z=\\sqrt{14-x^2-y^2}$, $x=1,\\ y=2$ に対応する点\n\n"
         "**問3** 抵抗 $R$ は, 電圧 $V$ と電流 $I$ を測って $R=\\dfrac VI$ で求める. $V,\\ I$ が $\\Delta V,\\ \\Delta I$ だけ変化したとき, $\\dfrac{\\Delta R}{R}\\fallingdotseq\\dfrac{\\Delta V}{V}-\\dfrac{\\Delta I}{I}$ が成り立つことを示せ.")
-    if st.toggle("解答・解説を表示", key="pr_tt"):
+    if answer("pr_tt"):
         st.markdown(
             "**答1** (1) $dz=(3x^2-5y)\\,dx+(-5x+4y)\\,dy$. (2) $dz=e^x\\cos 2y\\,dx-2e^x\\sin 2y\\,dy$. (3) $dz=\\dfrac1y\\,dx-\\dfrac{x}{y^2}\\,dy$.\n\n"
             "**答2** (1) $z_x=y=3,\\ z_y=x=2$. $z-6=3(x-2)+2(y-3)$, すなわち $3x+2y-z=6$. (2) $z=3$, $z_x=-\\dfrac xz=-\\dfrac13$, $z_y=-\\dfrac yz=-\\dfrac23$. $z-3=-\\dfrac13(x-1)-\\dfrac23(y-2)$, すなわち $x+2y+3z=14$.\n\n"
@@ -160,8 +161,10 @@ z_v&=2x\cdot 1+3\cdot u=2(u+v)+3u=5u+2v
     with st.container(border=True):
         st.markdown("**例3** (極座標) $z=x^2-y^2,\\ x=r\\cos\\theta,\\ y=r\\sin\\theta$ のとき")
         st.latex(r"""\begin{aligned}
-z_r&=2x\cos\theta-2y\sin\theta=2r(\cos^2\theta-\sin^2\theta)=2r\cos 2\theta\\
-z_\theta&=2x(-r\sin\theta)-2y(r\cos\theta)=-4r^2\sin\theta\cos\theta=-2r^2\sin 2\theta
+z_r&=2x\cos\theta-2y\sin\theta\\
+&=2r(\cos^2\theta-\sin^2\theta)=2r\cos 2\theta\\
+z_\theta&=2x(-r\sin\theta)-2y(r\cos\theta)\\
+&=-4r^2\sin\theta\cos\theta=-2r^2\sin 2\theta
 \end{aligned}""")
     st.warning("$z_u=z_xx_u$ だけでは, $y$ を通した変化がぬけている. $z$ から $u$ へたどる道は, $x$ を通る道と $y$ を通る道の**2本**あり, 両方をたす.")
 
@@ -172,7 +175,7 @@ def _cr_practice():
         "**問1** 次の場合に $\\dfrac{dz}{dt}$ を $t$ の式で表せ. (1) $z=xy,\\ x=t^2+1,\\ y=\\sin t$　(2) $z=\\log(x+y^2),\\ x=t^2,\\ y=3t$\n\n"
         "**問2** $z=f(x,\\ y)$ が全微分可能で, $x=e^{2t},\\ y=\\cos t$ のとき, $\\dfrac{dz}{dt}$ を $t,\\ z_x,\\ z_y$ で表せ.\n\n"
         "**問3** $z=x^2y,\\ x=2u-v,\\ y=u+v$ のとき, $z_u,\\ z_v$ を $x,\\ y$ の式で表せ.")
-    if st.toggle("解答・解説を表示", key="pr_cr"):
+    if answer("pr_cr"):
         st.markdown(
             "**答1** (1) $\\dfrac{dz}{dt}=y\\cdot 2t+x\\cos t=2t\\sin t+(t^2+1)\\cos t$. (2) $\\dfrac{dz}{dt}=\\dfrac{1}{x+y^2}\\cdot 2t+\\dfrac{2y}{x+y^2}\\cdot 3=\\dfrac{2t+18t}{10t^2}=\\dfrac2t$.\n\n"
             "**答2** $\\dfrac{dz}{dt}=2e^{2t}z_x-z_y\\sin t$.\n\n"

@@ -347,7 +347,7 @@ def g_calc(rng):
     v = B - A
     if A == 0 or v == 0 or v.denominator > 3:
         raise Retry
-    cands = [(B + A, "$F(b)-F(a)$ である. 引き算の符号, 括弧のはずし方を確かめよう."), (B, rf"下端 $x={a}$ の値を引くのを忘れていないか."), (-v, "上端の値から下端の値を引く."), (pv(c, b) - pv(c, a), "不定積分を求めてから代入する."), (v + 1, "計算を確かめよう.")]
+    cands = [(B + A, "$F(b)-F(a)$ である. 引き算の符号, かっこのはずし方を確かめよう."), (B, rf"下端 $x={a}$ の値を引くのを忘れていないか."), (-v, "上端の値から下端の値を引く."), (pv(c, b) - pv(c, a), "不定積分を求めてから代入する."), (v + 1, "計算を確かめよう.")]
     return Problem("定積分の計算", "基本", rf"定積分 ${INT(br(px(c)), a, b)}$ の値を求めよ.", pick(v, cands), hints=[r"$\displaystyle\int_a^bf(x)\,dx=\Bigl[F(x)\Bigr]_a^b=F(b)-F(a)$.", rf"不定積分の1つは ${px(P)}$."],
                    solution=[rf"${ev_tex(P, a, b)}={tex_fr(v)}$."], meta=dict(kind="int", f=ex(c), a=str(a), b=str(b)), graph=agraph(ex(c), a, b))
 
@@ -554,7 +554,7 @@ def g_find(rng):
     x, t0 = (0, 5), 1
     if kind == "asin":
         f, fe, ok = rf"\dfrac{{dx}}{{\sqrt{{{s}-x^2}}}}", f"1/sqrt({s}-x**2)", AS
-        bad = [(one(AS), rf"$\dfrac{{1}}{{{a}}}$ がつくのは $\tan^{{-1}}$ の公式. 微分して確かめよう."), (one(AT), "分母に根号があるかどうかを確かめよう."), ((rf"\log\left|x+\sqrt{{{s}-x^2}}\right|", f"log(Abs(x+sqrt({s}-x**2)))"), r"対数になるのは, $\sqrt{x^2+A}$ の形(根号の中の $x^2$ の符号が正)のとき.")]
+        bad = [(one(AS), rf"$\dfrac{{1}}{{{a}}}$ が作のは $\tan^{{-1}}$ の公式. 微分して確かめよう."), (one(AT), "分母に根号があるかどうかを確かめよう."), ((rf"\log\left|x+\sqrt{{{s}-x^2}}\right|", f"log(Abs(x+sqrt({s}-x**2)))"), r"対数になるのは, $\sqrt{x^2+A}$ の形(根号の中の $x^2$ の符号が正)のとき.")]
         R = s ** 0.5
         x, t0 = (-R * 0.99, R * 0.99), R / 3
     elif kind == "atan":
@@ -640,7 +640,7 @@ def g_fdef(rng):
             th, B, Be = rng.choice([(F(1, 6), str(h), str(h)), (F(1, 4), co(h) + r"\sqrt2", f"{h}*sqrt(2)"), (F(1, 3), co(h) + r"\sqrt3", f"{h}*sqrt(3)")])
             f, fe, an, v = rf"\dfrac{{1}}{{\sqrt{{{a * a}-x^2}}}}", f"1/sqrt({a * a}-x**2)", rf"\sin^{{-1}}\dfrac{{x}}{{{a}}}", th
             sw = {F(1, 6): F(1, 3), F(1, 3): F(1, 6), F(1, 4): F(1, 2)}[th]
-            bad = [(sw, r"$\sin\dfrac{\pi}{6}=\dfrac12$, $\sin\dfrac{\pi}{4}=\dfrac{1}{\sqrt2}$, $\sin\dfrac{\pi}{3}=\dfrac{\sqrt3}{2}$ である."), (th / a, rf"$\dfrac{{1}}{{{a}}}$ がつくのは $\tan^{{-1}}$ の公式."), (sw / a, "公式の形と, 三角関数の値を確かめよう.")]
+            bad = [(sw, r"$\sin\dfrac{\pi}{6}=\dfrac12$, $\sin\dfrac{\pi}{4}=\dfrac{1}{\sqrt2}$, $\sin\dfrac{\pi}{3}=\dfrac{\sqrt3}{2}$ である."), (th / a, rf"$\dfrac{{1}}{{{a}}}$ が作のは $\tan^{{-1}}$ の公式."), (sw / a, "公式の形と, 三角関数の値を確かめよう.")]
         else:
             a = h + 1
             th, B, Be = rng.choice([(F(1, 4), str(a), str(a)), (F(1, 3), co(a) + r"\sqrt3", f"{a}*sqrt(3)")])

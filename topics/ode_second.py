@@ -5,6 +5,7 @@ import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
 from topics.int_basic import _dot, _line
+from topics.practice import answer
 
 ANY2 = "$C_1,\\ C_2$ は任意定数とする."
 
@@ -30,7 +31,7 @@ def lin2(a, f, b, g, d=2):
 # ------------------------------------------------------------
 def _td_def():
     st.subheader("2階微分方程式の一般解と特殊解")
-    st.markdown("2階微分方程式の解で, **2個の任意定数をふくむ**ものを**一般解**という. 例えば")
+    st.markdown("2階微分方程式の解で, **2個の任意定数を含む**ものを**一般解**という. 例えば")
     st.latex(r"\frac{d^2x}{dt^2}=9x\quad\text{の一般解は}\quad x=C_1e^{3t}+C_2e^{-3t}")
     st.markdown("である. 実際, $\\dfrac{dx}{dt}=3C_1e^{3t}-3C_2e^{-3t}$, $\\dfrac{d^2x}{dt^2}=9C_1e^{3t}+9C_2e^{-3t}=9x$ となる. 任意定数に特別な値を代入した解を**特殊解**という. 任意定数が2個あるので, 特殊解を決めるには**条件が2個**必要である.")
     st.markdown("| 条件 | 指定する値 | 例 |\n|:-:|:-:|:-:|\n| **初期条件** | 1つの $t$ の値での $x$ と $\\dfrac{dx}{dt}$ | $t=0$ のとき $x=2,\\ \\dfrac{dx}{dt}=0$ |\n| **境界条件** | 異なる $t$ の値での $x$ | $t=0$ のとき $x=1$, $t=1$ のとき $x=0$ |")
@@ -71,9 +72,9 @@ def _td_practice():
         "(1) $x=C_1t^3+\\dfrac{C_2}{t^2}$ ($C_1,\\ C_2$ は任意定数)は一般解であることを示せ.\n\n"
         "(2) 初期条件「$t=1$ のとき $x=3,\\ \\dfrac{dx}{dt}=-1$」を満たす解を求めよ.\n\n"
         "**問2** $\\dfrac{d^2x}{dt^2}=x$ の一般解は $x=C_1e^t+C_2e^{-t}$ である. 境界条件「$t=0$ のとき $x=0$, $t=\\log 2$ のとき $x=3$」を満たす解を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_td"):
+    if answer("pr_td"):
         st.markdown(
-            "**答1** (1) $\\dfrac{dx}{dt}=3C_1t^2-\\dfrac{2C_2}{t^3}$, $\\dfrac{d^2x}{dt^2}=6C_1t+\\dfrac{6C_2}{t^4}$ より $t^2\\dfrac{d^2x}{dt^2}=6C_1t^3+\\dfrac{6C_2}{t^2}=6x$. 任意定数を2個ふくむので一般解である.\n\n"
+            "**答1** (1) $\\dfrac{dx}{dt}=3C_1t^2-\\dfrac{2C_2}{t^3}$, $\\dfrac{d^2x}{dt^2}=6C_1t+\\dfrac{6C_2}{t^4}$ より $t^2\\dfrac{d^2x}{dt^2}=6C_1t^3+\\dfrac{6C_2}{t^2}=6x$. 任意定数を2個含むので一般解である.\n\n"
             "(2) $C_1+C_2=3$, $3C_1-2C_2=-1$ より $C_1=1,\\ C_2=2$. $x=t^3+\\dfrac{2}{t^2}$.\n\n"
             "**答2** $C_1+C_2=0$, $2C_1+\\dfrac12C_2=3$ より $C_1=2,\\ C_2=-2$. $x=2e^t-2e^{-t}$.")
 
@@ -146,7 +147,7 @@ def _lw_practice():
         "**問1** ロンスキアンを求めて, 次の2つの関数が線形独立であることを示せ. (1) $e^{-t},\\ te^{-t}$　(2) $\\cos 2t,\\ \\sin 2t$\n\n"
         "**問2** 微分方程式 $\\dfrac{d^2x}{dt^2}+4x=8t^2$ について, 次の問いに答えよ.\n\n"
         "(1) $x=2t^2-1$ は解であることを示せ.　(2) $\\cos 2t,\\ \\sin 2t$ が $\\dfrac{d^2x}{dt^2}+4x=0$ の解であることを用いて, 一般解を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_lw"):
+    if answer("pr_lw"):
         st.markdown(
             "**答1** (1) $W=e^{-t}(1-t)e^{-t}-(-e^{-t})te^{-t}=e^{-2t}\\neq 0$. (2) $W=\\cos 2t\\cdot 2\\cos 2t-(-2\\sin 2t)\\sin 2t=2\\neq 0$. どちらも線形独立である.\n\n"
             "**答2** (1) $\\dfrac{d^2x}{dt^2}=4$ より, 左辺 $=4+4(2t^2-1)=8t^2$. (2) 問1 (2) より $\\cos 2t,\\ \\sin 2t$ は線形独立なので, $x=2t^2-1+C_1\\cos 2t+C_2\\sin 2t$ ($C_1,\\ C_2$ は任意定数).")
@@ -228,7 +229,7 @@ def _cq_practice():
         "(1) $\\dfrac{d^2x}{dt^2}+3\\dfrac{dx}{dt}-10x=0$　(2) $\\dfrac{d^2x}{dt^2}-7\\dfrac{dx}{dt}=0$　(3) $\\dfrac{d^2x}{dt^2}+8\\dfrac{dx}{dt}+16x=0$\n\n"
         "(4) $\\dfrac{d^2x}{dt^2}+2x=0$　(5) $\\dfrac{d^2x}{dt^2}-6\\dfrac{dx}{dt}+10x=0$　(6) $\\dfrac{d^2x}{dt^2}-4\\dfrac{dx}{dt}+x=0$\n\n"
         "**問2** $\\dfrac{d^2x}{dt^2}+2\\dfrac{dx}{dt}+x=0$ の解のうち, 初期条件「$t=0$ のとき $x=3,\\ \\dfrac{dx}{dt}=-1$」を満たすものを求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_cq"):
+    if answer("pr_cq"):
         st.markdown(
             "**答1** (1) $\\lambda=2,\\ -5$. $x=C_1e^{2t}+C_2e^{-5t}$. (2) $\\lambda=0,\\ 7$. $x=C_1+C_2e^{7t}$. (3) $\\lambda=-4$ (2重解). $x=(C_1+C_2t)e^{-4t}$. "
             "(4) $\\lambda=\\pm\\sqrt2\\,i$. $x=C_1\\cos\\sqrt2\\,t+C_2\\sin\\sqrt2\\,t$. (5) $\\lambda=3\\pm i$. $x=e^{3t}(C_1\\cos t+C_2\\sin t)$. (6) $\\lambda=2\\pm\\sqrt3$. $x=C_1e^{(2+\\sqrt3)t}+C_2e^{(2-\\sqrt3)t}$.\n\n"

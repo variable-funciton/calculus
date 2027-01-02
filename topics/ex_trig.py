@@ -58,7 +58,7 @@ def g_lim(rng):
         parts.append(rf"\dfrac{{{top}}}{{{kx(a)}}}")
     if kind[2] == "s":
         parts.append(rf"\dfrac{{{kx(b)}}}{{{bot}}}")
-    hint = r"$\displaystyle\lim_{\theta\to 0}\dfrac{\sin\theta}{\theta}=1$ の形をつくる." + (r" $\tan\theta=\dfrac{\sin\theta}{\cos\theta}$, $\cos\theta\to 1$ にも注意." if kind[0] == "t" else "")
+    hint = r"$\displaystyle\lim_{\theta\to 0}\dfrac{\sin\theta}{\theta}=1$ の形を作る." + (r" $\tan\theta=\dfrac{\sin\theta}{\cos\theta}$, $\cos\theta\to 1$ にも注意." if kind[0] == "t" else "")
     return Problem("三角関数の極限", "基本", rf"極限 $\displaystyle\lim_{{x\to 0}}\dfrac{{{top}}}{{{bot}}}$ を求めよ.", pick(v, cands),
                    hints=[hint, rf"${ratio(a, b)}$ をくくり出す."],
                    solution=[rf"$$\lim_{{x\to 0}}\dfrac{{{top}}}{{{bot}}}=\lim_{{x\to 0}}{ratio(a, b)}\cdot" + r"\cdot".join(parts) + f"={tex_fr(v)}$$"]

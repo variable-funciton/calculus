@@ -5,6 +5,7 @@ import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
 from topics.diff_function import PI_TICKS
+from topics.practice import answer
 
 # 名前 → (関数, 導関数, 図の左端, 右端, 導関数の式)
 FUNCS = {
@@ -26,8 +27,8 @@ def _definition():
 
 
 def trace(funcs, key, text, pi=False):
-    """接線の傾きをたどって導関数のグラフをつくる図(6, 7 の項でも使う)。funcs は FUNCS と同じ形"""
-    st.subheader("接線の傾きから導関数のグラフをつくる")
+    """接線の傾きをたどって導関数のグラフを作る図(6, 7 の項でも使う)。funcs は FUNCS と同じ形"""
+    st.subheader("接線の傾きから導関数のグラフを作る")
     st.markdown(text)
     name = st.radio("関数 $f(x)$", list(funcs), horizontal=True, key=f"{key}_f")
     f, df, lo, hi, tex = funcs[name]
@@ -101,7 +102,7 @@ def _practice_d():
         "**問1** 定義にしたがって, 次の関数を微分せよ. (1) $f(x)=x^2+3x$　(2) $f(x)=\\dfrac{1}{x+1}$\n\n"
         "**問2** 公式を使って, $y=x^5$ を微分せよ. また, $x=-1$ における微分係数を求めよ.\n\n"
         "**問3** $f(x)=x^3$ のグラフで, 接線の傾きが $12$ になる点の座標をすべて求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_dd"):
+    if answer("pr_dd"):
         st.markdown(
             "**答1** (1) $f(x+h)-f(x)=2xh+h^2+3h$ なので $f'(x)=\\displaystyle\\lim_{h\\to 0}(2x+h+3)=2x+3$. "
             "(2) $\\dfrac{1}{x+h+1}-\\dfrac{1}{x+1}=\\dfrac{-h}{(x+h+1)(x+1)}$ なので "
@@ -182,7 +183,8 @@ def _proof():
     with st.expander("(4) 商の導関数の証明"):
         st.markdown("まず $\\dfrac{1}{g(x)}$ を微分する. $g(x)\\neq 0$ で $g(x+h)\\to g(x)$ なので, $h$ が $0$ に十分近ければ $g(x+h)\\neq 0$ である.")
         st.latex(r"""\begin{aligned}
-\frac1h\left\{\frac{1}{g(x+h)}-\frac{1}{g(x)}\right\}&=-\frac{g(x+h)-g(x)}{h}\cdot\frac{1}{g(x+h)g(x)}\\
+&\frac1h\left\{\frac{1}{g(x+h)}-\frac{1}{g(x)}\right\}\\
+&=-\frac{g(x+h)-g(x)}{h}\cdot\frac{1}{g(x+h)g(x)}\\
 &\to-\frac{g'(x)}{\{g(x)\}^2}\quad(h\to 0)
 \end{aligned}""")
         st.markdown("これと積の導関数から")
@@ -250,7 +252,7 @@ def _practice_r():
         "**問1** (1) $y=2x^4-3x^2+5x-1$　(2) $y=(x^2-3)(2x+1)$\n\n"
         "**問2** (1) $y=\\dfrac{2x-1}{x+3}$　(2) $y=\\dfrac{1}{x^2+1}$　(3) $y=x-\\dfrac{2}{x^3}$　(4) $y=x\\sqrt{x}$　(5) $y=\\dfrac{1}{\\sqrt[3]{x}}$　(6) $y=(5x-2)^3$\n\n"
         "**問3** $f(x)$, $g(x)$, $k(x)$ が微分可能なとき, $\\{f(x)g(x)k(x)\\}'$ を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_dr"):
+    if answer("pr_dr"):
         st.markdown(
             "**答1** (1) $y'=8x^3-6x+5$. (2) $y'=2x(2x+1)+(x^2-3)\\cdot 2=6x^2+2x-6$.\n\n"
             "**答2** (1) $y'=\\dfrac{2(x+3)-(2x-1)}{(x+3)^2}=\\dfrac{7}{(x+3)^2}$. "

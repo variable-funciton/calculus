@@ -5,6 +5,7 @@ import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
 from topics.int_basic import _dot, _line
+from topics.practice import answer
 
 PI = float(np.pi)
 
@@ -64,7 +65,7 @@ def _fv_def():
 # 名前 → (f, 半分の幅, z の範囲, 説明)
 SURF = {
     "$z=2x-y+1$": (lambda x, y: 2 * x - y + 1, 2.0, (-5, 7), "平面. $2x-y-z+1=0$ と変形すると, 法線ベクトルの1つは $(2,\\ -1,\\ -1)$ とわかる."),
-    "$z=4-x^2$": (lambda x, y: 4 - x * x, 2.0, (0, 4.2), "$y$ をふくまないので, どの平面 $y=k$ で切っても同じ放物線になる."),
+    "$z=4-x^2$": (lambda x, y: 4 - x * x, 2.0, (0, 4.2), "$y$ を含まないので, どの平面 $y=k$ で切っても同じ放物線になる."),
     "$z=x^2-y^2$": (lambda x, y: x * x - y * y, 2.0, (-4, 4), "$x$ 軸の方向では下に凸, $y$ 軸の方向では上に凸の, 鞍(くら)のような形になる."),
     "$z=\\sin x\\cos y$": (lambda x, y: np.sin(x) * np.cos(y), 4.0, (-1.5, 1.5), "山と谷が交互にならぶ."),
 }
@@ -156,7 +157,7 @@ def _fv_practice():
         "**問1** 次の関数の定義域を求めよ. (1) $z=\\log(x-y)$　(2) $z=\\dfrac{1}{x^2+y^2-1}$\n\n"
         "**問2** 次の関数はどのような曲面を表すか. (1) $z=3-\\sqrt{x^2+y^2}$　(2) $z=-x+4y+2$\n\n"
         "**問3** 次の極限を調べよ. (1) $\\displaystyle\\lim_{(x,y)\\to(1,-2)}(x^2y+3y)$　(2) $\\displaystyle\\lim_{(x,y)\\to(0,0)}\\dfrac{2x^2+y^2}{x^2+y^2}$　(3) $\\displaystyle\\lim_{(x,y)\\to(0,0)}\\dfrac{x^3}{x^2+y^2}$")
-    if st.toggle("解答・解説を表示", key="pr_fv2"):
+    if answer("pr_fv2"):
         st.markdown(
             "**答1** (1) $x>y$. (2) $x^2+y^2\\neq 1$ (単位円の周をのぞいた平面全体).\n\n"
             "**答2** (1) 直線 $z=3-x$ $(x\\geqq 0)$ を $z$ 軸のまわりに回転した面で, 点 $(0,\\ 0,\\ 3)$ を頂点とする下に開いた円錐面. (2) 点 $(0,\\ 0,\\ 2)$ を通り, 法線ベクトルの1つが $(1,\\ -4,\\ 1)$ の平面.\n\n"
@@ -182,7 +183,10 @@ f_x(a,\ b)&=\lim_{h\to 0}\frac{f(a+h,\ b)-f(a,\ b)}{h}\\
 f_y(a,\ b)&=\lim_{k\to 0}\frac{f(a,\ b+k)-f(a,\ b)}{k}
 \end{aligned}""")
     st.markdown("各点 $(x,\\ y)$ に偏微分係数を対応させた関数を**偏導関数**といい, 次のように書く. 偏導関数を求めることを**偏微分する**という.")
-    st.latex(r"f_x,\quad z_x,\quad \frac{\partial f}{\partial x},\quad \frac{\partial z}{\partial x}\qquad\text{および}\qquad f_y,\quad z_y,\quad \frac{\partial f}{\partial y},\quad \frac{\partial z}{\partial y}")
+    st.latex(r"""\begin{aligned}
+&f_x,\quad z_x,\quad \frac{\partial f}{\partial x},\quad \frac{\partial z}{\partial x}\\
+&f_y,\quad z_y,\quad \frac{\partial f}{\partial y},\quad \frac{\partial z}{\partial y}
+\end{aligned}""")
     st.info("$f_x$ を求めるには, $y$ を**定数とみなして** $x$ で微分する. $f_y$ を求めるには, $x$ を定数とみなして $y$ で微分する.")
 
 
@@ -190,7 +194,7 @@ def _pd_ex():
     with st.container(border=True):
         st.markdown("**例1** $z=x^3-4x^2y+5y^2$ のとき")
         st.latex(r"z_x=3x^2-8xy,\qquad z_y=-4x^2+10y")
-        st.markdown("$5y^2$ は $x$ をふくまないので, $x$ で偏微分すると $0$ になる.")
+        st.markdown("$5y^2$ は $x$ を含まないので, $x$ で偏微分すると $0$ になる.")
     with st.container(border=True):
         st.markdown("**例2** $z=\\cos(3x-y^2)$ のとき, 合成関数の微分により")
         st.latex(r"z_x=-3\sin(3x-y^2),\qquad z_y=2y\sin(3x-y^2)")
@@ -244,7 +248,7 @@ def _pd_practice():
         "(1) $z=2x^4y-3xy^2+y$　(2) $z=e^{2x}\\sin 3y$　(3) $z=\\log(x^2+4y)$　(4) $z=\\sqrt{5x-y^2}$　(5) $z=\\dfrac{x-y}{x+3y}$　(6) $z=(x+2y)e^{xy}$\n\n"
         "**問2** $f(x,\\ y)=x^2y^3-\\dfrac xy$ について, $f_x(2,\\ 1)$ と $f_y(2,\\ 1)$ を求めよ.\n\n"
         "**問3** $f(x,\\ y,\\ z)=xe^{yz}$ を偏微分せよ.")
-    if st.toggle("解答・解説を表示", key="pr_pd"):
+    if answer("pr_pd"):
         st.markdown(
             "**答1** (1) $z_x=8x^3y-3y^2$, $z_y=2x^4-6xy+1$. (2) $z_x=2e^{2x}\\sin 3y$, $z_y=3e^{2x}\\cos 3y$. (3) $z_x=\\dfrac{2x}{x^2+4y}$, $z_y=\\dfrac{4}{x^2+4y}$.\n\n"
             "(4) $z_x=\\dfrac{5}{2\\sqrt{5x-y^2}}$, $z_y=-\\dfrac{y}{\\sqrt{5x-y^2}}$. (5) $z_x=\\dfrac{4y}{(x+3y)^2}$, $z_y=-\\dfrac{4x}{(x+3y)^2}$. (6) $z_x=(1+xy+2y^2)e^{xy}$, $z_y=(2+x^2+2xy)e^{xy}$.\n\n"

@@ -100,7 +100,7 @@ def g_parallel(rng):
     other = k + nz(rng, -4, 4)
     cands = [((F(m), F(pv(f, t))), "接点の $y$ 座標を, そのまま $y$ 切片にしていないか."), ((F(m), F(-k) if k else F(t)), "$y$ 切片の符号を確かめよう."), ((F(m), F(c)), "接点を求めてから, その点を通る直線にする."), ((F(m), F(k + 2)), "計算を確かめよう."), ((F(-m), F(k)), "平行な直線の傾きは等しい.")]
     return Problem("傾きが与えられた接線", "基本", rf"曲線 $y={poly_tex(f, 'x')}$ の接線で, 直線 ${line(m, other)}$ に平行なものの方程式を求めよ.", pick((F(m), F(k)), cands, lambda v: line(*v)),
-                   hints=[rf"平行なので, 傾きは ${m}$. $y'={m}$ となる $x$ を求める.", "接点の座標を求めて, 直線の方程式をつくる."],
+                   hints=[rf"平行なので, 傾きは ${m}$. $y'={m}$ となる $x$ を求める.", "接点の座標を求めて, 直線の方程式を作る."],
                    solution=[rf"$y'={poly_tex(d, 'x')}={m}$ より $x={t}$. 接点は ${pt(t, pv(f, t))}$.", rf"接線は ${line(m, k)}$."],
                    meta=dict(kind="touch", f=ex(f), t=t), graph=tgraph(ex(f), ex(d), 0, (t - 4, t + 4), goal=m))
 
@@ -125,7 +125,7 @@ def g_outside(rng):
     ok = (L(t1), L(t2))
     wrong = [w for w in wrong if set(w[0]) != set(ok)]
     return Problem("曲線の外の点から引いた接線", "標準", rf"点 ${pt(p, q)}$ から曲線 $y={poly_tex(f, 'x')}$ に引いた接線の方程式をすべて求めよ.", pick(ok, wrong, tex),
-                   hints=[rf"接点を ${pt('t', poly_tex(f, 't'))}$ とおく.", rf"接線が点 ${pt(p, q)}$ を通る条件から, $t$ の方程式をつくる."],
+                   hints=[rf"接点を ${pt('t', poly_tex(f, 't'))}$ とおく.", rf"接線が点 ${pt(p, q)}$ を通る条件から, $t$ の方程式を作る."],
                    solution=[rf"接点を ${pt('t', poly_tex(f, 't'))}$ とおくと, 接線は $y-{par(poly_tex(f, 't'))}=2t(x-t)$, すなわち $y=2tx-t^2{'' if c == 0 else '+' if c > 0 else '-'}{'' if c == 0 else abs(c)}$.",
                              rf"点 ${pt(p, q)}$ を通るので ${poly_tex([t1 * t2, -(t1 + t2), 1], 't')}=0$. よって $t={t1},\ {t2}$.", rf"接線は ${tex(ok)}$."],
                    meta=dict(kind="outside", f=ex(f), p=p, q=q), graph=tgraph(ex(f), "2*x", 0, (min(t1, p) - 2, max(t2, p) + 2), P=[p, q]))
@@ -263,7 +263,7 @@ def g_ext_cubic(rng):
     cands = [(mm(m, b, M, a), "極大と極小が逆になっていないか. $f'(x)$ の符号の変化を確かめよう."), (mm(a, M, b, m), "極値は $x$ の値ではなく, $f(x)$ の値."),
              (mm(pv(c, -a), -a, pv(c, -b), -b), "因数分解の符号を確かめよう."), (mm(-M, a, -m, b), "$f(x)$ に代入した値の符号を確かめよう."), (mm(M + 1, a, m + 1, b), "$f(x)$ に代入した値を確かめよう.")]
     return Problem("3次関数の極値", "基本", rf"関数 $f(x)={poly_tex(c, 'x')}$ の極値を求めよ.", four(mm(M, a, m, b), cands),
-                   hints=[rf"$f'(x)={poly_tex(d, 'x')}=0$ を解く.", "増減表をつくり, $f'(x)$ の符号の変化を調べる."],
+                   hints=[rf"$f'(x)={poly_tex(d, 'x')}=0$ を解く.", "増減表を作り, $f'(x)$ の符号の変化を調べる."],
                    solution=[rf"$f'(x)={poly_tex(d, 'x')}={prod_tex(s, p, q)}$.", "$$" + sign_table([str(p), str(q)], sg, [("0", str(pv(c, p))), ("0", str(pv(c, q)))]) + "$$", rf"よって, $x={a}$ で極大値 ${M}$, $x={b}$ で極小値 ${m}$ をとる."],
                    meta=dict(kind="ext2", f=ex(c), a=a, b=b, M=M, m=m), graph=dgraph(ex(c), ex(d), (p - 2, q + 2), p))
 
@@ -317,7 +317,7 @@ def g_ext_trans(rng):
         return rf"\text{{{word}}}\ {v}"
     return Problem("いろいろな関数の極値", "標準", rf"関数 $f(x)={r['f']}${r['dom']} の極値を求めよ.",
                    four(t(w, r["val"]), [(t(o, r["val"]), "$f'(x)$ の符号の変化を確かめよう. 極大と極小が逆になっている."), (t(w, r["vals"][0]), rf"$x={r['at']}$ を $f(x)$ に代入した値を確かめよう."), (t(w, r["vals"][1]), rf"$x={r['at']}$ を $f(x)$ に代入した値を確かめよう."), (t(o, r["vals"][0]), "符号の変化と, 代入した値を確かめよう.")]),
-                   hints=["$f'(x)=0$ となる $x$ を求める.", "増減表をつくり, $f'(x)$ の符号の変化を調べる."],
+                   hints=["$f'(x)=0$ となる $x$ を求める.", "増減表を作り, $f'(x)$ の符号の変化を調べる."],
                    solution=[rf"$f'(x)={r['d']}$. $f'(x)=0$ となるのは $x={r['at']}$.", _ttab(r), rf"よって, $x={r['at']}$ で{w} ${r['val']}$ をとる."],
                    meta=dict(kind="ext1", f=r["e"], mx=r["mx"], at=r["at"]), graph=dgraph(r["e"], r["de"], r["rg"], sum(r["rg"]) / 2))
 

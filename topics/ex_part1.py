@@ -148,7 +148,7 @@ def g_rot(rng):
     Z = lambda z: ("z=" + z[1], z[2])                                                       # noqa: E731
     w = "$y=0$ とおいたとき, もとの曲線になるか確かめよう."
     only = (f"z={c}", v.replace("+y**2", "").replace("-y**2", ""))
-    bad = [(only, "$y$ をふくまない式は, $y$ 軸の方向にのばした面(柱のような面)を表す. 回転面ではない.")] + [(Z(z), w) for z in o]
+    bad = [(only, "$y$ を含まない式は, $y$ 軸の方向にのばした面(柱のような面)を表す. 回転面ではない.")] + [(Z(z), w) for z in o]
     dom = rf"0\leqq x\leqq {a}" if i == 2 else "x>0" if i == 4 else r"x\geqq 0"
     return mk("回転面の方程式", "基本", f"$zx$ 平面の曲線 $z={c}$ $({dom})$ を, $z$ 軸のまわりに1回転してできる曲面の方程式を選べ.", Z(RS[i](a)), bad, ["回転面では, $z$ 軸からの距離 $\\sqrt{x^2+y^2}$ が等しい点の高さは等しい.", "曲線の式の $x$ を $\\sqrt{x^2+y^2}$ におきかえる."],
               [f"$z={c}$ の $x$ を $\\sqrt{{x^2+y^2}}$ におきかえて $z={f}$.", f"この曲面は, {nm}である."], dict(kind="rot", c=only[1]), surf(v, 2.0 if i != 2 else a * 1.1, (0.7, 0.4)))
@@ -217,9 +217,9 @@ def g_poly(rng):
     Z = lambda Q: (f"{VZ(v)}={ptex(Q)}", pval(Q))                                           # noqa: E731
     both = add(D(P), E_(P))
     bad = [(Z(E_(P)), f"これは $z_{o}$ である. ${o}$ を定数とみなして, ${v}$ で微分する.")]
-    bad += [(Z(add(ok, only)), f"${v}$ をふくまない項を ${v}$ で偏微分すると $0$ になる.")] if only else []
+    bad += [(Z(add(ok, only)), f"${v}$ を含まない項を ${v}$ で偏微分すると $0$ になる.")] if only else []
     bad += [(Z(both), f"${o}$ は定数とみなす. ${o}$ での微分をたす必要はない."), (Z(D(E_(P))), f"${v}$ だけで微分する. ${o}$ では微分しない."), (Z({k: P[k2] for k, k2 in ((( i - 1, j) if v == "x" else (i, j - 1), (i, j)) for i, j in P) if min(k) >= 0}), "次数を前にかけるのを忘れていないか.")]
-    return mk("整式の偏微分", "基本", f"関数 $z={ptex(P)}$ の偏導関数 $z_{v}$ を求めよ.", Z(ok), bad, [f"${o}$ を定数とみなして, ${v}$ で微分する.", f"${v}$ をふくまない項は, 微分すると $0$ になる."], [f"${o}$ を定数とみなして ${v}$ で微分すると $z_{v}={ptex(ok)}$."], dict(kind="part", f=pval(P), v=v), surf(pval(P), 1.5, (1, 0.5)))
+    return mk("整式の偏微分", "基本", f"関数 $z={ptex(P)}$ の偏導関数 $z_{v}$ を求めよ.", Z(ok), bad, [f"${o}$ を定数とみなして, ${v}$ で微分する.", f"${v}$ を含まない項は, 微分すると $0$ になる."], [f"${o}$ を定数とみなして ${v}$ で微分すると $z_{v}={ptex(ok)}$."], dict(kind="part", f=pval(P), v=v), surf(pval(P), 1.5, (1, 0.5)))
 
 
 INN = [lambda r: {(1, 0): sgn(r, 2, 3, 4, 5), (0, 1): sgn(r, 2, 3, 4, 5)}, lambda r: {(2, 0): r.choice([1, 2, 3]), (0, 2): r.choice([1, 2, 3])}, lambda r: {(1, 1): r.choice([1, 2, 3])}, lambda r: {(2, 1): r.choice([1, 2])}, lambda r: {(2, 0): r.choice([1, 2]), (0, 1): sgn(r, 1, 3, 5)}, lambda r: {(1, 2): r.choice([1, 2, 3])}]
@@ -359,7 +359,7 @@ def g_tot(rng):
     w = lambda z: f"({z})" if (any(q in z[1:] for q in "+-") and not (z.count("(") or z.count("{"))) else z                 # noqa: E731
     one = lambda z: "" if z == "1" else "-" if z == "-1" else w(z)                           # noqa: E731
     T = lambda p, q: (rf"dz={plus(one(p[0]) + chr(92) + ',dx', one(q[0]) + chr(92) + ',dy')}", f"({p[1]})*P+({q[1]})*Q")    # noqa: E731
-    bad = [(T(B, A), "$dx$ には $z_x$, $dy$ には $z_y$ をかける."), ((f"dz={plus(w(A[0]), w(B[0]) if not neg(B[0]) or w(B[0]) != B[0] else B[0])}", f"({A[1]})+({B[1]})"), "全微分は, $dx$ と $dy$ をふくむ式である."), ((rf"dz={one(A[0])}\,dx", f"({A[1]})*P"), "$y$ の変化による分も必要である."), ((T((A[0], A[1]), ((B[0][1:] if neg(B[0]) else "-" + w(B[0])), f"-({B[1]})"))), "$z_y$ の符号を確かめよう.")]
+    bad = [(T(B, A), "$dx$ には $z_x$, $dy$ には $z_y$ をかける."), ((f"dz={plus(w(A[0]), w(B[0]) if not neg(B[0]) or w(B[0]) != B[0] else B[0])}", f"({A[1]})+({B[1]})"), "全微分は, $dx$ と $dy$ を含む式である."), ((rf"dz={one(A[0])}\,dx", f"({A[1]})*P"), "$y$ の変化による分も必要である."), ((T((A[0], A[1]), ((B[0][1:] if neg(B[0]) else "-" + w(B[0])), f"-({B[1]})"))), "$z_y$ の符号を確かめよう.")]
     return mk("全微分", "基本", f"関数 $z={t}$ の全微分 $dz$ を求めよ.", T(A, B), bad, ["$dz=z_x\\,dx+z_y\\,dy$."], [f"$z_x={A[0]}$, $z_y={B[0]}$.", f"よって ${T(A, B)[0]}$."], dict(kind="total", f=e), surf(e, 1.3, (0.5, 0.5), plane=True))
 
 

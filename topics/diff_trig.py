@@ -5,6 +5,7 @@ import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
 from topics.diff_derivative import trace
+from topics.practice import answer
 
 FUNCS = {
     "$\\sin x$": (np.sin, np.cos, -6.3, 6.3, r"\cos x"),
@@ -101,7 +102,7 @@ def _practice():
         "(2) $\\displaystyle\\lim_{x\\to 0}\\dfrac{\\tan 2x}{\\sin 5x}$　(3) $\\displaystyle\\lim_{x\\to 0}\\dfrac{1-\\cos 2x}{x^2}$\n\n"
         "**問2** 次の関数を微分せよ. (1) $y=3\\sin x-2\\cos x$　(2) $y=x^2\\sin x$　(3) $y=\\dfrac{\\cos x}{1+\\sin x}$　(4) $y=\\tan 4x$\n\n"
         "**問3** $y=\\sin x\\cos x$ を微分し, 2倍角の公式を使って簡単にせよ.")
-    if st.toggle("解答・解説を表示", key="pr_tg"):
+    if answer("pr_tg"):
         st.markdown(
             "**答1** (1) $3\\cdot\\dfrac{\\sin 3x}{3x}\\to 3$. "
             "(2) $\\dfrac{\\sin 2x}{2x}\\cdot\\dfrac{5x}{\\sin 5x}\\cdot\\dfrac{1}{\\cos 2x}\\cdot\\dfrac25\\to\\dfrac25$. "

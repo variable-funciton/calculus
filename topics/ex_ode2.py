@@ -145,8 +145,8 @@ def g_tgen(rng):
         sq = ("r", k * k, -k * k) if s == "e" else ("c", 0, k * k)
         bad = [(one, "解ではあるが, 任意定数が1個しかない."), (sol(Q), "2回微分して, 右辺と符号を比べよう."), (sol(sq), f"2回微分すると ${abs(N)}^2$ が前に出てしまう.") if k > 1 else ((f"C_1{ee(1)}+C_2", "C1*exp(t)+C2") if s == "e" else (r"C_1\cos t+C_2", "C1*cos(t)+C2"), "定数の項を2回微分すると $0$ になる."), (sol(("d", k)), "2回微分して確かめよう.")]
         g = gr(Fv, (0, 1, 0), view(R))
-    return mk("一般解を選ぶ", "基本", f"次のうち, 微分方程式 ${eq}$ の一般解であるものを選べ. {ANY2} ($C$ も任意定数とする.)", X(ok), [(X(z), w) for z, w in bad], ["2階微分方程式の一般解は, 任意定数を2個ふくむ.", "2回微分して, 方程式に代入する."],
-              [f"$x={ok[0]}$ を2回微分して代入すると, 方程式が成り立つ.", "任意定数を2個ふくむので, 一般解である."], dict(kind="o2", F=Fv), g)
+    return mk("一般解を選ぶ", "基本", f"次のうち, 微分方程式 ${eq}$ の一般解であるものを選べ. {ANY2} ($C$ も任意定数とする.)", X(ok), [(X(z), w) for z, w in bad], ["2階微分方程式の一般解は, 任意定数を2個含む.", "2回微分して, 方程式に代入する."],
+              [f"$x={ok[0]}$ を2回微分して代入すると, 方程式が成り立つ.", "任意定数を2個含むので, 一般解である."], dict(kind="o2", F=Fv), g)
 
 
 def nums(rng, lo=-3, hi=4):
@@ -460,7 +460,7 @@ def g_form(rng):
         if p == 0:
             raise Retry
     return mk("予想する解の形", "基本", f"微分方程式 ${lhs(p, q)}={rt}$ の1つの解を, 未定係数法で求めたい. 解の形の予想として適切なものを選べ. ただし, $A,\\ B,\\ C$ は定数とする.", X(ok), [(X(z), w) for z, w in bad], ["右辺の関数を微分すると, どんな関数が現れるか考えよう.", "何回微分しても, 予想した形の中におさまるようにする."],
-              [f"右辺と同じ種類の関数で, 微分して現れる項もすべてふくむ $x={ok[0]}$ と予想する.", f"代入して係数を決めると, $x={xt}$ が1つの解になる."], dict(kind="form", F=pv(p, q, rv), x=xv, k=k), gr(pv(p, q, rv), (0, 0, 0), view(R)))
+              [f"右辺と同じ種類の関数で, 微分して現れる項もすべて含む $x={ok[0]}$ と予想する.", f"代入して係数を決めると, $x={xt}$ が1つの解になる."], dict(kind="form", F=pv(p, q, rv), x=xv, k=k), gr(pv(p, q, rv), (0, 0, 0), view(R)))
 
 
 def nonhom(rng, k, title, level):
@@ -527,7 +527,7 @@ def g_nivp(rng):
     e1 = "C_1+C_2" if R[0] == "r" else "C_1"
     e2 = lin_tex([(R[1], "C_1"), (R[2], "C_2")]) if R[0] == "r" else lin_tex([(R[1], "C_1"), (1 if R[0] == "d" else R[2], "C_2")])
     m = max(5, abs(x0) + 2)
-    return mk("定数係数非斉次の初期値問題", "標準", f"微分方程式 ${lhs(p, q)}={rt}$ の解のうち, 初期条件「$t=0$ のとき $x={x0},\\ {DX}={v0}$」を満たすものを求めよ.", X(ok), [(X(z), w) for z, w in bad], ["まず一般解を求める.", "初期条件は, 一般解(1つの解もふくめた全体)に代入する."],
+    return mk("定数係数非斉次の初期値問題", "標準", f"微分方程式 ${lhs(p, q)}={rt}$ の解のうち, 初期条件「$t=0$ のとき $x={x0},\\ {DX}={v0}$」を満たすものを求めよ.", X(ok), [(X(z), w) for z, w in bad], ["まず一般解を求める.", "初期条件は, 一般解(1つの解も含めた全体)に代入する."],
               [fin(f"斉次の一般解は $x={H[0]}$. $x={form}$ と予想して, 1つの解 $x={xt}$ を得る."), f"一般解 $x={plus(xt, H[0])}$ に初期条件を代入すると ${plus(tex_fr(x10), e1) if x10 else e1}={x0}$, ${plus(tex_fr(v10), e2) if v10 else e2}={v0}$. よって $C_1={a},\\ C_2={b}$.", f"求める解は $x={ok[0]}$."], dict(kind="i2", F=pv(p, q, rv), cond=[(0, 0, str(x0)), (1, 0, str(v0))]), gr(pv(p, q, rv), (0, x0, v0), view(R), (-m, m)))
 
 
@@ -566,7 +566,7 @@ def sgraph(a, b, c, d, t=(0, 2)):
 def g_elim(rng):
     a, b, c, d, p, q, R = mat(rng, "rdc")
     E_ = lambda m, n: (f"{lhs(m, n)}=0", f"({m})*u+({n})*x")                                 # noqa: E731
-    bad = [(E_(-p, q), "代入した後, 移項の符号を確かめよう."), (E_(p, a * d + b * c), "$y$ を代入したときの符号を確かめよう."), (E_(p, -q), "移項の符号を確かめよう."), (E_(-d if d else 1, q), f"$y$ の式にふくまれる ${DX}$ も考える."), (E_(p, a * d) if a * d else E_(p, q + 1), "$x$ の項を見落としていないか.")]
+    bad = [(E_(-p, q), "代入した後, 移項の符号を確かめよう."), (E_(p, a * d + b * c), "$y$ を代入したときの符号を確かめよう."), (E_(p, -q), "移項の符号を確かめよう."), (E_(-d if d else 1, q), f"$y$ の式に含まれる ${DX}$ も考える."), (E_(p, a * d) if a * d else E_(p, q + 1), "$x$ の項を見落としていないか.")]
     y = ysol(a, b)
     return mk("y の消去", "基本", f"連立微分方程式 ${sysx(a, b, c, d)}$ から $y$ を消去して得られる, $x$ の2階微分方程式を選べ.", E_(p, q), bad, [f"第1式から $y={y}$.", "これを微分した式とともに, 第2式に代入する."],
               [f"第1式より $y={y}$. 両辺を微分して ${DY}={tex_fr(F(1, b)) if b not in (1, -1) else '' if b == 1 else '-'}\\left({plus(D2, lin_tex([(-a, DX)]) if a else '')}\\right)$.", f"第2式に代入して整理すると ${lhs(p, q)}=0$."], dict(kind="elim", M=[a, b, c, d]), sgraph(a, b, c, d))
@@ -625,7 +625,7 @@ def pw2(m, n, a="C", b=None):
 def g_eul(rng):
     m, n, p, q = eul(rng)
     ok, Fv = pw2(m, n), f"-({p})*y/t-({q})*x/t**2"
-    bad = [(sol(("r", m, n)), "解は $t$ の累乗の形である."), (pw2(-n, -m), "2次方程式の解の符号を確かめよう."), (pw2(m, m + 1 if m + 1 != n and m + 1 else m + 2), "2次方程式を解きなおそう."), (pw2(m + 1 if m + 1 else 1, n + 1 if n + 1 else 2), "$\\alpha(\\alpha-1)$ の $-\\alpha$ を忘れていないか."), ((f"C_1{mon(1, m)}" if m > 0 else mon(1, m).replace(r"\dfrac{1}", r"\dfrac{C_1}"), f"C1*t**({m})"), "任意定数を2個ふくむ解を求める.")]
+    bad = [(sol(("r", m, n)), "解は $t$ の累乗の形である."), (pw2(-n, -m), "2次方程式の解の符号を確かめよう."), (pw2(m, m + 1 if m + 1 != n and m + 1 else m + 2), "2次方程式を解きなおそう."), (pw2(m + 1 if m + 1 else 1, n + 1 if n + 1 else 2), "$\\alpha(\\alpha-1)$ の $-\\alpha$ を忘れていないか."), ((f"C_1{mon(1, m)}" if m > 0 else mon(1, m).replace(r"\dfrac{1}", r"\dfrac{C_1}"), f"C1*t**({m})"), "任意定数を2個含む解を求める.")]
     return mk("t^α の形の解", "基本", f"$t>0$ とする. 微分方程式 ${eq_eul(p, q)}$ の一般解を求めよ. {ANY2}", X(ok), [(X(z), w) for z, w in bad], ["$x=t^\\alpha$ の形の解を予想して代入する.", f"$\\alpha$ の2次方程式 $\\alpha(\\alpha-1){'' if p < 0 else '+'}{ce(p, chr(92) + 'alpha') if p else '0'}{'' if q < 0 else '+'}{q}=0$ を解く."],
               [f"$x=t^\\alpha$ を代入すると ${chq(p - 1, q, chr(92) + 'alpha')}$.", f"$\\alpha={m},\\ {n}$ なので $x={ok[0]}$."], dict(kind="o2", F=Fv), gr(Fv, (1, 1, 1), (0.1, 4)))
 

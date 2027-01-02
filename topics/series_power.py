@@ -7,6 +7,7 @@ import streamlit as st
 
 from common import C1, C3, C4, GRAY, layout, show
 from topics.int_basic import _dot, _line
+from topics.practice import answer
 from topics.series_basic import _dots, taylor_figure
 
 PI = float(np.pi)
@@ -77,7 +78,8 @@ def _pw_taylor():
         st.markdown("**例4** $\\dfrac1x$ の $x=2$ におけるテイラー展開. $x-2$ を1つのかたまりとみて変形すると")
         st.latex(r"""\begin{aligned}
 \frac1x&=\frac{1}{2+(x-2)}=\frac12\cdot\frac{1}{1-\left(-\dfrac{x-2}{2}\right)}\\
-&=\frac12-\frac{1}{4}(x-2)+\frac18(x-2)^2-\cdots+\frac{(-1)^n}{2^{n+1}}(x-2)^n+\cdots
+&=\frac12-\frac{1}{4}(x-2)+\frac18(x-2)^2-\cdots\\
+&\qquad+\frac{(-1)^n}{2^{n+1}}(x-2)^n+\cdots
 \end{aligned}""")
         st.markdown("$\\left|\\dfrac{x-2}{2}\\right|<1$ すなわち $|x-2|<2$ のとき成り立つ.")
 
@@ -88,7 +90,7 @@ def _pw_practice():
         "**問1** べき級数 $1+\\dfrac{x}{4}+\\dfrac{x^2}{16}+\\cdots+\\dfrac{x^n}{4^n}+\\cdots$ が収束する $x$ の範囲と, そのときの和を求めよ.\n\n"
         "**問2** 次の関数のマクローリン展開を, $x^n$ または $x^{2n}$ の項まで書け. (1) $\\dfrac{1}{1+5x}$　(2) $\\cos 3x$　(3) $e^{-x^2}$\n\n"
         "**問3** $e^x$ の $x=1$ におけるテイラー展開を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_pw"):
+    if answer("pr_pw"):
         st.markdown(
             "**答1** 公比 $\\dfrac x4$ の等比級数なので, $|x|<4$ のときに限り収束し, 和は $\\dfrac{1}{1-\\frac x4}=\\dfrac{4}{4-x}$.\n\n"
             "**答2** (1) $1-5x+25x^2-\\cdots+(-5)^nx^n+\\cdots$ $\\left(|x|<\\dfrac15\\right)$. (2) $1-\\dfrac{9}{2!}x^2+\\dfrac{81}{4!}x^4-\\cdots+\\dfrac{(-1)^n9^n}{(2n)!}x^{2n}+\\cdots$. (3) $1-x^2+\\dfrac{x^4}{2!}-\\cdots+\\dfrac{(-1)^n}{n!}x^{2n}+\\cdots$.\n\n"
@@ -185,7 +187,7 @@ def _eu_practice():
         "**問2** 次の値を求めよ. (1) $(1-i)^8$　(2) $\\left(\\dfrac{-1+\\sqrt3\\,i}{2}\\right)^{10}$\n\n"
         "**問3** 関数 $e^{(-1+3i)x}$ の導関数を求めよ.\n\n"
         "**問4** ド・モアブルの公式を用いて, $\\cos 2x$, $\\sin 2x$ を $\\cos x$, $\\sin x$ で表せ.")
-    if st.toggle("解答・解説を表示", key="pr_eu"):
+    if answer("pr_eu"):
         st.markdown(
             "**答1** (1) $\\dfrac12+\\dfrac{\\sqrt3}{2}i$. (2) $e\\{\\cos(-\\pi)+i\\sin(-\\pi)\\}=-e$.\n\n"
             "**答2** (1) $1-i=\\sqrt2\\left\\{\\cos\\left(-\\dfrac{\\pi}{4}\\right)+i\\sin\\left(-\\dfrac{\\pi}{4}\\right)\\right\\}$ より $(\\sqrt2)^8\\{\\cos(-2\\pi)+i\\sin(-2\\pi)\\}=16$. "
@@ -253,7 +255,7 @@ def tab_column():
         "- オイラーは1748年の著書『無限解析入門』で, 指数関数や三角関数を級数で扱い, $e^{ix}=\\cos x+i\\sin x$ を示した.")
     st.subheader("考えてみよう")
     st.markdown("**問1** $\\tan\\theta=\\dfrac15$ のとき, 2倍角の公式を2回使って $\\tan 4\\theta$ を求めよ.\n\n**問2** 問1の結果と加法定理から, $\\tan\\left(4\\theta-\\dfrac{\\pi}{4}\\right)$ を求め, マチンの等式を導け.")
-    if st.toggle("解答・解説を表示", key="pr_pi"):
+    if answer("pr_pi"):
         st.markdown(
             "**答1** $\\tan 2\\theta=\\dfrac{2\\cdot\\frac15}{1-\\frac{1}{25}}=\\dfrac{5}{12}$, $\\tan 4\\theta=\\dfrac{2\\cdot\\frac{5}{12}}{1-\\frac{25}{144}}=\\dfrac{120}{119}$.\n\n"
             "**答2** $\\tan\\left(4\\theta-\\dfrac{\\pi}{4}\\right)=\\dfrac{\\frac{120}{119}-1}{1+\\frac{120}{119}}=\\dfrac{1}{239}$. "

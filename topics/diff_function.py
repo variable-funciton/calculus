@@ -4,6 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, fold, layout, show
+from topics.practice import answer
 
 KINDS = ["$y=x^n$", "$y=\\sqrt{x}$", "$y=a^x$", "$y=\\log_a x$", "$y=\\sin x$", "$y=\\cos x$", "$y=\\tan x$"]
 BASES = {"1/3": 1 / 3, "1/2": 1 / 2, "2": 2.0, "3": 3.0, "10": 10.0}
@@ -232,7 +233,7 @@ def _practice():
         "**問3** $\\sin\\dfrac{5\\pi}{12}$ の値を求めよ.\n\n"
         "**問4** $\\sin x+\\sqrt3\\cos x$ を $r\\sin(x+\\alpha)$ の形に直し, 最大値と最小値を求めよ.\n\n"
         "**問5** $\\sin 3x\\cos x$ を和の形に直せ.")
-    if st.toggle("解答・解説を表示", key="pr_fn"):
+    if answer("pr_fn"):
         st.markdown(
             "**答1** (1) 定義域 $x\\geqq 0$, 値域 $y\\geqq 0$. (2) 定義域は実数全体, 値域 $y>0$. (3) 定義域 $x>0$, 値域は実数全体.\n\n"
             "**答2** $\\cos^2\\theta=1-\\dfrac19=\\dfrac89$. $\\dfrac{\\pi}{2}<\\theta<\\pi$ では $\\cos\\theta<0$ なので "

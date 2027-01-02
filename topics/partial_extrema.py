@@ -6,6 +6,7 @@ import streamlit as st
 from common import C1, C2, C3, C4, GRAY, layout, show
 from topics.int_basic import _dot, _line
 from topics.partial_basic import curve3, grid, point3, scene3, surface
+from topics.practice import answer
 
 
 def contour(f, xr, yr, n=70, levels=18):
@@ -77,7 +78,7 @@ def _hp_practice():
         "**問1** 次の関数の第2次偏導関数を求めよ. (1) $z=x^4y-3xy^3$　(2) $z=e^{2x-y}$　(3) $z=x\\log y$\n\n"
         "**問2** $z=e^x\\sin y$ は, $z_{xx}+z_{yy}=0$ を満たすことを示せ.\n\n"
         "**問3** $z=x^2+xy,\\ x=1+2t,\\ y=3-t$ のとき, $\\dfrac{d^2z}{dt^2}$ を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_hp"):
+    if answer("pr_hp"):
         st.markdown(
             "**答1** ($z_{yx}=z_{xy}$ である) (1) $z_{xx}=12x^2y$, $z_{xy}=4x^3-9y^2$, $z_{yy}=-18xy$. (2) $z_{xx}=4e^{2x-y}$, $z_{xy}=-2e^{2x-y}$, $z_{yy}=e^{2x-y}$. (3) $z_{xx}=0$, $z_{xy}=\\dfrac1y$, $z_{yy}=-\\dfrac{x}{y^2}$.\n\n"
             "**答2** $z_x=e^x\\sin y$, $z_{xx}=e^x\\sin y$. $z_y=e^x\\cos y$, $z_{yy}=-e^x\\sin y$. よって $z_{xx}+z_{yy}=0$.\n\n"
@@ -156,7 +157,7 @@ def _xt_practice():
         "**問1** 次の関数の極値を求めよ. (1) $z=x^2+xy+y^2-3x$　(2) $z=x^3+y^3-12x-3y$\n\n"
         "**問2** $z=x^2+y^4$ は, 原点で極値をとるか.\n\n"
         "**問3** (最小2乗法) 3点 $(0,\\ 1),\\ (1,\\ 2),\\ (2,\\ 4)$ の近くを通る直線 $y=ax+b$ を, 縦方向のずれの2乗の和 $S=(b-1)^2+(a+b-2)^2+(2a+b-4)^2$ が最小になるように定めよ. ただし, $S$ は最小値をもつとしてよい.")
-    if st.toggle("解答・解説を表示", key="pr_xt"):
+    if answer("pr_xt"):
         st.markdown(
             "**答1** (1) $z_x=2x+y-3=0,\\ z_y=x+2y=0$ より $(2,\\ -1)$. $H=2\\cdot 2-1^2=3>0$, $z_{xx}=2>0$ なので, 点 $(2,\\ -1)$ で極小値 $-3$. "
             "(2) $z_x=3x^2-12=0,\\ z_y=3y^2-3=0$ より $(\\pm 2,\\ \\pm 1)$ (複号は任意の組合せ). $H=36xy$. $(2,\\ 1)$ で極小値 $-18$, $(-2,\\ -1)$ で極大値 $18$. ほかの2点では $H<0$ で極値をとらない.\n\n"

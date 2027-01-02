@@ -436,7 +436,7 @@ def g_aroot(rng):
     ms = list(c)
     ok = T(c)
     bad = [(T({**c, ms[1]: -c[ms[1]]}), rf"$x={lin_tex([(1, 't')], -b)}$ である. 符号を確かめよう."), (T({m: v * F(m * m, 4) for m, v in c.items()}), "新しい指数をかけるのではなく, 割る."), (T({m: v * F(m, 2) for m, v in c.items()}), "新しい指数で割るのを忘れていないか.")]
-    return ind("根号をふくむ置換", "標準", f, fe, ok, bad, [f"${u}=t$ とおく. $x={lin_tex([(1, 't')], -b)}$.", f"$t$ の式に直すと ${mid}$."], [rf"${u}=t$ とおくと, $\displaystyle\int\left({mid}\right)dt$.", rf"積分して $x$ の式にもどすと ${ok[0]}$."], (-b + 0.05, -b + 6), -b + 2)
+    return ind("根号を含む置換", "標準", f, fe, ok, bad, [f"${u}=t$ とおく. $x={lin_tex([(1, 't')], -b)}$.", f"$t$ の式に直すと ${mid}$."], [rf"${u}=t$ とおくと, $\displaystyle\int\left({mid}\right)dt$.", rf"積分して $x$ の式にもどすと ${ok[0]}$."], (-b + 0.05, -b + 6), -b + 2)
 
 
 TH = {F(1, 6): (F(1, 2), F(1, 4), r"\sqrt3"), F(1, 4): (None, F(1, 2), ""), F(1, 3): (None, F(1, 4), r"\sqrt3"), F(1, 2): (F(1), F(0), "")}   # θ/π → (sinθ, sinθcosθ の係数, 根号)
@@ -605,7 +605,7 @@ def g_vprod(rng):
 
 
 def W(n):
-    """∫_0^{π/2} sin^n x dx の (有理数, π がつくか)"""
+    """∫_0^{π/2} sin^n x dx の (有理数, π が作か)"""
     v, k = (F(1, 2) if n % 2 == 0 else F(1)), n
     while k > 1:
         v, k = v * F(k - 1, k), k - 2
@@ -663,7 +663,7 @@ REGISTRY_PT = [
 ]
 REGISTRY_AP = [
     ProblemType("ap_lin", "1次式を t とおく", "基本", g_alin),
-    ProblemType("ap_root", "根号をふくむ置換", "標準", g_aroot),
+    ProblemType("ap_root", "根号を含む置換", "標準", g_aroot),
     ProblemType("ap_circ", "x = a sin t とおく定積分", "標準", g_circ),
     ProblemType("ap_exp", "指数関数と三角関数の積", "標準", g_aexp),
 ]
