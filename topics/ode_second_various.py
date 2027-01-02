@@ -227,7 +227,8 @@ def tab_column():
     st.subheader("タコマ橋の落下")
     st.markdown(
         "アメリカのタコマ・ナローズ橋は, 1940年7月に開通したつり橋で, 風でよくゆれることで知られていた. 同じ年の11月7日, 橋げたがねじれるゆれが大きくなり, 開通からわずか4か月で落下した.\n\n"
-        "この事故は, 共振の例として紹介されることが多い. しかし, 現在では, 周期的な力による単純な共振ではなく, **自励振動**(フラッター)が原因だったと説明されている. 橋がねじれると風の受け方が変わり, それがさらにねじれを大きくする. つまり, 一定の強さの風でも, ゆれ自身が力を生み出していた.")
+        "この事故は, 共振の例として紹介されることが多い. しかし, 風と橋の動きを同時に計算した研究(Song ほか, 2022年)によると, ゆれには2つの段階がある. はじめの**上下のゆれ**は, 橋の後ろにできる渦が周期的に離れていくのに橋が同調したもので, 共振に近い. ところが, 橋を落とした**ねじれのゆれ**の振動数は, 渦が離れる振動数とは大きくちがい, 単純な共振では説明できない.\n\n"
+        "ねじれのゆれは, **自励振動**(フラッター)と考えられている. 橋がねじれると風の受け方が変わり, それがさらにねじれを大きくする. つまり, 一定の強さの風でも, ゆれ自身が力を生み出していた.")
     st.markdown("最も簡単なモデルでは, 風の影響で抵抗の項の符号が変わると考える.")
     st.latex(r"\frac{d^2x}{dt^2}+2\gamma\frac{dx}{dt}+\omega^2x=0\qquad(-\omega<\gamma<0)")
     st.markdown("右辺は $0$ だが, 特性方程式の解の実部 $-\\gamma$ が正になるので, 小さなゆれが $e^{-\\gamma t}$ 倍になって大きくなっていく.")
@@ -239,7 +240,4 @@ def tab_column():
     layout(fig, height=320, xlab="t", ylab="x", xrange=(0, 60), yrange=(-5, 5))
     show(fig, key="fv_fig")
     st.caption("実際の橋の動きは, これよりずっと複雑である. 1950年に, 風の影響を考えて設計しなおした橋が同じ場所にかけられた.")
-    st.markdown(
-        "**参考文献**\n\n"
-        "- Washington State Department of Transportation, [Tacoma Narrows Bridge history](https://wsdot.wa.gov/tnbhistory/bridges-failure.htm)\n"
-        "- D. Song, W. Kim, O.-K. Kwon, H. Choi, Vertical and torsional vibrations before the collapse of the Tacoma Narrows Bridge in 1940, Journal of Fluid Mechanics 949 (2022), A11")
+    st.markdown("論文の要点と文献は, 左のメニューの「参考文献」にまとめてある.")

@@ -553,7 +553,7 @@ const KINDS = {
   },
   surf(host, g) {
     const f = compile(g.e, ["x", "y"]), [a, b] = g.x, [c, d] = g.y, [lo, hi] = g.z, [lx, ly] = g.names || ["x", "y"], N = 32;
-    let [px, py] = g.P, rot = 0.55, tilt = 0.6;
+    let [px, py] = g.P, rot = g.rot ?? 0.55, tilt = 0.6;
     part(host, "note").textContent = "図をなぞると回転する. 点を動かして" + (g.plane ? ", 接平面(橙)の傾きを調べよう." : ", 切り口の曲線(赤, 緑)と接線の傾きを調べよう.");
     const row = part(host, "row"), cv = document.createElement("canvas");
     cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "曲面"); host.append(cv);
@@ -659,6 +659,46 @@ const KINDS = {
         const [x, y] = g.P, h = 1e-4, u = (f(x + h, y, k) - f(x - h, y, k)) / (2 * h), v = (f(x, y + h, k) - f(x, y - h, k)) / (2 * h), L = 3 * (p.v[1] - p.v[0]) / Math.hypot(u, v);
         p.seg(x - v * L, y + u * L, x + v * L, y - u * L, COL.orange, 2.5); p.dot(x, y, COL.red);
       }
+    };
+    upd();
+  },
+  region(host, g) {
+    // 領域 a ≦ x ≦ b, lo(x) ≦ y ≦ hi(x) (swap のときは x と y を入れかえたもの)。f があれば切り口の面積も出す
+    const V = g.swap ? "y" : "x", lo = compile(g.lo, [V]), hi = compile(g.hi, [V]), f = g.f && compile(g.f, ["x", "y"]), { a, b } = g;
+    const inD = (x, y) => { const [s, t] = g.swap ? [y, x] : [x, y]; return s >= a - 1e-9 && s <= b + 1e-9 && t >= lo(s) - 1e-9 && t <= hi(s) + 1e-9; };
+    let R = [Infinity, -Infinity, Infinity, -Infinity], P = [], dir = g.swap ? "h" : "v";
+    for (let i = 0; i <= 200; i++) { const s = a + (b - a) * i / 200; P.push([s, lo(s)]); }
+    for (let i = 200; i >= 0; i--) { const s = a + (b - a) * i / 200; P.push([s, hi(s)]); }
+    if (g.swap) P = P.map(([s, t]) => [t, s]);
+    for (const [x, y] of P) R = [Math.min(R[0], x), Math.max(R[1], x), Math.min(R[2], y), Math.max(R[3], y)];
+    const mx = (R[1] - R[0]) * 0.18, my = (R[3] - R[2]) * 0.18;
+    part(host, "note").textContent = "領域 D を縦に切る線(赤)と横に切る線(緑)を動かして, 積分の範囲を確かめよう.";
+    const row = part(host, "row"), plot = new Plot(host, [Math.min(R[0], 0) - mx, R[1] + mx, Math.min(R[2], 0) - my, R[3] + my]), out = part(host, "out");
+    let x0 = R[0] + 0.4 * (R[1] - R[0]), y0 = R[2] + 0.4 * (R[3] - R[2]);
+    const span = d => {                                        // 線が領域を通る範囲
+      const [p, q] = d === "v" ? [R[2], R[3]] : [R[0], R[1]], T = [];
+      for (let i = 0; i <= 2000; i++) { const t = p + (q - p) * i / 2000; if (d === "v" ? inD(x0, t) : inD(t, y0)) T.push(t); }
+      return T.length > 1 ? [T[0], T[T.length - 1]] : null;
+    };
+    const upd = () => {
+      const v = span("v"), h = span("h"), S = [];
+      if (v) S.push(`x = ${num(x0, 2)} のとき ${num(v[0], 2)} ≦ y ≦ ${num(v[1], 2)}`);
+      if (h) S.push(`y = ${num(y0, 2)} のとき ${num(h[0], 2)} ≦ x ≦ ${num(h[1], 2)}`);
+      if (f) {
+        const s = dir === "v" ? x0 : y0, p = lo(s), q = hi(s); let A = 0;
+        for (let i = 0; i <= 200; i++) { const t = p + (q - p) * i / 200; A += (i % 200 ? (i % 2 ? 4 : 2) : 1) * (g.swap ? f(t, s) : f(s, t)); }
+        S.push(`${dir === "v" ? "縦" : "横"}の線に沿った積分の値 ${num(A * (q - p) / 600, 3)}`);
+      }
+      out.textContent = S.join("　"); plot.render();
+    };
+    slider(row, { label: "縦の線 x", min: R[0], max: R[1], step: "any", value: x0, show: v => num(v, 2), on: v => { x0 = v; upd(); } });
+    slider(row, { label: "横の線 y", min: R[2], max: R[3], step: "any", value: y0, show: v => num(v, 2), on: v => { y0 = v; upd(); } });
+    plot.draw = p => {
+      const c = p.cx; c.save(); c.beginPath(); P.forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](p.X(x), p.Y(y))); c.closePath();
+      c.fillStyle = "rgba(31,119,180,.22)"; c.fill(); c.strokeStyle = COL.main; c.lineWidth = 2.5; c.stroke(); c.restore();
+      const v = span("v"), h = span("h");
+      if (v) { p.seg(x0, v[0], x0, v[1], COL.red, 3.5); p.dot(x0, v[0], COL.red); p.dot(x0, v[1], COL.red); }
+      if (h) { p.seg(h[0], y0, h[1], y0, COL.green, 3.5); p.dot(h[0], y0, COL.green); p.dot(h[1], y0, COL.green); }
     };
     upd();
   },
