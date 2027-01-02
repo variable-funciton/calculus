@@ -439,7 +439,7 @@ const KINDS = {
   taylor(host, g) {
     const f = compile(g.e), c = g.c, P = (x, n) => { let s = 0; for (let k = n; k >= 0; k--) s = s * (x - g.a) + c[k]; return s; };
     let n = Math.min(1, c.length - 1);
-    part(host, "note").textContent = "次数 n を上げて, 近似式(橙)がもとの関数(青)に近づく様子を見よう." + (g.R ? " 点線は収束する範囲の端." : "");
+    part(host, "note").textContent = (g.note ? g.note + " " : "") + "次数 n を上げて, 近似式(橙)がもとの関数(青)に近づく様子を見よう." + (g.R ? " 点線は収束する範囲の端." : "");
     const Y = autoY([f], ...g.x, [f(g.a)]), row = part(host, "row"), plot = new Plot(host, [...g.x, ...Y]), out = part(host, "out");
     const upd = () => { const t = g.a + 0.3 * (g.x[1] - g.a); out.textContent = `${n} 次までの式.　x = ${num(t, 2)} での値: 近似式 ${num(P(t, n), 5)}, もとの関数 ${num(f(t), 5)}`; plot.render(); };
     slider(row, { label: "次数 n", min: 0, max: c.length - 1, step: 1, value: n, show: v => v, on: v => { n = v; upd(); } });
@@ -516,7 +516,7 @@ const KINDS = {
   ode2(host, g) {
     const fx = compile(g.fx, ["t", "x", "y"]), fy = compile(g.fy, ["t", "x", "y"]), [a, b] = g.t, [lo, hi] = g.x, [t0] = g.P;
     let [, x0, y0] = g.P;
-    part(host, "note").textContent = (g.sys ? "t = 0 での x, y の値を変えて, 解 x (青), y (橙)のグラフを見よう." : `t = ${num(t0, 3)} での x の値と傾き dx/dt を変えて, 解のグラフを見よう.`) + " 横軸は t.";
+    part(host, "note").textContent = (g.note ? g.note + " " : "") + (g.sys ? "t = 0 での x, y の値を変えて, 解 x (青), y (橙)のグラフを見よう." : `t = ${num(t0, 3)} での x の値と傾き dx/dt を変えて, 解のグラフを見よう.`) + " 横軸は t.";
     const row = part(host, "row"), plot = new Plot(host, [a, b, lo, hi]), out = part(host, "out");
     const solve = end => {                                     // ルンゲ・クッタ法
       const n = 2000, h = (end - t0) / n, P = [[t0, x0, y0]], M = 20 * (hi - lo);
@@ -554,7 +554,7 @@ const KINDS = {
   surf(host, g) {
     const f = compile(g.e, ["x", "y"]), [a, b] = g.x, [c, d] = g.y, [lo, hi] = g.z, [lx, ly] = g.names || ["x", "y"], N = 32;
     let [px, py] = g.P, rot = g.rot ?? 0.55, tilt = 0.6;
-    part(host, "note").textContent = "図をなぞると回転する. 点を動かして" + (g.plane ? ", 接平面(橙)の傾きを調べよう." : ", 切り口の曲線(赤, 緑)と接線の傾きを調べよう.");
+    part(host, "note").textContent = (g.note ? g.note + " " : "") + "図をなぞると回転する. 点を動かして" + (g.plane ? ", 接平面(橙)の傾きを調べよう." : ", 切り口の曲線(赤, 緑)と接線の傾きを調べよう.");
     const row = part(host, "row"), cv = document.createElement("canvas");
     cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "曲面"); host.append(cv);
     const out = part(host, "out"), ctx = cv.getContext("2d");
@@ -672,7 +672,7 @@ const KINDS = {
     if (g.swap) P = P.map(([s, t]) => [t, s]);
     for (const [x, y] of P) R = [Math.min(R[0], x), Math.max(R[1], x), Math.min(R[2], y), Math.max(R[3], y)];
     const mx = (R[1] - R[0]) * 0.18, my = (R[3] - R[2]) * 0.18;
-    part(host, "note").textContent = "領域 D を縦に切る線(赤)と横に切る線(緑)を動かして, 積分の範囲を確かめよう." + (g.G ? " 橙の点が重心." : "");
+    part(host, "note").textContent = (g.note ? g.note + " " : "") + "領域 D を縦に切る線(赤)と横に切る線(緑)を動かして, 積分の範囲を確かめよう." + (g.G ? " 橙の点が重心." : "");
     const row = part(host, "row"), plot = new Plot(host, [Math.min(R[0], 0) - mx, R[1] + mx, Math.min(R[2], 0) - my, R[3] + my]), out = part(host, "out");
     let x0 = R[0] + 0.4 * (R[1] - R[0]), y0 = R[2] + 0.4 * (R[3] - R[2]);
     const span = d => {                                        // 線が領域を通る範囲

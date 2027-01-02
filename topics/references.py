@@ -28,6 +28,14 @@ REFS = {
         dict(key="yano1957", kind="book", authors="矢野健太郎", title="大学演習 微分方程式", publisher="裳華房", year=1957,
              note="常微分方程式と偏微分方程式の演習書."),
     ],
+    "物理の教科書(物理への応用)": [
+        dict(key="shibata2010a", kind="book", authors="柴田洋一, 勝山智男 ほか", title="初歩から学ぶ基礎物理学 力学I", publisher="大日本図書", year=2010, isbn="978-4-477-02049-5",
+             note="物体の運動, 力, 運動量, 力学的エネルギー, 円運動と単振動, 万有引力."),
+        dict(key="shibata2010b", kind="book", authors="柴田洋一, 勝山智男 ほか", title="初歩から学ぶ基礎物理学 力学II", publisher="大日本図書", year=2010, isbn="978-4-477-02050-1",
+             note="微分積分を使う力学. 運動方程式を微分方程式として解く例, 仕事と保存力, 剛体の慣性モーメント."),
+        dict(key="shibata2010c", kind="book", authors="柴田洋一, 勝山智男 ほか", title="初歩から学ぶ基礎物理学 熱・波動", publisher="大日本図書", year=2010, isbn="978-4-477-02051-8",
+             note="気体の状態変化, マクスウェル分布, ファンデルワールスの状態方程式, 熱伝導方程式, 波動方程式."),
+    ],
     "タコマ橋の落下(数学IIIA 4章 コラム)": [
         dict(key="song2022", kind="article", authors="D. Song, W. Kim, O.-K. Kwon, H. Choi",
              title="Vertical and torsional vibrations before the collapse of the Tacoma Narrows Bridge in 1940",
@@ -100,7 +108,7 @@ def _song():
 
 def page():
     st.title("参考文献")
-    st.caption("教科書, 演習書と, コラムで取り上げた話題の文献. 書誌は2027年1月に確認した.")
+    st.caption("教科書, 演習書, 物理の教科書と, コラムで取り上げた話題の文献. 書誌は2027年1月に確認した.")
     for name, refs in REFS.items():
         st.header(name)
         st.markdown("\n".join(f"- {line(r)}  \n  {r['note']}" for r in refs))
