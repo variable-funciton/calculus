@@ -32,7 +32,7 @@ class Choice:
 @dataclass
 class Problem:
     title: str
-    level: str               # "基本" / "標準" / "補足"(教科書にない内容)
+    level: str               # "基本" / "標準" / "補足"(教科書にない内容) / "発展"(編入試験など)
     statement: str           # 問題文(Markdown。数式は $..$ / $$..$$。** は使わない)
     choices: list
     hints: list = field(default_factory=list)
@@ -196,7 +196,12 @@ def render(chapter, registry, title, course):
             "答えを選ぶと正誤と, 誤答なら間違えやすい点が表示されます. ヒントは1段ずつ開けられます.")
     c1, c2 = st.columns([1, 2])
     extra = ["補足"] if any(t.level == "補足" for t in registry) else []      # 教科書にない内容の型があるときだけ選べる
-    level = c1.radio("難易度", ["基本", "標準", "基本+標準"] + extra, key=f"{ck}_lv")
+    if all(t.level == "発展" for t in registry):                              # 発展だけのページでは, 難易度を選ばない
+        level = "発展"
+        c1.markdown("難易度: **発展**")
+        c1.caption("問題集の発展問題や, 大学編入試験でよく扱われる考え方の練習. 節をこえた内容を含む.")
+    else:
+        level = c1.radio("難易度", ["基本", "標準", "基本+標準"] + extra, key=f"{ck}_lv")
     avail = [t for t in registry if t.level == level or level == "基本+標準" and t.level != "補足"]
     names = c2.multiselect("問題の型(複数選べる)", [t.name for t in avail], default=[t.name for t in avail],
                            key=f"{ck}_types_{level}")
