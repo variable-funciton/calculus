@@ -227,6 +227,7 @@ const KINDS = {
     upd();
   },
   trace(host, g) {
+    if (g.note) part(host, "note").textContent = g.note;
     const fs = g.fs.map(([e]) => compile(e)), cols = [COL.main, COL.orange];
     let k = 0, t = g.t;
     const viewOf = i => [...g.x, ...(g.y || autoY(g.overlay ? fs : [fs[i]], ...g.x, [0]))];
@@ -242,7 +243,8 @@ const KINDS = {
     const row = part(host, "row"), plot = new Plot(host, viewOf(0), { pi: g.pi }), out = part(host, "out");
     const upd = () => {
       const f = fs[k];
-      out.textContent = g.overlay ? `青(太線, もとの式): ${num(fs[0](t))}　橙(破線, 正解の式): ${num(fs[1](t))}`
+      const [n1, n2] = g.names || ["もとの式", "正解の式"];
+      out.textContent = g.overlay ? `青(太線, ${n1}): ${num(fs[0](t))}　橙(破線, ${n2}): ${num(fs[1](t))}`
         : g.sym ? `f(${num(t, 2)}) = ${num(f(t))}　f(${num(-t, 2)}) = ${num(f(-t))}` : `${g.var || "x"} = ${num(t, 2)} のとき ${num(f(t))}`;
       plot.render();
     };
@@ -351,7 +353,7 @@ const KINDS = {
     const f = compile(g.e), h = compile(g.e2), { a, b } = g;
     const sum = t => { const n = 600, d = (t - a) / n; let s = 0; for (let i = 0; i < n; i++) s += Math.abs(f(a + (i + 0.5) * d) - h(a + (i + 0.5) * d)); return s * d; };   // 中点の値による近似
     let t = a + (b - a) * 0.4;
-    part(host, "note").textContent = "t を動かして, 2つの曲線の間の面積をためよう. 緑は青い曲線が上, 赤は橙の曲線が上の部分.";
+    part(host, "note").textContent = (g.note ? g.note + " " : "") + "t を動かして, 2つの曲線の間の面積をためよう. 緑は青い曲線が上, 赤は橙の曲線が上の部分.";
     const row = part(host, "row"), plot = new Plot(host, [...g.x, ...autoY([f, h], a, b, [f(a), f(b), h(a), h(b)])]), out = part(host, "out");
     const upd = () => { out.textContent = `x = ${num(a, 2)} から t = ${num(t, 2)} までの面積: ${num(sum(t), 3)}`; plot.render(); };
     const sl = slider(row, { label: "t", min: a, max: b, step: (b - a) / 200, value: t, show: v => num(v, 2), on: v => { t = v; upd(); } });
@@ -481,7 +483,7 @@ const KINDS = {
   ode(host, g) {
     const F = compile(g.e, ["t", "x"]), [a, b] = g.t, [lo, hi] = g.x, cut = a > 0 && a < 0.1 ? 0 : a;
     let [t0, x0] = g.P;
-    part(host, "note").textContent = "赤い点を動かして, その点を通る解曲線を見よう. 灰色の短い線は, その点での傾き dx/dt を表す. 横軸は t, 縦軸は x.";
+    part(host, "note").textContent = (g.note ? g.note + " " : "") + "赤い点を動かして, その点を通る解曲線を見よう. 灰色の短い線は, その点での傾き dx/dt を表す. 横軸は t, 縦軸は x.";
     const row = part(host, "row"), plot = new Plot(host, [cut, b, lo, hi]), out = part(host, "out");
     const solve = (T, X, end) => {                             // ルンゲ・クッタ法。図の外へ出るか, 傾きが急に変わったら止める
       const n = 1500, h = (end - T) / n, P = [[T, X]], big = 25 * (hi - lo) / (b - cut);

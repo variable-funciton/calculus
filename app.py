@@ -46,7 +46,7 @@ try:
     from topics import (  # noqa: E402
         app_basic, app_various, appl_curve, appl_extrema, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
         applied, diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, double_basic, double_change, ex_adv1, ex_adv2, ex_appl1, ex_appl2, ex_applied, ex_chain,
-        ex_cont, ex_curve, ex_dbl1, ex_dbl2, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_ode1, ex_ode2, ex_part1, ex_part2, ex_phys, ex_series1, ex_sup_ode, ex_sup_series, ex_sup_two, ex_trig,
+        ex_cont, ex_curve, ex_dbl1, ex_dbl2, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_ode1, ex_ode2, ex_part1, ex_part2, ex_phys, ex_series1, ex_sup_ode, ex_sup_series, ex_sup_two, ex_trig, fields,
         int_basic, int_tech, ode_first, ode_second, ode_second_various, partial_basic, partial_extrema, partial_implicit, partial_total, phys_iia, phys_iiia, phys_iiib, phys_iv, references, series_basic, series_power,
         sup_double, sup_ode, sup_partial, sup_series)
 except ImportError:
@@ -93,6 +93,7 @@ CURRICULUM = {
                 ("5. 関数の連続", diff_cont.tab_continuity),
                 ("演習(関数の連続)", ex_cont.tab_cont),
                 ("演習(発展: 微分法)", ex_adv1.tab_diff),
+                ("学科での応用", fields.tab_iia1),
                 ("コラム 二分法とニュートン法", diff_cont.tab_solve),
                 ("演習(二分法とニュートン法)", ex_cont.tab_num),
             ],
@@ -132,6 +133,7 @@ CURRICULUM = {
                 ("物理への応用 位置エネルギーと力", phys_iia.tab_force),
                 ("演習(物理への応用: 位置エネルギーと力)", ex_phys.tab_force),
                 ("演習(発展: 微分の応用)", ex_adv1.tab_appl),
+                ("学科での応用", fields.tab_iia2),
                 ("コラム リサジュー(リサージュ)曲線", appl_motion.tab_lissajous),
             ],
         },
@@ -158,6 +160,7 @@ CURRICULUM = {
                 ("4. いろいろな関数の積分", int_tech.tab_various),
                 ("演習(いろいろな関数の積分)", ex_int2.tab_various),
                 ("演習(発展: 積分法)", ex_adv1.tab_int),
+                ("学科での応用", fields.tab_iia3),
                 ("コラム 区分求積法と微分積分学の基本定理", int_tech.tab_column),
             ],
         },
@@ -185,6 +188,7 @@ CURRICULUM = {
                 ("応用 交流の実効値と帯電した棒", applied.tab_mean),
                 ("演習(応用: 交流の実効値と帯電した棒)", ex_applied.tab_mean),
                 ("演習(発展: 積分の応用)", ex_adv1.tab_area),
+                ("学科での応用", fields.tab_iia4),
                 ("コラム ニュートンによるケプラーの3法則の証明", app_various.tab_column),
             ],
         },
@@ -213,6 +217,7 @@ CURRICULUM = {
                 ("物理への応用 振り子と近似", phys_iiia.tab_approx),
                 ("演習(物理への応用: 近似)", ex_phys.tab_approx),
                 ("演習(発展: 関数の展開)", ex_adv2.tab_series),
+                ("学科での応用", fields.tab_iiia1),
                 ("コラム べき級数", series_power.tab_column),
             ],
         },
@@ -257,6 +262,7 @@ CURRICULUM = {
                 ("応用 冷却用のフィンの温度", applied.tab_fin),
                 ("演習(応用: 冷却用のフィンの温度)", ex_applied.tab_fin),
                 ("演習(発展: 微分方程式)", ex_adv2.tab_ode),
+                ("学科での応用", fields.tab_iiia4),
                 ("コラム 微分方程式による現象の解析", ode_second_various.tab_column),
             ],
         },
@@ -298,6 +304,7 @@ CURRICULUM = {
                 ("応用 温度・電位とラプラスの方程式", applied.tab_laplace),
                 ("演習(応用: 温度・電位とラプラスの方程式)", ex_applied.tab_laplace),
                 ("演習(発展: 偏微分)", ex_adv2.tab_part),
+                ("学科での応用", fields.tab_iiib2),
                 ("コラム 関数の不連続性", partial_implicit.tab_column),
             ],
         },
@@ -331,6 +338,7 @@ CURRICULUM = {
                 ("応用 円管の流量と帯電した円板", applied.tab_pipe),
                 ("演習(応用: 円管の流量と帯電した円板)", ex_applied.tab_pipe),
                 ("演習(発展: 重積分)", ex_adv2.tab_dbl),
+                ("学科での応用", fields.tab_iv3),
                 ("コラム 3重積分とその応用", double_change.tab_column),
             ],
         },
@@ -370,7 +378,7 @@ def forget_exercise_state(page):
 
 with st.sidebar:
     st.title("微分積分ラボ")
-    course = st.radio("科目", ["ホーム"] + list(CURRICULUM) + ["参考文献"], key="nav_course")
+    course = st.radio("科目", ["ホーム"] + list(CURRICULUM) + ["学科での応用", "参考文献"], key="nav_course")
     if course in CURRICULUM:
         opened = open_sections(course)
         chapter = st.radio("章", list(opened), key=f"nav_ch_{course}")
@@ -394,8 +402,13 @@ if course == "ホーム":
                 for sec, items in secs.items():
                     st.markdown(f"**{sec}**")
                     st.markdown("\n".join(f"- {esc(name)}" if fn else f"- :gray[{esc(name)}]" for name, fn in items))
+    st.header("学科での応用")
+    st.caption("機械, 電気電子, 化学・バイオ, 都市, ビジネス・コミュニケーションの5学科で, 各章の内容がどのように使われるかのまとめ. 各章の最後の節の「学科での応用」と, 左のメニューの「学科での応用」で見られる.")
     st.header("参考文献")
     st.caption("教科書と, コラムで取り上げた話題の文献. 左のメニューの「参考文献」で見られる.")
+elif course == "学科での応用":
+    forget_exercise_state((course,))
+    fields.page()
 elif course == "参考文献":
     forget_exercise_state((course,))
     references.page()

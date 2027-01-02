@@ -1,10 +1,10 @@
 """ダウンロード用の演習ページ(HTML 1ファイル)。答え合わせ・ヒント・動かせるグラフつき。印刷するとプリントになる。
 
-グラフの種類(Problem.graph の kind)。note: 図の下の説明(trace, concave, area, impr, taylor, ode2, surf, region などで使える)。式は Python と JavaScript の両方で読める書き方(x**2, sqrt(x), Abs(x) など)にする。
+グラフの種類(Problem.graph の kind)。note: 図の説明(trace, concave, area, between, impr, taylor, ode, ode2, surf, region などで使える)。式は Python と JavaScript の両方で読める書き方(x**2, sqrt(x), Abs(x) など)にする。
   near   : x → a の極限。a からの距離 h を動かす(e, a, side, w: 図の半分の幅, eps: これより近くは桁落ちするので計算しない)
   far    : x → ±∞ の極限。図の端を動かす(e, sign, M: 端の最大。e^x など大きくなりすぎる式で小さくする, inf: 発散するとき True)
   trace  : グラフの上の点を動かす(fs=[[式, TeX], ...], x=[左, 右], t=最初の値。choose: 関数を切りかえる, sym: −x の点も出す,
-           overlay: 全部重ねる, dom: 定義域, y: 縦の範囲)
+           overlay: 全部重ねる(names: 2つの線の名前), dom: 定義域, y: 縦の範囲)
   params : 曲線の定数を動かす(curve, params, view。base: 目標の曲線, target: 目標の点, curve2 と at: x = at から右は curve2)
   secant : 2点を通る直線を接線に近づける(e, a, h, slope: 微分係数。m, n, r: {f(a+mh)-f(a-nh)}/(rh) を調べるとき)
   deriv  : 接点を動かし, 接線の傾きと導関数のグラフを比べる(e, d, x, t, y: 縦の範囲, var: 横軸の文字)

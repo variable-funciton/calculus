@@ -58,6 +58,36 @@ REFS = {
         dict(key="shinkai2010", kind="book", authors="真貝寿明", title="徹底攻略 常微分方程式", publisher="共立出版", year=2010, isbn="978-4-320-01934-8",
              note="微分方程式の解き方と, 物理・社会・生物などの現象への応用(数学IIIA 4章)."),
     ],
+    "学科での応用の文献": [
+        dict(key="sogabe2021", kind="book", authors="曽我部雄次, 呉志強, 玉男木隆之", title="基礎を学ぶ機械力学", publisher="講談社", year=2021, isbn="978-4-06-524554-5",
+             note="機械の振動の教科書. ばねとダンパーの振動, 回転機械, クランクを使う往復機械(機械)."),
+        dict(key="jsmevib2012", kind="book", authors="日本機械学会", title="演習 振動学(JSMEテキストシリーズ)", publisher="日本機械学会", year=2012, isbn="978-4-88898-218-4",
+             note="振動学の演習書. 1自由度の自由振動から連続体の振動まで(機械)."),
+        dict(key="jsme2010", kind="book", authors="日本機械学会", title="演習 材料力学(JSMEテキストシリーズ)", publisher="日本機械学会", year=2010, isbn="978-4-88898-198-9",
+             note="材料力学の演習書. 軸のねじり, はりの曲げ, 柱の座屈(機械)."),
+        dict(key="ohashi1987", kind="book", authors="大橋秀雄", title="流体機械 改訂・SI版", publisher="森北出版", year=1987, isbn="4-627-62181-7",
+             note="水車やポンプなどの流体機械の教科書(機械)."),
+        dict(key="shirai2017", kind="book", authors="白井康之 編著", title="電気機器学(OHM大学テキスト)", publisher="オーム社", year=2017,
+             note="変圧器など, 電気機器の教科書(電気電子)."),
+        dict(key="tanji2011", kind="book", authors="丹治保典 ほか(海野肇, 中西一弘 監修)", title="生物化学工学 第3版", publisher="講談社", year=2011, isbn="978-4-06-139831-3",
+             note="酵素や微生物の反応の速さ, 反応器, 分離の教科書(化学・バイオ)."),
+        dict(key="sakimoto2025", kind="book", authors="﨑元達郎", title="構造力学 上(第2版 新装補訂版)", publisher="森北出版", year=2025, isbn="978-4-627-42514-9",
+             note="はりの曲げモーメントとたわみ, 柱の座屈など, 静定構造の教科書(都市)."),
+        dict(key="mita2020", kind="book", authors="三田地利之", title="土質力学入門 第2版", publisher="森北出版", year=2020, isbn="978-4-627-46402-5",
+             note="土の中の水の流れ, 地盤の中の力, 圧密などの入門書(都市)."),
+        dict(key="nihei2017", kind="book", authors="二瓶泰雄, 宮本仁志, 横山勝英, 仲吉信人", title="土木の基礎固め 水理学", publisher="講談社", year=2017, isbn="978-4-06-156572-2",
+             note="静水圧, 管や水路の流れの教科書(都市)."),
+        dict(key="roadlaw", kind="web", authors="国土交通省", title="道路構造令(昭和45年政令第320号)", url="https://www.mlit.go.jp/road/sign/kouzourei/0.pdf",
+             note="道路の幅, 勾配, 曲線などの基準を定めた政令. 改正されることがあるので, 使うときは e-Gov 法令検索で最新のものを確かめること(都市)."),
+        dict(key="oyama2013", kind="book", authors="尾山大輔, 安田洋祐 編著", title="改訂版 経済学で出る数学 高校数学からきちんと攻める", publisher="日本評論社", year=2013, isbn="978-4-535-55659-1",
+             note="金利, 貯蓄, 利潤の最大化, 確率とリスクなど, 経済学で使う数学の教科書(ビジネス)."),
+        dict(key="orsj1987", kind="web", authors="日本オペレーションズ・リサーチ学会", title="機関誌「オペレーションズ・リサーチ」32巻6号(1987年)353ページからの, 在庫管理の解説", url="https://orsj.org/wp-content/or-archives50/pdf/bul/Vol.32_06_353.pdf",
+             note="最適な発注量の公式(ウィルソンのロット公式)の仮定と導き方(ビジネス)."),
+        dict(key="jilpt2026", kind="web", authors="労働政策研究・研修機構", title="ユースフル労働統計2026(ローレンツ曲線とジニ係数の部分)", url="https://www.jil.go.jp/kokunai/statistics/kako/2026/documents/useful2026_18_p278_288.pdf",
+             note="ローレンツ曲線とジニ係数の求め方と, 家計調査から求めた実際の値(ビジネス)."),
+        dict(key="kurita", kind="web", authors="栗田治", title="都市・建築空間の分析における距離モデル(日本オペレーションズ・リサーチ学会)", url="https://orsj.org/wp-content/or-archives50/pdf/sym/S53_003.pdf",
+             note="都市の中の平均の距離を求める数学の解説(ビジネス, 都市)."),
+    ],
     "タコマ橋の落下(数学IIIA 4章 コラム)": [
         dict(key="song2022", kind="article", authors="D. Song, W. Kim, O.-K. Kwon, H. Choi",
              title="Vertical and torsional vibrations before the collapse of the Tacoma Narrows Bridge in 1940",
@@ -76,6 +106,11 @@ REFS = {
              url="https://wsdot.wa.gov/tnbhistory/bridges-failure.htm", note="ワシントン州交通局による, 橋の歴史と事故の解説(英語, 写真つき)."),
     ],
 }
+
+
+def find(key):
+    """キーから文献を探す"""
+    return next(r for rs in REFS.values() for r in rs if r["key"] == key)
 
 
 def line(r):
@@ -130,7 +165,7 @@ def _song():
 
 def page():
     st.title("参考文献")
-    st.caption("教科書, 演習書, 物理の教科書, 応用の文献と, コラムで取り上げた話題の文献. 書誌は2027年1月に確認した.")
+    st.caption("教科書, 演習書, 物理の教科書, 応用の文献, 学科での応用の文献と, コラムで取り上げた話題の文献. 書誌は2027年1月に確認した.")
     for name, refs in REFS.items():
         st.header(name)
         st.markdown("\n".join(f"- {line(r)}  \n  {r['note']}" for r in refs))
