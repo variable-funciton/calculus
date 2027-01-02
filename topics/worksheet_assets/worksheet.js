@@ -630,6 +630,38 @@ const KINDS = {
     plot.draw = p => { p.seg(0, 0, 2 * Math.cos(th), 2 * Math.sin(th), COL.orange, 2, [6, 4]); p.dot(0, 0, COL.gray, true); p.dot(r * Math.cos(th), r * Math.sin(th), COL.red); };
     upd();
   },
+  level2(host, g) {
+    // f(x, y, k) = 0 の曲線。k: 動かす定数, base: 条件の曲線, family: うすくかく k の値, P: 接線をかく点
+    const f = compile(g.e, ["x", "y", "k"]), base = g.base && compile(g.base, ["x", "y"]);
+    let k = g.k ? g.k.init : 0;
+    part(host, "note").textContent = g.note;
+    const row = part(host, "row"), plot = new Plot(host, g.view, { square: true }), out = part(host, "out");
+    const draw = (p, F, col, w) => {                             // 小さな正方形ごとに F = 0 の線分をかく
+      const c = p.cx, [a, b, lo, hi] = p.v, nx = Math.min(160, Math.round(p.w / 4)), ny = Math.max(20, Math.round(nx * p.h / p.w)), V = [];
+      for (let j = 0; j <= ny; j++) { V.push([]); for (let i = 0; i <= nx; i++) V[j].push(F(a + (b - a) * i / nx, lo + (hi - lo) * j / ny)); }
+      const M = V.flat().filter(Number.isFinite).map(Math.abs).sort((p, q) => p - q), big = (M[M.length >> 1] || 1) * 40;
+      c.save(); c.strokeStyle = col; c.lineWidth = w; c.lineCap = "round"; c.beginPath();
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+        const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], v = q.map(([m, n]) => V[n][m]), T = [];
+        if (!v.every(z => Number.isFinite(z) && Math.abs(z) < big)) continue;
+        for (let e = 0; e < 4; e++) { const n = (e + 1) % 4; if (v[e] > 0 !== v[n] > 0) { const r = v[e] / (v[e] - v[n]); T.push([q[e][0] + r * (q[n][0] - q[e][0]), q[e][1] + r * (q[n][1] - q[e][1])]); } }
+        for (let e = 0; e + 1 < T.length; e += 2) { c.moveTo(T[e][0] / nx * p.w, p.h - T[e][1] / ny * p.h); c.lineTo(T[e + 1][0] / nx * p.w, p.h - T[e + 1][1] / ny * p.h); }
+      }
+      c.stroke(); c.restore();
+    };
+    const upd = () => { out.textContent = g.k ? `${g.k.name} = ${num(k, 2)}` : ""; plot.render(); };
+    if (g.k) slider(row, { label: g.k.name, min: g.k.min, max: g.k.max, step: "any", value: k, show: v => num(v, 2), on: v => { k = v; upd(); } });
+    plot.draw = p => {
+      for (const q of g.family || []) draw(p, (x, y) => f(x, y, q), "#a9c3d8", 1);
+      if (base) draw(p, base, COL.main, 3);
+      draw(p, (x, y) => f(x, y, k), base || g.family ? COL.orange : COL.main, 3);
+      if (g.P) {
+        const [x, y] = g.P, h = 1e-4, u = (f(x + h, y, k) - f(x - h, y, k)) / (2 * h), v = (f(x, y + h, k) - f(x, y - h, k)) / (2 * h), L = 3 * (p.v[1] - p.v[0]) / Math.hypot(u, v);
+        p.seg(x - v * L, y + u * L, x + v * L, y - u * L, COL.orange, 2.5); p.dot(x, y, COL.red);
+      }
+    };
+    upd();
+  },
   riemann(host, g) {
     const f = compile(g.e), { a, b } = g, N = [...new Set([1, 2, 3, 4, 6, 10, 20, 50, 100, g.n])].sort((p, q) => p - q);
     let n = g.n;

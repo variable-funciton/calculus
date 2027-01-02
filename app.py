@@ -46,8 +46,8 @@ try:
     from topics import (  # noqa: E402
         app_basic, app_various, appl_curve, appl_extrema, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
         diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, ex_appl1, ex_appl2, ex_chain,
-        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_ode1, ex_ode2, ex_part1, ex_series1, ex_trig,
-        int_basic, int_tech, ode_first, ode_second, ode_second_various, partial_basic, partial_total, series_basic, series_power)
+        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_ode1, ex_ode2, ex_part1, ex_part2, ex_series1, ex_trig,
+        int_basic, int_tech, ode_first, ode_second, ode_second_various, partial_basic, partial_extrema, partial_implicit, partial_total, series_basic, series_power)
 except ImportError:
     for name in [n for n in sys.modules if n.split(".")[0] in ("topics", "common")]:
         del sys.modules[name]
@@ -232,12 +232,17 @@ CURRICULUM = {
                 ("演習(合成関数の微分法)", ex_part1.tab_chain),
             ],
             "2 偏微分の応用": [
-                ("1. 高次偏導関数", None),
-                ("2. 極大・極小", None),
-                ("3. 陰関数の微分法", None),
-                ("4. 条件つき極値問題", None),
-                ("5. 包絡線", None),
-                ("コラム 関数の不連続性", None),
+                ("1. 高次偏導関数", partial_extrema.tab_high),
+                ("演習(高次偏導関数)", ex_part2.tab_high),
+                ("2. 極大・極小", partial_extrema.tab_extrema),
+                ("演習(極大・極小)", ex_part2.tab_extrema),
+                ("3. 陰関数の微分法", partial_implicit.tab_implicit),
+                ("演習(陰関数の微分法)", ex_part2.tab_implicit),
+                ("4. 条件つき極値問題", partial_implicit.tab_cond),
+                ("演習(条件つき極値問題)", ex_part2.tab_cond),
+                ("5. 包絡線", partial_implicit.tab_envelope),
+                ("演習(包絡線)", ex_part2.tab_envelope),
+                ("コラム 関数の不連続性", partial_implicit.tab_column),
             ],
         },
     },

@@ -15,7 +15,7 @@ PI = float(np.pi)
 def surface(X, Y, Z, color=None, op=1.0):
     """曲面。color を省くと, 高さで色を変える"""
     cs = [[0, color], [1, color]] if color else "Blues"
-    return go.Surface(x=X, y=Y, z=Z, showscale=False, opacity=op, colorscale=cs, hoverinfo="skip",
+    return go.Surface(x=X, y=Y, z=Z, showscale=False, opacity=op, colorscale=cs, hoverinfo="skip", lighting=dict(ambient=0.75, diffuse=0.45, specular=0.05),
                       contours=dict(z=dict(show=color is None, color="#ffffff", width=1)))
 
 
@@ -41,7 +41,7 @@ def point3(x, y, z, color=C2, size=5):
     return go.Scatter3d(x=[x], y=[y], z=[z], mode="markers", marker=dict(color=color, size=size), hoverinfo="skip")
 
 
-def scene3(fig, xr, yr, zr, height=430, eye=(1.5, -1.7, 0.95), az=0.8):
+def scene3(fig, xr, yr, zr, height=430, eye=(1.75, -2.0, 1.1), az=0.8):
     """3次元の図の体裁"""
     ax = dict(showbackground=False, zeroline=False, gridcolor="#dddddd")
     fig.update_layout(height=height, margin=dict(l=0, r=0, t=10, b=0), showlegend=False,
