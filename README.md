@@ -138,6 +138,11 @@ streamlit run app.py
 
 `topics/references.py`. 教科書, 演習書, 物理の教科書, 応用の文献と, コラムの話題ごとの文献. 文献は `REFS` に足す.
 
+### 関連アプリ
+
+`topics/links.py`. 三角関数・数列・応用数学のアプリへのリンクと, 内容のつながり. 左のメニューの「関連アプリ」で表示する.
+同じファイルを Triangle_phase・sequence-lab(`utils/links.py`)と applied-mathematics(`topics/links.py`)にも置いている. アプリが増えたとき, URL が変わったときは, `APPS` を直して4つのアプリにコピーする.
+
 ## 演習の内容
 
 - 関数とその性質(10種類)

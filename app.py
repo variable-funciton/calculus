@@ -46,7 +46,7 @@ try:
     from topics import (  # noqa: E402
         app_basic, app_various, appl_curve, appl_extrema, appl_ineq, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
         applied, diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, double_basic, double_change, ex_adv1, ex_adv2, ex_appl1, ex_appl2, ex_applied, ex_chain,
-        ex_cont, ex_curve, ex_dbl1, ex_dbl2, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_ode1, ex_ode2, ex_part1, ex_part2, ex_phys, ex_series1, ex_sup_ode, ex_sup_series, ex_sup_two, ex_trig, fields,
+        ex_cont, ex_curve, ex_dbl1, ex_dbl2, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_ode1, ex_ode2, ex_part1, ex_part2, ex_phys, ex_series1, ex_sup_ode, ex_sup_series, ex_sup_two, ex_trig, fields, links,
         int_basic, int_tech, ode_first, ode_second, ode_second_various, partial_basic, partial_extrema, partial_implicit, partial_total, phys_iia, phys_iiia, phys_iiib, phys_iv, references, seq_rec, series_basic, series_power,
         sup_double, sup_ode, sup_partial, sup_series)
 except ImportError:
@@ -380,7 +380,7 @@ def forget_exercise_state(page):
 
 with st.sidebar:
     st.title("微分積分ラボ")
-    course = st.radio("科目", ["ホーム"] + list(CURRICULUM) + ["学科での応用", "参考文献"], key="nav_course")
+    course = st.radio("科目", ["ホーム"] + list(CURRICULUM) + ["学科での応用", "参考文献", "関連アプリ"], key="nav_course")
     if course in CURRICULUM:
         opened = open_sections(course)
         chapter = st.radio("章", list(opened), key=f"nav_ch_{course}")
@@ -408,12 +408,18 @@ if course == "ホーム":
     st.caption("機械, 電気電子, 化学・バイオ, 都市, ビジネス・コミュニケーションの5学科で, 各章の内容がどのように使われるかのまとめ. 各章の最後の節の「学科での応用」と, 左のメニューの「学科での応用」で見られる.")
     st.header("参考文献")
     st.caption("教科書と, コラムで取り上げた話題の文献. 左のメニューの「参考文献」で見られる.")
+    st.header("関連アプリ")
+    st.caption("三角関数(1年), 数列(1年), 応用数学(4年)のアプリへのリンクと, 内容のつながり. 左のメニューの「関連アプリ」で見られる.")
 elif course == "学科での応用":
     forget_exercise_state((course,))
     fields.page()
 elif course == "参考文献":
     forget_exercise_state((course,))
     references.page()
+elif course == "関連アプリ":
+    forget_exercise_state((course,))
+    st.header("関連アプリ")
+    links.render("calc")
 else:
     items = opened[chapter][section]
     st.title(chapter)
