@@ -55,7 +55,7 @@ def _dd_fig():
     Z[1:-1, 1:-1] = np.repeat(np.repeat(H, 2, axis=0), 2, axis=1)
     fig = go.Figure()
     X, Y = np.meshgrid(e, e)
-    fig.add_trace(go.Surface(x=X, y=Y, z=Z, showscale=False, colorscale=[[0, C1], [1, C1]], opacity=0.95, hoverinfo="skip", lighting=dict(ambient=0.55, diffuse=0.7, specular=0.05)))
+    fig.add_trace(go.Surface(x=X, y=Y, z=Z, showscale=False, colorscale=[[0, C1], [1, C1]], opacity=0.95, hoverinfo="skip", lighting=dict(ambient=0.75, diffuse=0.45, specular=0.05)))
     fig.add_trace(surface(*grid(f, (-1, 1), (-1, 1)), C4, 0.35))
     scene3(fig, (-1.2, 1.2), (-1.2, 1.2), (0, 4.2), 430)
     show(fig, key="dd_fig")
