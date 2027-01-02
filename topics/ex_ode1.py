@@ -18,7 +18,8 @@ F = Fraction
 DX = r"\dfrac{dx}{dt}"
 DU = r"\dfrac{du}{dt}"
 ENV = dict(sqrt=cmath.sqrt, sin=cmath.sin, cos=cmath.cos, tan=cmath.tan, atan=cmath.atan, log=cmath.log, exp=cmath.exp)
-PTS = [dict(t=0.73, x=0.41, u=0.57, C=1.37, k=0.83), dict(t=1.31, x=1.62, u=1.23, C=0.59, k=0.47)]
+PTS = [dict(t=0.73, x=0.41, u=0.57, C=1.37, k=0.83, C1=1.19, C2=0.67, A=0.91, B=1.43, D=0.37),
+       dict(t=1.31, x=1.62, u=1.23, C=0.59, k=0.47, C1=0.43, C2=1.57, A=1.21, B=0.29, D=1.73)]
 ANY = "ただし, $C$ は任意定数とする."
 
 
