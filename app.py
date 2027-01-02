@@ -45,9 +45,9 @@ from common import is_phone  # noqa: E402
 try:
     from topics import (  # noqa: E402
         app_basic, app_various, appl_curve, appl_extrema, appl_maxmin, appl_motion, appl_mvt, appl_tangent, diff_chain, diff_coef, diff_cont, diff_derivative, diff_exp,
-        diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, ex_appl1, ex_appl2, ex_chain,
-        ex_cont, ex_curve, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_ode1, ex_ode2, ex_part1, ex_part2, ex_series1, ex_trig,
-        int_basic, int_tech, ode_first, ode_second, ode_second_various, partial_basic, partial_extrema, partial_implicit, partial_total, series_basic, series_power)
+        diff_function, diff_function_extra, diff_invtrig, diff_limit, diff_trig, double_basic, ex_appl1, ex_appl2, ex_chain,
+        ex_cont, ex_curve, ex_dbl1, ex_derivative, ex_exp, ex_function, ex_int1, ex_int2, ex_intapp1, ex_intapp2, ex_invtrig, ex_limit, ex_motion, ex_ode1, ex_ode2, ex_part1, ex_part2, ex_series1, ex_trig,
+        int_basic, int_tech, ode_first, ode_second, ode_second_various, partial_basic, partial_extrema, partial_implicit, partial_total, references, series_basic, series_power)
 except ImportError:
     for name in [n for n in sys.modules if n.split(".")[0] in ("topics", "common")]:
         del sys.modules[name]
@@ -246,6 +246,27 @@ CURRICULUM = {
             ],
         },
     },
+    "数学IV": {
+        "3章 重積分": {
+            "1 2重積分": [
+                ("1. 2重積分の定義", double_basic.tab_def),
+                ("演習(2重積分の定義)", ex_dbl1.tab_def),
+                ("2. 2重積分の計算", double_basic.tab_calc),
+                ("演習(2重積分の計算)", ex_dbl1.tab_calc),
+                ("3. 積分順序の変更", double_basic.tab_order),
+                ("演習(積分順序の変更)", ex_dbl1.tab_order),
+                ("4. 立体の体積", double_basic.tab_volume),
+                ("演習(立体の体積)", ex_dbl1.tab_volume),
+            ],
+            "2 変数の変換と重積分": [
+                ("1. 極座標による2重積分", None),
+                ("2. 変数変換", None),
+                ("3. 広義積分", None),
+                ("4. 2重積分のいろいろな応用", None),
+                ("コラム 3重積分とその応用", None),
+            ],
+        },
+    },
 }
 
 
@@ -281,8 +302,8 @@ def forget_exercise_state(page):
 
 with st.sidebar:
     st.title("微分積分ラボ")
-    course = st.radio("科目", ["ホーム"] + list(CURRICULUM), key="nav_course")
-    if course != "ホーム":
+    course = st.radio("科目", ["ホーム"] + list(CURRICULUM) + ["参考文献"], key="nav_course")
+    if course in CURRICULUM:
         opened = open_sections(course)
         chapter = st.radio("章", list(opened), key=f"nav_ch_{course}")
         section = st.radio("節", list(opened[chapter]), key=f"nav_sec_{course}_{chapter}")
@@ -305,6 +326,11 @@ if course == "ホーム":
                 for sec, items in secs.items():
                     st.markdown(f"**{sec}**")
                     st.markdown("\n".join(f"- {esc(name)}" if fn else f"- :gray[{esc(name)}]" for name, fn in items))
+    st.header("参考文献")
+    st.caption("教科書と, コラムで取り上げた話題の文献. 左のメニューの「参考文献」で見られる.")
+elif course == "参考文献":
+    forget_exercise_state((course,))
+    references.page()
 else:
     items = opened[chapter][section]
     st.title(chapter)

@@ -18,6 +18,7 @@ class Course:
 IIA = Course("数学IIA", 2, "新微分積分I 改訂版")
 IIIA = Course("数学IIIA", 3, "新微分積分II 改訂版")
 IIIB = Course("数学IIIB", 3, "新微分積分II 改訂版")
+IV = Course("数学IV", 4, "新微分積分II 改訂版")
 
 
 def nendo(now=None):

@@ -1,0 +1,95 @@
+"""参考文献: 教科書と, コラムの話題ごとの文献リスト(要点のまとめと BibTeX つき)
+
+書誌は 2027年1月に, 国立国会図書館サーチ, 論文の本文とその文献表, 公式サイトで確認した. 確認できない項目(ISBN など)は書かない.
+文献を足すときは REFS に dict を足す. 要点(summary)は, 本文を読んだ文献だけに, 自分の言葉で書く.
+"""
+import streamlit as st
+
+REFS = {
+    "教科書": [
+        dict(key="takato2021", kind="book", authors="高遠節夫 ほか", title="新微分積分I 改訂版", publisher="大日本図書", year=2021, isbn="978-4-477-03343-3",
+             note="数学IIA の教科書. 微分法, 微分の応用, 積分法, 積分の応用."),
+        dict(key="takato2022", kind="book", authors="高遠節夫 ほか", title="新微分積分II 改訂版", publisher="大日本図書", year=2022,
+             note="数学IIIA, IIIB, IV の教科書. 関数の展開, 偏微分, 重積分, 微分方程式."),
+    ],
+    "タコマ橋の落下(数学IIIA 4章 コラム)": [
+        dict(key="song2022", kind="article", authors="D. Song, W. Kim, O.-K. Kwon, H. Choi",
+             title="Vertical and torsional vibrations before the collapse of the Tacoma Narrows Bridge in 1940",
+             journal="Journal of Fluid Mechanics", volume="949", pages="A11", year=2022, doi="10.1017/jfm.2022.748",
+             note="風の流れと橋の動きを同時に計算し, 落下の前に起きた2種類のゆれを再現した論文(英語, 無料で読める). 下に要点をまとめた."),
+        dict(key="billah1991", kind="article", authors="K. Y. Billah, R. H. Scanlan", title="Resonance, Tacoma Narrows bridge failure, and undergraduate physics textbooks",
+             journal="American Journal of Physics", volume="59", number="2", pages="118–124", year=1991,
+             note="橋を落としたねじれのゆれは, 周期的な外力による共振ではなく, 自励振動であると指摘した論文(英語)."),
+        dict(key="arioli2017", kind="article", authors="G. Arioli, F. Gazzola", title="Torsional instability in suspension bridges: the Tacoma Narrows Bridge case",
+             journal="Communications in Nonlinear Science and Numerical Simulation", volume="42", pages="342–357", year=2017,
+             note="風の力を入れない, つり橋の非線形な微分方程式のモデルで, 大きな上下のゆれがねじれに変わることを示した論文(英語)."),
+        dict(key="olson2015", kind="article", authors="D. W. Olson, S. F. Wolf, J. M. Hook", title="The Tacoma Narrows Bridge collapse",
+             journal="Physics Today", volume="68", number="11", pages="64–65", year=2015, url="https://physicstoday.aip.org/article/68/11/64/414979",
+             note="事故の経過と, 残された映像についての短い解説(英語)."),
+        dict(key="wsdot", kind="web", authors="Washington State Department of Transportation", title="Tacoma Narrows Bridge history",
+             url="https://wsdot.wa.gov/tnbhistory/bridges-failure.htm", note="ワシントン州交通局による, 橋の歴史と事故の解説(英語, 写真つき)."),
+    ],
+}
+
+
+def line(r):
+    """1件の書誌(Markdown)"""
+    if r["kind"] == "book":
+        s = f"{r['authors']}『{r['title']}』{r['publisher']}, {r['year']}."
+        return s + (f" ISBN {r['isbn']}" if r.get("isbn") else "")
+    if r["kind"] == "web":
+        return f"{r['authors']}, [{r['title']}]({r['url']})"
+    num = f"({r['number']})" if r.get("number") else ""
+    url = f"https://doi.org/{r['doi']}" if r.get("doi") else r.get("url")
+    t = f"[{r['title']}]({url})" if url else r["title"]
+    return f"{r['authors']}, {t}, *{r['journal']}* **{r['volume']}**{num} ({r['year']}), {r['pages']}."
+
+
+def bibtex(refs):
+    out = []
+    for r in refs:
+        name = (lambda a: a.replace(" ほか", " and others") if "ほか" in a else "{" + a + "}" if r["kind"] == "web" else a.replace(", ", " and "))(r["authors"])
+        f = {"author": name, "title": "{" + r["title"] + "}"}
+        for k in ("journal", "volume", "number", "pages", "publisher", "year", "isbn", "doi", "url"):
+            if r.get(k):
+                f[k] = str(r[k]).replace("–", "--")
+        typ = {"book": "book", "article": "article", "web": "misc"}[r["kind"]]
+        out.append(f"@{typ}{{{r['key']},\n" + ",\n".join(f"  {k} = {{{v}}}" for k, v in f.items()) + "\n}")
+    return "\n\n".join(out) + "\n"
+
+
+def _song():
+    st.subheader("論文の要点: 落下の前に起きた2種類のゆれ")
+    st.caption("Song, Kim, Kwon, Choi (2022) の内容をまとめたもの.")
+    st.markdown(
+        "**調べ方** 橋のまわりの空気の流れの方程式と, つり橋の運動の方程式を連立し, スーパーコンピューターで解いた. 空間を約 $134$ 億個の点に分け, 事故の日と同じ風速 $18$ m/s の風を, 静止した橋に当てるところから計算を始めている.")
+    st.markdown(
+        "| | はじめのゆれ | 落下の直前のゆれ |\n|:-:|:-:|:-:|\n"
+        "| 動き | 上下 | ねじれ |\n"
+        "| 波長 | 橋の長さの $\\dfrac15$ | 橋の長さと同じ |\n"
+        "| 振動数(計算) | $0.78$ Hz | $0.19$ Hz |\n"
+        "| 振動数(当時の報告書) | $0.60$〜$0.63$ Hz | $0.18$ Hz |\n"
+        "| 原因 | 渦の周期的な放出との同調 | 自励振動(フラッター) |\n"
+        "| 大きくなり方 | やがて頭打ちになる | 指数関数的に大きくなる |")
+    st.markdown(
+        "- **上下のゆれ**は, 橋げたの後ろにできる渦が周期的に離れていく振動数と, 橋の固有振動数の1つが近いために起こる. この部分は, コラムの前半の「共振」に近い.\n"
+        "- **ねじれのゆれ**の振動数は, 静止した橋から渦が離れる振動数と大きくちがう. 橋がねじれると, その動きに合わせて新しい渦ができ, 渦の力がさらにねじれを大きくする. つまり, 単純な共振ではない.\n"
+        "- 計算の途中で風を止めると, ねじれは大きくならなかった. 逆に, 上下に動けないようにしても, 風があればねじれは起きた.\n"
+        "- 風速を変えると, $8$ m/s ではねじれが育たず, $9$ m/s では指数関数的に育った. 境目となる風速がこの間にある.")
+    st.info("ねじれの角を $\\theta$ とすると, 小さなゆれのうちは $\\dfrac{d^2\\theta}{dt^2}+2\\gamma\\dfrac{d\\theta}{dt}+\\omega^2\\theta=0$ で $\\gamma<0$ となった場合にあたると考えられる. 解は $e^{-\\gamma t}$ がかかった振動なので, 指数関数的に大きくなる. これが, コラムの後半の最も簡単なモデルである. (この対応づけは, このアプリの説明であり, 論文のモデルはずっと複雑である.)")
+    st.markdown(
+        "**読むときの注意** この計算では, 空気のねばりの大きさを実際より大きくし, 構造そのものの抵抗を省いている. また, 風の力を使わず, 橋の構造の非線形性だけでねじれを説明する研究(Arioli, Gazzola など)もある. 1940年の事故は, 今も研究されている.")
+
+
+def page():
+    st.title("参考文献")
+    st.caption("教科書と, コラムで取り上げた話題の文献. 書誌は2027年1月に確認した.")
+    for name, refs in REFS.items():
+        st.header(name)
+        st.markdown("\n".join(f"- {line(r)}  \n  {r['note']}" for r in refs))
+        if name.startswith("タコマ"):
+            _song()
+    st.header("BibTeX")
+    allr = [r for rs in REFS.values() for r in rs]
+    st.download_button("BibTeX(refs.bib)をダウンロード", bibtex(allr), file_name="refs.bib", mime="text/plain", key="rf_bib")
+    st.caption("LaTeX のレポートで文献を引用するときに使う. 日本語の文献があるので, pBibTeX か upBibTeX で処理する.")
