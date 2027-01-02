@@ -4,6 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
+from topics.practice import answer
 
 PI = float(np.pi)
 E = float(np.e)
@@ -117,7 +118,8 @@ def _in_linear():
     st.markdown("**理由** $\\{F(ax+b)\\}'=a\\,f(ax+b)$ なので, 両辺を $a$ で割れば $\\left\\{\\dfrac1aF(ax+b)\\right\\}'=f(ax+b)$.")
     st.markdown("**例**")
     st.latex(r"""\begin{aligned}
-&\int(3x-1)^4\,dx=\frac13\cdot\frac15(3x-1)^5+C=\frac{1}{15}(3x-1)^5+C\\
+&\int(3x-1)^4\,dx=\frac13\cdot\frac15(3x-1)^5+C\\
+&\qquad=\frac{1}{15}(3x-1)^5+C\\
 &\int e^{-2x}\,dx=-\frac12e^{-2x}+C\\
 &\int\frac{dx}{5x+2}=\frac15\log|5x+2|+C
 \end{aligned}""")
@@ -132,7 +134,7 @@ def _in_practice():
         "**問2** (1) $\\displaystyle\\int\\dfrac{x^3-2x+1}{x^2}\\,dx$　(2) $\\displaystyle\\int\\left(\\sqrt x+1\\right)^2dx$\n\n"
         "**問3** (1) $\\displaystyle\\int(2-3x)^5\\,dx$　(2) $\\displaystyle\\int\\cos 4x\\,dx$　(3) $\\displaystyle\\int\\sqrt{2x+1}\\,dx$\n\n"
         "**問4** $F'(x)=3x^2-2$, $F(1)=4$ を満たす関数 $F(x)$ を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_ii"):
+    if answer("pr_ii"):
         st.markdown(
             "$C$ は積分定数とする.\n\n"
             "**答1** (1) $2x^3-2x^2+3x+C$. (2) $\\displaystyle\\int x^{-\\frac13}\\,dx=\\dfrac32x^{\\frac23}+C=\\dfrac32\\sqrt[3]{x^2}+C$. (3) $5e^x+2\\cos x+C$.\n\n"
@@ -242,7 +244,7 @@ def _de_practice():
         "**問2** 定義にしたがって $\\displaystyle\\int_0^3x\\,dx$ の値を求めよ. $\\displaystyle\\sum_{k=1}^nk=\\dfrac{n(n+1)}{2}$ を用いてよい.\n\n"
         "**問3** $\\displaystyle\\int_0^2x^2\\,dx=\\dfrac83$, $\\displaystyle\\int_0^2x\\,dx=2$ を用いて, $\\displaystyle\\int_0^2(3x^2-2x+5)\\,dx$ の値を求めよ.\n\n"
         "**問4** $\\displaystyle\\int_1^4f(x)\\,dx=7$, $\\displaystyle\\int_3^4f(x)\\,dx=2$ のとき, $\\displaystyle\\int_1^3f(x)\\,dx$ と $\\displaystyle\\int_3^1f(x)\\,dx$ を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_df"):
+    if answer("pr_df"):
         st.markdown(
             "**答1** $\\Delta x_k=1$, $f(1)+f(2)+f(3)=2+5+10=17$.\n\n"
             "**答2** $x_k=\\dfrac{3k}{n}$, $\\Delta x_k=\\dfrac3n$ より $S_\\Delta=\\dfrac{9}{n^2}\\cdot\\dfrac{n(n+1)}{2}=\\dfrac92\\left(1+\\dfrac1n\\right)\\to\\dfrac92$.\n\n"
@@ -348,7 +350,7 @@ def _ft_practice():
         "**問2** 次の関数を $x$ で微分せよ. (1) $\\displaystyle\\int_2^x\\dfrac{dt}{1+t^4}$　(2) $\\displaystyle\\int_x^0\\sin(t^2)\\,dt$\n\n"
         "**問3** すべての $x$ について $\\displaystyle\\int_a^xf(t)\\,dt=x^2-5x+4$ が成り立つとき, $f(x)$ と定数 $a$ の値を求めよ.\n\n"
         "**問4** $f(x)=x^2$ $(0\\leqq x\\leqq 6)$ について, 定積分に関する平均値の定理の $c$ を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_ft"):
+    if answer("pr_ft"):
         st.markdown(
             "**答1** (1) $\\left[\\dfrac14x^4\\right]_1^3=\\dfrac{81-1}{4}=20$. (2) $\\Bigl[-\\cos x\\Bigr]_0^{\\frac{\\pi}{3}}=-\\dfrac12+1=\\dfrac12$. (3) $\\Bigl[\\log|x|\\Bigr]_1^{e^2}=2$.\n\n"
             "**答2** (1) $\\dfrac{1}{1+x^4}$. (2) $\\displaystyle-\\int_0^x\\sin(t^2)\\,dt$ なので $-\\sin(x^2)$.\n\n"
@@ -380,13 +382,14 @@ def _ca_examples():
     with st.container(border=True):
         st.markdown("**例1**")
         st.latex(r"""\begin{aligned}
-\int_1^2(4x^3-6x+1)\,dx&=\Bigl[x^4-3x^2+x\Bigr]_1^2\\
+&\int_1^2(4x^3-6x+1)\,dx\\
+&=\Bigl[x^4-3x^2+x\Bigr]_1^2\\
 &=(16-12+2)-(1-3+1)=7
 \end{aligned}""")
     with st.container(border=True):
         st.markdown("**例2** $f(ax+b)$ の形では, 不定積分の公式から")
         st.latex(r"\int_0^1(2x+1)^3\,dx=\left[\frac12\cdot\frac14(2x+1)^4\right]_0^1=\frac{81-1}{8}=10")
-    st.warning("$F(a)$ を引くときは, **全体に括弧をつける**. $F(0)$ が $0$ とは限らないことにも注意する. $\\displaystyle\\int_0^1e^x\\,dx=\\Bigl[e^x\\Bigr]_0^1=e-1$.")
+    st.warning("$F(a)$ を引くときは, **全体にかっこをつける**. $F(0)$ が $0$ とは限らないことにも注意する. $\\displaystyle\\int_0^1e^x\\,dx=\\Bigl[e^x\\Bigr]_0^1=e-1$.")
 
 
 def _ca_sym():
@@ -442,7 +445,7 @@ def _ca_practice():
         "**問1** 次の定積分の値を求めよ. (1) $\\displaystyle\\int_1^4\\left(3\\sqrt x-\\dfrac{2}{\\sqrt x}\\right)dx$　(2) $\\displaystyle\\int_0^{\\frac{\\pi}{4}}\\cos 2x\\,dx$　(3) $\\displaystyle\\int_0^{\\log 2}e^{3x}\\,dx$\n\n"
         "**問2** 偶関数・奇関数の性質を使って求めよ. (1) $\\displaystyle\\int_{-1}^1(7x^5-3x^2+4x-2)\\,dx$　(2) $\\displaystyle\\int_{-\\frac{\\pi}{2}}^{\\frac{\\pi}{2}}(3\\cos x+x^2\\sin x)\\,dx$\n\n"
         "**問3** 次の図形の面積を求めよ. (1) 曲線 $y=\\cos x$ $\\left(0\\leqq x\\leqq\\dfrac{\\pi}{2}\\right)$ と $x$ 軸, $y$ 軸で囲まれた図形　(2) 曲線 $y=x^3-4x$ と $x$ 軸で囲まれた2つの図形の面積の和")
-    if st.toggle("解答・解説を表示", key="pr_ca"):
+    if answer("pr_ca"):
         st.markdown(
             "**答1** (1) $\\Bigl[2x\\sqrt x-4\\sqrt x\\Bigr]_1^4=(16-8)-(2-4)=10$. (2) $\\left[\\dfrac12\\sin 2x\\right]_0^{\\frac{\\pi}{4}}=\\dfrac12$. (3) $\\left[\\dfrac13e^{3x}\\right]_0^{\\log 2}=\\dfrac{8-1}{3}=\\dfrac73$.\n\n"
             "**答2** (1) $\\displaystyle2\\int_0^1(-3x^2-2)\\,dx=2\\Bigl[-x^3-2x\\Bigr]_0^1=-6$. (2) $x^2\\sin x$ は奇関数なので $\\displaystyle2\\int_0^{\\frac{\\pi}{2}}3\\cos x\\,dx=6$.\n\n"
@@ -481,13 +484,13 @@ def _fo_inv():
 &\int\frac{dx}{x^2+a^2}=\frac1a\tan^{-1}\frac xa+C\quad(a\neq 0)\\
 &\int\frac{dx}{\sqrt{x^2+A}}=\log\left|x+\sqrt{x^2+A}\right|+C\quad(A\neq 0)
 \end{aligned}""")
-    st.markdown("どれも, **右辺を微分すると左辺の被積分関数になる**ことで確かめられる. たとえば2番目は, 合成関数の微分法から")
+    st.markdown("どれも, **右辺を微分すると左辺の被積分関数になる**ことで確かめられる. 例えば2番目は, 合成関数の微分法から")
     st.latex(r"\left(\frac1a\tan^{-1}\frac xa\right)'=\frac1a\cdot\frac{1}{1+\left(\dfrac xa\right)^2}\cdot\frac1a=\frac{1}{a^2+x^2}")
     with st.expander("3番目の公式の証明"):
         st.markdown("$u=x+\\sqrt{x^2+A}$ とおくと")
         st.latex(r"u'=1+\frac{x}{\sqrt{x^2+A}}=\frac{\sqrt{x^2+A}+x}{\sqrt{x^2+A}}=\frac{u}{\sqrt{x^2+A}}")
         st.markdown("なので $(\\log|u|)'=\\dfrac{u'}{u}=\\dfrac{1}{\\sqrt{x^2+A}}$.")
-    st.warning("3つの形をよく見分けよう. 根号があるか, $x^2$ の符号は正か負か. $\\dfrac1a$ がつくのは2番目だけである.")
+    st.warning("3つの形をよく見分けよう. 根号があるか, $x^2$ の符号は正か負か. $\\dfrac1a$ が作のは2番目だけである.")
 
 
 # 名前 → (f, F, 左端, 右端, 定積分の式)
@@ -530,7 +533,7 @@ def _fo_practice():
         "**問1** 次の不定積分を求めよ. (1) $\\displaystyle\\int\\dfrac{dx}{\\sqrt{25-x^2}}$　(2) $\\displaystyle\\int\\dfrac{dx}{x^2+49}$　(3) $\\displaystyle\\int\\dfrac{dx}{\\sqrt{x^2-3}}$\n\n"
         "**問2** 次の不定積分を求めよ. (1) $\\displaystyle\\int\\dfrac{3-\\sin^3x}{\\sin^2x}\\,dx$　(2) $\\displaystyle\\int\\dfrac{2x^2+9}{x^2+4}\\,dx$\n\n"
         "**問3** 次の定積分の値を求めよ. (1) $\\displaystyle\\int_0^{\\frac32}\\dfrac{dx}{\\sqrt{9-x^2}}$　(2) $\\displaystyle\\int_0^2\\dfrac{dx}{x^2+12}$　(3) $\\displaystyle\\int_0^4\\dfrac{dx}{\\sqrt{x^2+9}}$")
-    if st.toggle("解答・解説を表示", key="pr_fo"):
+    if answer("pr_fo"):
         st.markdown(
             "$C$ は積分定数とする.\n\n"
             "**答1** (1) $\\sin^{-1}\\dfrac x5+C$. (2) $\\dfrac17\\tan^{-1}\\dfrac x7+C$. (3) $\\log\\left|x+\\sqrt{x^2-3}\\right|+C$.\n\n"

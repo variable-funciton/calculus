@@ -8,6 +8,7 @@ import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
 from topics.int_basic import _dot, _line
+from topics.practice import answer
 
 PI = float(np.pi)
 ANY = "$C$ は任意定数とする."
@@ -81,7 +82,7 @@ def _mn_def():
     st.subheader("微分方程式とは")
     st.markdown("$90$℃のお茶を, 室温 $20$℃の部屋に置く. 時刻 $t$ での温度を $x=x(t)$ とすると, 温度の下がる割合は, 室温との差 $x-20$ に比例するという. 比例定数を $k$ $(k>0)$ とすると, 温度の変化率 $\\dfrac{dx}{dt}$ について")
     st.latex(r"\frac{dx}{dt}=-k(x-20)")
-    st.markdown("が成り立つ. 温度は下がっていくので, 右辺に $-$ がついている. このように, 未知の関数 $x$ とその導関数をふくむ等式を**微分方程式**という. 微分方程式にふくまれる導関数の最高次数を**階数**という. 上の式は1階微分方程式である.")
+    st.markdown("が成り立つ. 温度は下がっていくので, 右辺に $-$ がついている. このように, 未知の関数 $x$ とその導関数を含む等式を**微分方程式**という. 微分方程式に含まれる導関数の最高次数を**階数**という. 上の式は1階微分方程式である.")
     st.markdown("| 微分方程式 | 階数 | 表すもの |\n|:-:|:-:|:-:|\n| $\\dfrac{dx}{dt}=\\lambda x$ | $1$ | 量に比例する増加・減少 |\n| $\\dfrac{d^2x}{dt^2}=-g$ | $2$ | 自由落下($g$ は重力加速度) |\n| $\\dfrac{d^2x}{dt^2}=-\\omega^2x$ | $2$ | ばねの振動 |")
     st.caption("dx/dt の2乗があっても, 2階ではない. 階数は「何回微分したか」で決まる.")
 
@@ -111,7 +112,7 @@ def _mn_cool():
 
 def _mn_make():
     st.subheader("解曲線から微分方程式を作る")
-    st.markdown("定数 $C$ をふくむ曲線の集まりが与えられたとき, $x$ と $\\dfrac{dx}{dt}$ の式から $C$ を**消去する**と, それらを解曲線とする微分方程式が得られる.")
+    st.markdown("定数 $C$ を含む曲線の集まりが与えられたとき, $x$ と $\\dfrac{dx}{dt}$ の式から $C$ を**消去する**と, それらを解曲線とする微分方程式が得られる.")
     with st.container(border=True):
         st.markdown("**例1** 曲線 $x=Ct^3$ ($C$ は $0$ でない定数). $\\dfrac{dx}{dt}=3Ct^2$ に $C=\\dfrac{x}{t^3}$ を代入して")
         st.latex(r"\frac{dx}{dt}=3\cdot\frac{x}{t^3}\cdot t^2\quad\text{すなわち}\quad\frac{dx}{dt}=\frac{3x}{t}")
@@ -122,8 +123,8 @@ def _mn_practice():
     st.markdown(
         "**問1** 次の微分方程式の階数を答えよ. (1) $\\dfrac{d^2x}{dt^2}+3\\dfrac{dx}{dt}+x=0$　(2) $\\left(\\dfrac{dx}{dt}\\right)^2=x+t$\n\n"
         "**問2** $C$ を $0$ でない定数とするとき, 次の曲線が解曲線となる微分方程式を作れ. (1) $x=Ce^{-t^2}$　(2) $x=\\dfrac{C}{t^2}$\n\n"
-        "**問3** 池の水にふくまれる物質の量 $x$ は, 毎日 $5$ g ずつ流れこみ, その時点の量に比例する割合(比例定数 $k>0$)で流れ出ていく. 時刻 $t$ (日)における $x$ (g)の微分方程式を作れ.")
-    if st.toggle("解答・解説を表示", key="pr_mn"):
+        "**問3** 池の水に含まれる物質の量 $x$ は, 毎日 $5$ g ずつ流れこみ, その時点の量に比例する割合(比例定数 $k>0$)で流れ出ていく. 時刻 $t$ (日)における $x$ (g)の微分方程式を作れ.")
+    if answer("pr_mn"):
         st.markdown(
             "**答1** (1) $2$ 階. (2) $1$ 階(2乗しているが, 導関数は第1次だけである).\n\n"
             "**答2** (1) $\\dfrac{dx}{dt}=-2tCe^{-t^2}=-2tx$. (2) $\\dfrac{dx}{dt}=-\\dfrac{2C}{t^3}$ に $C=t^2x$ を代入して $\\dfrac{dx}{dt}=-\\dfrac{2x}{t}$.\n\n"
@@ -142,12 +143,12 @@ def tab_meaning():
 # ------------------------------------------------------------
 def _sl_general():
     st.subheader("一般解と特殊解")
-    st.markdown("1階微分方程式の解で, **1個の任意定数をふくむ**ものを**一般解**という. 一般解の任意定数に特別な値を代入して得られる解を**特殊解**という.")
+    st.markdown("1階微分方程式の解で, **1個の任意定数を含む**ものを**一般解**という. 一般解の任意定数に特別な値を代入して得られる解を**特殊解**という.")
     st.markdown("「$t=0$ のとき $x=3$」のように, 特定の $t$ の値に対する $x$ の値を決める条件を**初期条件**という. 初期条件を満たす特殊解は, 一般解に代入して任意定数を決めれば求められる.")
     with st.container(border=True):
         st.markdown("**例1** $\\dfrac{dx}{dt}=x-t$ について, $x=t+1+Ce^t$ ($C$ は任意定数)が一般解であることを確かめる.")
         st.latex(r"\text{左辺}=\frac{dx}{dt}=1+Ce^t,\qquad\text{右辺}=x-t=1+Ce^t")
-        st.markdown("左辺と右辺が一致し, 1個の任意定数をふくむので, 一般解である. 初期条件「$t=0$ のとき $x=3$」を代入すると $3=1+C$, $C=2$. よって, 特殊解は $x=t+1+2e^t$.")
+        st.markdown("左辺と右辺が一致し, 1個の任意定数を含むので, 一般解である. 初期条件「$t=0$ のとき $x=3$」を代入すると $3=1+C$, $C=2$. よって, 特殊解は $x=t+1+2e^t$.")
 
 
 def _sl_figure():
@@ -187,9 +188,9 @@ def _sl_practice():
         "**問1** 微分方程式 $\\dfrac{dx}{dt}=2x+e^{3t}$ について, 次の問いに答えよ.\n\n"
         "(1) $x=e^{3t}+Ce^{2t}$ ($C$ は任意定数)は一般解であることを示せ.　(2) 初期条件「$t=0$ のとき $x=5$」を満たす特殊解を求めよ.\n\n"
         "**問2** $x=\\dfrac{t^2}{4}+\\dfrac{C}{t^2}$ ($C$ は任意定数)は, $t\\dfrac{dx}{dt}+2x=t^2$ の一般解であることを示し, 「$t=2$ のとき $x=0$」を満たす特殊解を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_sl"):
+    if answer("pr_sl"):
         st.markdown(
-            "**答1** (1) 左辺 $=3e^{3t}+2Ce^{2t}$, 右辺 $=2(e^{3t}+Ce^{2t})+e^{3t}=3e^{3t}+2Ce^{2t}$. 一致し, 任意定数を1個ふくむので一般解である. (2) $5=1+C$ より $C=4$. $x=e^{3t}+4e^{2t}$.\n\n"
+            "**答1** (1) 左辺 $=3e^{3t}+2Ce^{2t}$, 右辺 $=2(e^{3t}+Ce^{2t})+e^{3t}=3e^{3t}+2Ce^{2t}$. 一致し, 任意定数を1個含むので一般解である. (2) $5=1+C$ より $C=4$. $x=e^{3t}+4e^{2t}$.\n\n"
             "**答2** $\\dfrac{dx}{dt}=\\dfrac t2-\\dfrac{2C}{t^3}$ より, 左辺 $=\\dfrac{t^2}{2}-\\dfrac{2C}{t^2}+\\dfrac{t^2}{2}+\\dfrac{2C}{t^2}=t^2$. $0=1+\\dfrac C4$ より $C=-4$. $x=\\dfrac{t^2}{4}-\\dfrac{4}{t^2}$.")
 
 
@@ -253,7 +254,7 @@ def _sp_practice():
         "(1) $\\dfrac{dx}{dt}=-\\dfrac{4x}{t}$　(2) $\\dfrac{dx}{dt}=2t(1+x^2)$　(3) $\\dfrac{dx}{dt}=x(1-x)$\n\n"
         "**問2** ( )内の初期条件を満たす解を求めよ.\n\n"
         "(1) $\\dfrac{dx}{dt}=x^2$ ($t=0$ のとき $x=1$)　(2) $\\dfrac{dx}{dt}=e^{2t-x}$ ($t=0$ のとき $x=0$)")
-    if st.toggle("解答・解説を表示", key="pr_sp"):
+    if answer("pr_sp"):
         st.markdown(
             "**答1** (1) $\\displaystyle\\int\\dfrac{dx}{x}=-\\int\\dfrac4t\\,dt$, $\\log|x|=-4\\log|t|+c$ より $x=\\dfrac{C}{t^4}$. (2) $\\displaystyle\\int\\dfrac{dx}{1+x^2}=\\int 2t\\,dt$, $\\tan^{-1}x=t^2+C$ より $x=\\tan(t^2+C)$. "
             "(3) $\\dfrac{1}{x(1-x)}=\\dfrac1x+\\dfrac{1}{1-x}$ より $\\log\\left|\\dfrac{x}{1-x}\\right|=t+c$, $\\dfrac{x}{1-x}=Ce^t$. よって $x=\\dfrac{Ce^t}{1+Ce^t}$ (ほかに $x=1$ も解である).\n\n"
@@ -322,8 +323,8 @@ def _ln_practice():
         ANY + "\n\n"
         "**問1** 次の微分方程式の一般解を求めよ. (1) $\\dfrac{dx}{dt}-x=2e^{3t}$　(2) $\\dfrac{dx}{dt}+x\\cos t=\\cos t$\n\n"
         "**問2** $\\dfrac{dx}{dt}+\\dfrac{2x}{t}=5t^2$ の, 「$t=1$ のとき $x=3$」を満たす解を求めよ.\n\n"
-        "**問3** 水 $100$ L の入ったタンクに, $1$ L あたり $2$ g の塩をふくむ食塩水を毎分 $5$ L の割合で入れ, よくかき混ぜながら毎分 $5$ L の割合で流し出す. $t$ 分後にふくまれる塩の量 $x$ (g)を求めよ. ただし, 最初は塩をふくまない.")
-    if st.toggle("解答・解説を表示", key="pr_ln1"):
+        "**問3** 水 $100$ L の入ったタンクに, $1$ L あたり $2$ g の塩を含む食塩水を毎分 $5$ L の割合で入れ, よくかき混ぜながら毎分 $5$ L の割合で流し出す. $t$ 分後に含まれる塩の量 $x$ (g)を求めよ. ただし, 最初は塩を含まない.")
+    if answer("pr_ln1"):
         st.markdown(
             "**答1** (1) 斉次の一般解は $x=Ce^t$. $x=ue^t$ とおくと $\\dfrac{du}{dt}=2e^{2t}$, $u=e^{2t}+C$. $x=e^{3t}+Ce^t$. (2) 斉次の一般解は $x=Ce^{-\\sin t}$. $\\dfrac{du}{dt}=e^{\\sin t}\\cos t$, $u=e^{\\sin t}+C$. $x=1+Ce^{-\\sin t}$.\n\n"
             "**答2** 斉次の一般解は $x=\\dfrac{C}{t^2}$. $\\dfrac{du}{dt}=5t^4$, $u=t^5+C$ より $x=t^3+\\dfrac{C}{t^2}$. $3=1+C$ より $C=2$. $x=t^3+\\dfrac{2}{t^2}$.\n\n"
@@ -362,7 +363,8 @@ def _hm_method():
     with st.container(border=True):
         st.markdown("**例2** $\\dfrac{dx}{dt}=\\dfrac{t^2+3x^2}{2tx}$. 分母と分子を $t^2$ で割ると $\\dfrac{1+3u^2}{2u}$ なので")
         st.latex(r"""\begin{aligned}
-&t\frac{du}{dt}=\frac{1+3u^2}{2u}-u=\frac{1+u^2}{2u},\qquad\int\frac{2u}{1+u^2}\,du=\int\frac{dt}{t}\\
+&t\frac{du}{dt}=\frac{1+3u^2}{2u}-u=\frac{1+u^2}{2u}\\
+&\int\frac{2u}{1+u^2}\,du=\int\frac{dt}{t}\\
 &\log(1+u^2)=\log|t|+c,\qquad 1+u^2=Ct
 \end{aligned}""")
         st.markdown("$u=\\dfrac xt$ にもどして $t^2$ をかけると, 一般解は $t^2+x^2=Ct^3$.")
@@ -400,7 +402,7 @@ def _hm_practice():
         "(1) $\\dfrac{dx}{dt}=\\dfrac{3x-4t}{t}$　(2) $\\dfrac{dx}{dt}=\\dfrac{x^2+t^2}{2tx}$\n\n"
         "**問2** ( )内の初期条件を満たす解を求めよ.\n\n"
         "(1) $\\dfrac{dx}{dt}=\\dfrac xt+\\left(\\dfrac xt\\right)^2$ ($t=1$ のとき $x=1$)　(2) $t\\dfrac{dx}{dt}=x+t\\cos^2\\dfrac xt$ ($t=1$ のとき $x=0$)")
-    if st.toggle("解答・解説を表示", key="pr_hm"):
+    if answer("pr_hm"):
         st.markdown(
             "$u=\\dfrac xt$ とおく.\n\n"
             "**答1** (1) $t\\dfrac{du}{dt}=2u-4$, $\\displaystyle\\int\\dfrac{du}{u-2}=\\int\\dfrac2t\\,dt$, $u-2=Ct^2$. $x=Ct^3+2t$. (2) $t\\dfrac{du}{dt}=\\dfrac{u^2+1}{2u}-u=\\dfrac{1-u^2}{2u}$, $\\displaystyle\\int\\dfrac{2u}{u^2-1}\\,du=-\\int\\dfrac{dt}{t}$, $u^2-1=\\dfrac Ct$. $x^2-t^2=Ct$.\n\n"

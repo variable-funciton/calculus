@@ -93,7 +93,7 @@ def g_max_open(rng):
     end = {"x*exp": r"$x\to-\infty$ のとき $f(x)\to-\infty$", "x-": r"$x\to\infty$ のとき $f(x)\to\infty$", "log(x)/": r"$x\to +0$ のとき $f(x)\to-\infty$", "x**": r"$x\to\infty$ のとき $f(x)\to\infty$", "exp(x)-": r"$x\to-\infty$ のとき $f(x)\to\infty$"}
     why = next(z for k, z in end.items() if r["e"].startswith(k))
     return Problem("閉区間でないときの最大・最小", "標準", rf"関数 $f(x)={r['f']}${r['dom']} の最大値と最小値を調べよ.", four(ok, wrong),
-                   hints=["増減表をつくる.", "定義域の端や $x\\to\\pm\\infty$ で, $f(x)$ がどうなるかも調べる."],
+                   hints=["増減表を作る.", "定義域の端や $x\\to\\pm\\infty$ で, $f(x)$ がどうなるかも調べる."],
                    solution=[rf"$f'(x)={r['d']}$.", _ttab(r), rf"$x={r['at']}$ で{'最大値' if r['mx'] else '最小値'} ${v}$ をとる. {why} となるので, {'最小値' if r['mx'] else '最大値'}はない."],
                    meta=dict(kind="open", f=r["e"], pos="x>0" in r["dom"]), graph=tr(r["e"], r["rg"], sum(r["rg"]) / 2))
 
@@ -128,7 +128,7 @@ def g_max_apply(rng):
     if kind == "box":
         L = 6 * k
         V = 16 * k ** 3
-        st = rf"1辺 ${L}\ \mathrm{{cm}}$ の正方形の厚紙の四隅から同じ大きさの正方形を切り取り, 折り曲げてふたのない箱をつくる. 容積の最大値($\mathrm{{cm^3}}$)を求めよ."
+        st = rf"1辺 ${L}\ \mathrm{{cm}}$ の正方形の厚紙の四隅から同じ大きさの正方形を切り取り, 折り曲げてふたのない箱を作る. 容積の最大値($\mathrm{{cm^3}}$)を求めよ."
         cands = [(F(k), "それは切り取る正方形の1辺の長さ. 容積を求めよう."), (F(L ** 3, 8), "切り取る正方形の1辺を $x$ として, 容積を $x$ の式で表そう."), (F(8 * k ** 3), rf"底面の1辺は ${L}-2x$. 両側から切り取ることに注意."), (F(25 * k ** 3), rf"底面の1辺は ${L}-2x$. 両側から切り取ることに注意.")]
         v, e, x, t = F(V), f"x*({L}-2*x)**2", (0, L / 2), L / 4
         sol = [rf"切り取る正方形の1辺を $x\ \left(0<x<{L // 2}\right)$ とすると, $V=x({L}-2x)^2$.", rf"$V'=({L}-2x)^2-4x({L}-2x)=({L}-2x)({L}-6x)$ なので, $x={k}$ のとき最大で $V={k}\cdot {4 * k}^2={V}$."]

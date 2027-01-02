@@ -1,6 +1,6 @@
 """数学IV 3章 2節 の演習(1. 極座標による2重積分, 2. 変数変換, 3. 広義積分, 4. 2重積分のいろいろな応用)
 
-REGISTRY_PZ 基本:極座標に直した式 / 原点からの距離の関数　標準:x, y をふくむ関数 / 指数関数・分数関数・無理関数 / 立体の体積
+REGISTRY_PZ 基本:極座標に直した式 / 原点からの距離の関数　標準:x, y を含む関数 / 指数関数・分数関数・無理関数 / 立体の体積
 REGISTRY_JC 基本:ヤコビアン / 領域の面積　標準:1次式による変数変換 / 楕円の領域
 REGISTRY_WI 基本:x ≧ 0, y ≧ 0 での広義積分 / e^(-x^2) の積分の応用　標準:原点で定義されない関数 / 無限に広がる領域 / 有限な値になる条件
 REGISTRY_SA 基本:曲面積を表す2重積分 / 平面の一部の面積 / 平均　標準:曲面積 / 重心
@@ -126,7 +126,7 @@ def g_trig(rng):
     bad = [(Z(c * K(n + 1)), "$dxdy$ は $r\\,drd\\theta$ になる. $r$ をかけるのを忘れていないか."), (Z(-v), "三角関数の積分の符号を確かめよう."), (Z(2 * v), "領域の図をかいて, $\\theta$ の範囲を確かめよう."), (Z(v * (n + 2)), f"$r^{{{n + 1}}}$ を積分したときの係数を確かめよう."), (Z(v / 2), "計算を確かめよう."), (Z(v * 3), "計算を確かめよう.")]
     if p:
         bad[1] = (num(v), "$\\cos^2\\theta=\\dfrac{1+\\cos 2\\theta}{2}$ などを使って積分すると, $\\pi$ が残る.")
-    return mk("x, y をふくむ関数", "標準", f"$D:\\ {dom(s, a, b)}$ のとき, ${dbl(f)}$ の値を求めよ.", Z(v), bad, [f"$D$ は ${pol(a, b, al, be)}$ と表される.", "$r$ の式と $\\theta$ の式の積になるので, 2つの定積分の積になる."],
+    return mk("x, y を含む関数", "標準", f"$D:\\ {dom(s, a, b)}$ のとき, ${dbl(f)}$ の値を求めよ.", Z(v), bad, [f"$D$ は ${pol(a, b, al, be)}$ と表される.", "$r$ の式と $\\theta$ の式の積になるので, 2つの定積分の積になる."],
               [f"$\\displaystyle\\int_{{{lim(al)}}}^{{{lim(be)}}}{T}\\,d\\theta\\int_{{{a}}}^{{{b}}}r^{{{n + 1}}}\\,dr={Z(c)[0]}\\cdot {tex_fr(K(n + 2))}={Z(v)[0]}$."], dict(kind="pol", f=f, s=[float(a), float(b), float(al), float(be)]), pmap(a, b, al, be))
 
 
@@ -612,7 +612,7 @@ def at1(Q, l, a):                                                               
 REGISTRY_PZ = [
     ProblemType("pz_set", "極座標に直した式", "基本", g_pset),
     ProblemType("pz_pow", "原点からの距離の関数", "基本", g_pow),
-    ProblemType("pz_trig", "x, y をふくむ関数", "標準", g_trig),
+    ProblemType("pz_trig", "x, y を含む関数", "標準", g_trig),
     ProblemType("pz_exp", "指数関数・分数関数・無理関数", "標準", g_pexp),
     ProblemType("pz_vol", "立体の体積", "標準", g_pvol),
 ]

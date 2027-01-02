@@ -6,6 +6,7 @@ import streamlit as st
 from common import C1, C2, C3, C4, GRAY, layout, show
 from topics.int_basic import _line
 from topics.partial_basic import curve3, grid, scene3, surface
+from topics.practice import answer
 
 
 def wall(x, y, z, color, op=0.5):
@@ -43,9 +44,9 @@ def _dd_fig():
     f = lambda x, y: 4 - x * x - y * y                        # noqa: E731
     c1, c2 = st.columns(2)
     with c1:
-        n = st.select_slider("1辺を分ける数", [1, 2, 3, 4, 6, 8, 12, 16, 24], value=4, key="dd_n")
+        n = st.select_slider("1辺を分ける数", [1, 2, 3, 4, 6, 8, 12, 16, 24], value=4, key="db_n")
     with c2:
-        r = st.radio("高さをとる点", ["中央", "左下の角"], horizontal=True, key="dd_r")
+        r = st.radio("高さをとる点", ["中央", "左下の角"], horizontal=True, key="db_r")
     g = np.linspace(-1, 1, n + 1)
     p = (g[:-1] + g[1:]) / 2 if r == "中央" else g[:-1]
     H = f(*np.meshgrid(p, p))
@@ -58,13 +59,13 @@ def _dd_fig():
     fig.add_trace(go.Surface(x=X, y=Y, z=Z, showscale=False, colorscale=[[0, C1], [1, C1]], opacity=0.95, hoverinfo="skip", lighting=dict(ambient=0.75, diffuse=0.45, specular=0.05)))
     fig.add_trace(surface(*grid(f, (-1, 1), (-1, 1)), C4, 0.35))
     scene3(fig, (-1.2, 1.2), (-1.2, 1.2), (0, 4.2), 430)
-    show(fig, key="dd_fig")
+    show(fig, key="db_fig")
     st.markdown(f"$z=4-x^2-y^2$, $D:\\ -1\\leqq x\\leqq 1,\\ -1\\leqq y\\leqq 1$. ${n * n}$ 個の直方体の体積の和は $R={R:.4f}$. 体積の正確な値は $\\dfrac{{40}}{{3}}=13.3333\\cdots$ である(計算の方法は次の項で学ぶ).")
 
 
 def _dd_gen():
     st.subheader("一般の領域と, 2重積分の性質")
-    st.markdown("$D$ が長方形でないときは, $D$ をふくむ長方形を考え, $D$ の外では $f=0$ として同じように定める. $f(x,\\ y)\\geqq 0$ のとき, 2重積分は, 曲面 $z=f(x,\\ y)$ と領域 $D$ にはさまれた, 柱のような形の立体の体積である. $f(x,\\ y)<0$ の部分は, 体積に $-$ をつけたものになる. 特に $f(x,\\ y)=1$ のとき, 2重積分は $D$ の**面積**に等しい.")
+    st.markdown("$D$ が長方形でないときは, $D$ を含む長方形を考え, $D$ の外では $f=0$ として同じように定める. $f(x,\\ y)\\geqq 0$ のとき, 2重積分は, 曲面 $z=f(x,\\ y)$ と領域 $D$ にはさまれた, 柱のような形の立体の体積である. $f(x,\\ y)<0$ の部分は, 体積に $-$ をつけたものになる. 特に $f(x,\\ y)=1$ のとき, 2重積分は $D$ の**面積**に等しい.")
     with st.container(border=True):
         st.markdown("**例1** 四角柱 $0\\leqq x\\leqq 2,\\ 0\\leqq y\\leqq 1,\\ z\\geqq 0$ を, 平面 $x+2y+z=6$ で切り取った立体の体積は, $D:\\ 0\\leqq x\\leqq 2,\\ 0\\leqq y\\leqq 1$ として")
         st.latex(r"V=\iint_D(6-x-2y)\,dxdy")
@@ -83,7 +84,7 @@ def _dd_practice():
         "**問1** $D:\\ x^2+y^2\\leqq 9$ のとき, $\\displaystyle\\iint_D2\\,dxdy$ の値を, 立体の体積を考えて求めよ.\n\n"
         "**問2** $x^2+y^2\\leqq 1,\\ z\\geqq 0$ で表される円柱を, 平面 $x+3z=6$ で切り取った立体の体積を, 2重積分で表せ.\n\n"
         "**問3** $D:\\ 0\\leqq x\\leqq 1,\\ 0\\leqq y\\leqq 2$ のとき, $2\\leqq\\displaystyle\\iint_De^{xy}\\,dxdy\\leqq 2e^2$ であることを示せ.")
-    if st.toggle("解答・解説を表示", key="pr_dd"):
+    if answer("pr_db"):
         st.markdown(
             "**答1** 底面の半径 $3$, 高さ $2$ の円柱の体積なので $18\\pi$.\n\n"
             "**答2** $z=\\dfrac{6-x}{3}$ で, 円柱の中では正なので $V=\\displaystyle\\iint_D\\dfrac{6-x}{3}\\,dxdy$, $D:\\ x^2+y^2\\leqq 1$.\n\n"
@@ -111,7 +112,8 @@ def _dc_rect():
     with st.container(border=True):
         st.markdown("**例1** $D:\\ 0\\leqq x\\leqq 2,\\ 1\\leqq y\\leqq 3$ のとき")
         st.latex(r"""\begin{aligned}
-\iint_D(x+2xy)\,dxdy&=\int_0^2\left\{\int_1^3(x+2xy)\,dy\right\}dx\\
+&\iint_D(x+2xy)\,dxdy\\
+&=\int_0^2\left\{\int_1^3(x+2xy)\,dy\right\}dx\\
 &=\int_0^2\Bigl[xy+xy^2\Bigr]_1^3dx=\int_0^210x\,dx=20
 \end{aligned}""")
 
@@ -170,7 +172,7 @@ def _dc_practice():
         "**問** $D$ を( )内の不等式の表す領域とするとき, 次の2重積分の値を求めよ.\n\n"
         "(1) $\\displaystyle\\iint_D(3x^2-y)\\,dxdy$ $(0\\leqq x\\leqq 1,\\ 0\\leqq y\\leqq 4)$　(2) $\\displaystyle\\iint_De^{x+y}\\,dxdy$ $(0\\leqq x\\leqq 1,\\ 0\\leqq y\\leqq 2)$\n\n"
         "(3) $\\displaystyle\\iint_D(x+y)\\,dxdy$ $(0\\leqq x\\leqq 1,\\ x\\leqq y\\leqq 2x)$　(4) $\\displaystyle\\iint_D\\cos(x+y)\\,dxdy$ $\\left(0\\leqq y\\leqq\\dfrac{\\pi}{2},\\ 0\\leqq x\\leqq y\\right)$")
-    if st.toggle("解答・解説を表示", key="pr_di"):
+    if answer("pr_di"):
         st.markdown(
             "**答** (1) $\\displaystyle\\int_0^1\\left[3x^2y-\\dfrac12y^2\\right]_0^4dx=\\int_0^1(12x^2-8)\\,dx=-4$.\n\n"
             "(2) $\\displaystyle\\int_0^1e^x\\,dx\\int_0^2e^y\\,dy=(e-1)(e^2-1)$.\n\n"
@@ -240,7 +242,7 @@ def _do_practice():
     st.markdown(
         "**問1** 次の累次積分の積分順序を変更せよ. (1) $\\displaystyle\\int_0^1\\left\\{\\int_0^{3-3x}f(x,\\ y)\\,dy\\right\\}dx$　(2) $\\displaystyle\\int_0^1\\left\\{\\int_{\\sqrt x}^1f(x,\\ y)\\,dy\\right\\}dx$\n\n"
         "**問2** $\\displaystyle\\int_0^1\\left\\{\\int_{\\sqrt x}^1e^{y^3}\\,dy\\right\\}dx$ の積分順序を変更し, その値を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_do"):
+    if answer("pr_do"):
         st.markdown(
             "**答1** (1) 領域は3点 $(0,\\ 0),\\ (1,\\ 0),\\ (0,\\ 3)$ を頂点とする三角形. $\\displaystyle\\int_0^3\\left\\{\\int_0^{1-\\frac y3}f(x,\\ y)\\,dx\\right\\}dy$. "
             "(2) $y=\\sqrt x$ は $x=y^2$. $\\displaystyle\\int_0^1\\left\\{\\int_0^{y^2}f(x,\\ y)\\,dx\\right\\}dy$.\n\n"
@@ -305,7 +307,7 @@ def _dv_practice():
         "**問1** 平面 $\\dfrac x2+\\dfrac y3+\\dfrac z6=1$ と3つの座標平面で囲まれた立体の体積を, 2重積分を用いて求めよ.\n\n"
         "**問2** 曲面 $z=4-y^2$ $(0\\leqq y\\leqq 2)$ と平面 $x=0,\\ x=y,\\ z=0$ で囲まれた立体の体積を求めよ.\n\n"
         "**問3** 円柱面 $x^2+y^2=4$ の内側で, 平面 $z=0$ と平面 $z=x$ にはさまれた, $x\\geqq 0$ の部分の体積を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_vo"):
+    if answer("pr_vo"):
         st.markdown(
             "**答1** $z=6-3x-2y$, $D:\\ 0\\leqq x\\leqq 2,\\ 0\\leqq y\\leqq 3-\\dfrac32x$. $V=\\displaystyle\\int_0^2\\Bigl[(6-3x)y-y^2\\Bigr]_0^{3-\\frac32x}dx=\\int_0^2\\left(3-\\dfrac32x\\right)^2dx=6$.\n\n"
             "**答2** $D:\\ 0\\leqq y\\leqq 2,\\ 0\\leqq x\\leqq y$. $V=\\displaystyle\\int_0^2\\left\\{\\int_0^y(4-y^2)\\,dx\\right\\}dy=\\int_0^2(4y-y^3)\\,dy=4$.\n\n"

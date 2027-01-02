@@ -4,6 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
+from topics.practice import answer
 
 E = float(np.e)
 # 名前 → (関数, 導関数, a の左端, 右端, 図の左端, 右端)
@@ -102,7 +103,7 @@ def _practice():
         "**問1** 次の曲線の, ( ) の $x$ の値に対応する点における接線と法線の方程式を求めよ. (1) $y=x^2-3x$ ($x=2$)　(2) $y=e^{2x}$ ($x=0$)　(3) $y=\\sin x$ $\\left(x=\\dfrac{\\pi}{2}\\right)$\n\n"
         "**問2** 原点から曲線 $y=e^x$ に引いた接線の方程式を求めよ.\n\n"
         "**問3** 曲線 $y=x^3-x$ の接線で, 直線 $y=2x$ に平行なものを求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_tn"):
+    if answer("pr_tn"):
         st.markdown(
             "**答1** (1) 点 $(2,\\ -2)$, $y'=2x-3=1$. 接線 $y=x-4$, 法線 $y=-x$. "
             "(2) 点 $(0,\\ 1)$, $y'=2e^{2x}=2$. 接線 $y=2x+1$, 法線 $y=-\\dfrac12x+1$. "

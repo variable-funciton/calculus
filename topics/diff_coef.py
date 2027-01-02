@@ -4,6 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
+from topics.practice import answer
 
 # 名前 → (計算する関数, 微分係数の値, a の左端, 右端, 図の左端, 右端)
 FUNCS = {
@@ -93,7 +94,7 @@ def _practice():
         "**問1** $f(x)=x^2-2x$ で, $x$ が $1$ から $4$ まで変わるときの平均変化率を求めよ.\n\n"
         "**問2** 定義にしたがって, 次の微分係数を求めよ. (1) $f(x)=x^2-2x$, $f'(3)$　(2) $f(x)=\\dfrac1x$, $f'(2)$\n\n"
         "**問3** $f(x)$ が $x=a$ で微分可能なとき, $\\displaystyle\\lim_{h\\to 0}\\dfrac{f(a+3h)-f(a)}{h}$ を $f'(a)$ で表せ.")
-    if st.toggle("解答・解説を表示", key="pr_dc"):
+    if answer("pr_dc"):
         st.markdown(
             "**答1** $f(4)=8$, $f(1)=-1$ より $\\dfrac{8-(-1)}{4-1}=3$.\n\n"
             "**答2** (1) $f(3+h)-f(3)=(3+h)^2-2(3+h)-3=4h+h^2$ なので "

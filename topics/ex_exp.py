@@ -113,7 +113,7 @@ def g_lim0(rng):
     cands = [(F(1), rf"${base}\to 1$ が使えるのは, $k$ の部分が同じときだけ. 係数をそろえよう."), (1 / v, "分母と分子が逆になっていないか."), (F(0), "分母も $0$ に近づくので, 分子だけを見て $0$ とはできない."),
              (-v, "符号を確かめよう."), (INF, "分子も $0$ に近づく.")]
     return Problem("e に関する極限(基本の形)", "基本", rf"極限 $\displaystyle\lim_{{h\to 0}}\dfrac{{{top}}}{{{kh(b)}}}$ を求めよ.", pick(v, cands),
-                   hints=[rf"$\displaystyle\lim_{{k\to 0}}{base}=1$ の形をつくる.", rf"$k={kh(a)}$ とみて, 分母も ${kh(a)}$ にそろえる."],
+                   hints=[rf"$\displaystyle\lim_{{k\to 0}}{base}=1$ の形を作る.", rf"$k={kh(a)}$ とみて, 分母も ${kh(a)}$ にそろえる."],
                    solution=[rf"$$\lim_{{h\to 0}}\dfrac{{{top}}}{{{kh(b)}}}=\lim_{{h\to 0}}{tex_fr(v) if v > 0 else chr(92) + 'left(' + tex_fr(v) + chr(92) + 'right)'}\cdot\dfrac{{{top}}}{{{kh(a)}}}={tex_fr(v)}$$"],
                    meta=dict(kind="limit", expr=f"{et}/({b}*x)", at=0), graph=dict(kind="near", e=f"{et}/({b}*x)", a=0, side=0, w=2 if ex else 2 / abs(a)))
 
@@ -165,7 +165,7 @@ def g_limit_e(rng):
         v = F(a, b)
         st = rf"\displaystyle\lim_{{h\to 0}}\left(1{'+' if a > 0 else ''}{kh(a)}\right)^{{\frac{{1}}{{{kh(b)}}}}}"
         sol = rf"$$\left(1{'+' if a > 0 else ''}{kh(a)}\right)^{{\frac{{1}}{{{kh(b)}}}}}=\left\{{\left(1{'+' if a > 0 else ''}{kh(a)}\right)^{{\frac{{1}}{{{kh(a)}}}}}\right\}}^{{{tex_fr(v).replace('dfrac', 'frac')}}}\ \to\ {etex(v)}$$"
-        hint = [r"$\displaystyle\lim_{k\to 0}(1+k)^{\frac1k}=e$ の形をつくる.", rf"$k={kh(a)}$ とみて, 指数を $\dfrac1k$ の何倍かで表す."]
+        hint = [r"$\displaystyle\lim_{k\to 0}(1+k)^{\frac1k}=e$ の形を作る.", rf"$k={kh(a)}$ とみて, 指数を $\dfrac1k$ の何倍かで表す."]
         expr, at = f"(1+({a})*x)**(1/({b}*x))", 0
         gr = dict(kind="near", e=expr, a=0, side=0, w=0.9 / abs(a))
     else:
@@ -173,7 +173,7 @@ def g_limit_e(rng):
         st = rf"\displaystyle\lim_{{x\to\infty}}\left(1{'+' if a > 0 else '-'}\dfrac{{{abs(a)}}}{{x}}\right)^{{{kh(b, 'x')}}}"
         t = lin_tex([(F(1, a), "x")]) if abs(a) == 1 else rf"{'-' if a < 0 else ''}\dfrac{{x}}{{{abs(a)}}}"
         sol = rf"$t={t}$ とおくと, $x\to\infty$ のとき $t\to{'' if a > 0 else '-'}\infty$ で $$\left(1+\dfrac1t\right)^{{{kh(a * b, 't')}}}=\left\{{\left(1+\dfrac1t\right)^t\right\}}^{{{a * b}}}\ \to\ {etex(v)}$$"
-        hint = [r"$\displaystyle\lim_{t\to\pm\infty}\left(1+\dfrac1t\right)^t=e$ の形をつくる.", rf"$\dfrac{{{a}}}{{x}}=\dfrac1t$ とおく."]
+        hint = [r"$\displaystyle\lim_{t\to\pm\infty}\left(1+\dfrac1t\right)^t=e$ の形を作る.", rf"$\dfrac{{{a}}}{{x}}=\dfrac1t$ とおく."]
         expr, at = f"(1+({a})/x)**({b}*x)", "oo"
         gr = dict(kind="far", e=expr, sign=1)
     cands = [(F(0), "$1$ に近づく数でも, 限りなく多くかけると $1$ になるとは限らない."), (1 / v, "指数の係数を, かけるのか割るのか確かめよう."), (F(1), "そのまま $e$ になるのは, 係数がそろっているときだけ."), (-v, "指数の符号を確かめよう."),

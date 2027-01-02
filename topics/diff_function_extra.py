@@ -4,6 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import C1, C2, C3, GRAY, layout, show
+from topics.practice import answer
 
 # 定義域と値域で使う関数:名前 → (計算する関数, 定義域の左端, 右端, 頂点の x 座標(なければ None))
 RANGE_FUNCS = {
@@ -45,7 +46,7 @@ def _definition():
     st.markdown(
         "$x$ の値を1つ決めると $y$ の値がただ1つ決まるとき, $y$ は $x$ の**関数**であるといい, $y=f(x)$ と書く. "
         "$f(a)$ は, $x=a$ のときの $y$ の値を表す.\n\n"
-        "$f(x)$ の $x$ には, 数だけでなく**式**も代入できる. たとえば $f(x)=x^2-3x$ のとき")
+        "$f(x)$ の $x$ には, 数だけでなく**式**も代入できる. 例えば $f(x)=x^2-3x$ のとき")
     st.latex(r"""\begin{aligned}
 f(2)&=2^2-3\cdot 2=-2\\
 f(a+h)&=(a+h)^2-3(a+h)\\
@@ -148,7 +149,7 @@ def _practice():
         "**問3** 次の関数は, 偶関数, 奇関数, どちらでもない, のどれか. "
         "(1) $x^4-3x^2$　(2) $x^3+x$　(3) $x\\sin x$　(4) $x^2+x+1$\n\n"
         "**問4** $y=\\dfrac{2}{x}$ のグラフを $x$ 軸方向に $3$, $y$ 軸方向に $-1$ だけ平行移動したグラフの式を求め, 定義域と値域を答えよ.")
-    if st.toggle("解答・解説を表示", key="pr_fx"):
+    if answer("pr_fx"):
         st.markdown(
             "**答1** $f(-1)=1+3=4$. $f(a+h)-f(a)=(a^2+2ah+h^2-3a-3h)-(a^2-3a)=2ah+h^2-3h$.\n\n"
             "**答2** $4-2x\\geqq 0$ より, 定義域は $x\\leqq 2$. 根号の値は $0$ 以上のすべての値をとるので, 値域は $y\\geqq 0$.\n\n"

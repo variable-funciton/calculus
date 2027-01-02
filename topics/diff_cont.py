@@ -4,6 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
+from topics.practice import answer
 
 
 def _line(x, y, name=None, color=C1, width=3, dash="solid"):
@@ -165,7 +166,7 @@ def _practice():
     st.markdown("**問2** 次の関数が $x=1$ で微分可能になるように, 定数 $a$, $b$ の値を定めよ.")
     st.latex(r"f(x)=\begin{cases}x^2&(x\leqq 1)\\ ax+b&(x>1)\end{cases}")
     st.markdown("**問3** 方程式 $\\cos x=x$ は $0<x<\\dfrac{\\pi}{2}$ に実数解をもつことを示せ.")
-    if st.toggle("解答・解説を表示", key="pr_cn"):
+    if answer("pr_cn"):
         st.markdown(
             "**答1** $\\displaystyle\\lim_{x\\to 2}\\dfrac{(x-2)(x+2)}{x-2}=4$ なので $k=4$.\n\n"
             "**答2** 微分可能ならば連続なので $a+b=1$. 左側の接線の傾きは $2\\cdot 1=2$, 右側は $a$ なので $a=2$. よって $a=2$, $b=-1$.\n\n"
@@ -324,7 +325,7 @@ def _practice_n():
         "**問1** $f(x)=x^3+x-1$ について, 区間 $0<x<1$ から始めて二分法を2回行い, 解のある区間を求めよ.\n\n"
         "**問2** $x^2-3=0$ に, $x_0=2$ としてニュートン法を2回使い, $\\sqrt3$ の近似値を分数で求めよ.\n\n"
         "**問3** 幅 $1$ の区間から二分法を始めて, 幅を $\\dfrac{1}{10000}$ 以下にするには, 何回くり返せばよいか.")
-    if st.toggle("解答・解説を表示", key="pr_nb"):
+    if answer("pr_nb"):
         st.markdown(
             "**答1** $f\\left(\\dfrac12\\right)=\\dfrac18+\\dfrac12-1=-\\dfrac38<0$ なので $\\dfrac12<x<1$. "
             "$f\\left(\\dfrac34\\right)=\\dfrac{27}{64}+\\dfrac34-1=\\dfrac{11}{64}>0$ なので $\\dfrac12<x<\\dfrac34$.\n\n"

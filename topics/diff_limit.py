@@ -4,6 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
+from topics.practice import answer
 
 STEPS = [1.0, 0.5, 0.1, 0.01, 0.001]        # a からの距離 h
 
@@ -68,7 +69,7 @@ def _rules():
 &\lim_{x\to a}f(x)\,g(x)=\alpha\beta\\
 &\lim_{x\to a}\frac{f(x)}{g(x)}=\frac{\alpha}{\beta}\quad (\beta\neq 0)
 \end{aligned}""")
-    st.markdown("整式や, 分母が $0$ にならないところの分数式では, $x=a$ を代入した値が極限値になる. たとえば "
+    st.markdown("整式や, 分母が $0$ にならないところの分数式では, $x=a$ を代入した値が極限値になる. 例えば "
                 "$\\displaystyle\\lim_{x\\to 2}(x^2+3x)=4+6=10$.")
 
 
@@ -139,7 +140,7 @@ def _practice():
                 "**問2** (1) $\\displaystyle\\lim_{x\\to\\infty}\\dfrac{3x^2-x}{x^2+2}$　"
                 "(2) $\\displaystyle\\lim_{x\\to\\infty}\\left(\\sqrt{x^2+4x}-x\\right)$\n\n"
                 "**問3** $\\displaystyle\\lim_{x\\to-\\infty}\\dfrac{x}{\\sqrt{x^2+1}}$")
-    if st.toggle("解答・解説を表示", key="pr_lm"):
+    if answer("pr_lm"):
         st.markdown(
             "**答1** (1) $\\displaystyle\\lim_{x\\to 2}\\dfrac{(x-2)(x+2)}{(x-2)(x-1)}=\\lim_{x\\to 2}\\dfrac{x+2}{x-1}=4$. "
             "(2) $\\displaystyle\\lim_{x\\to 0}\\dfrac{(1+x)-1}{x\\left(\\sqrt{1+x}+1\\right)}=\\lim_{x\\to 0}\\dfrac{1}{\\sqrt{1+x}+1}=\\dfrac12$.\n\n"

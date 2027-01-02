@@ -398,7 +398,7 @@ def g_iend(rng):
         f, fe = rf"\dfrac{{{k}}}{{\sqrt{{{a * a}-x^2}}}}", f"{k}/sqrt({a * a}-x**2)"
         two = rng.random() < 0.4
         A, v = (-a, F(k)) if two else (0, F(k, 2))
-        bad = [(pin(v / a) if a > 1 else pin(2 * v), rf"$\dfrac{{1}}{{{a}}}$ がつくのは $\tan^{{-1}}$ の公式." if a > 1 else "計算を確かめよう."), (pin(v / 2), r"$\sin^{-1}1=\dfrac{\pi}{2}$ である."), (num(k), r"$\sin^{-1}1=\dfrac{\pi}{2}$ である."), (pin(3 * v), "計算を確かめよう.")]
+        bad = [(pin(v / a) if a > 1 else pin(2 * v), rf"$\dfrac{{1}}{{{a}}}$ が作のは $\tan^{{-1}}$ の公式." if a > 1 else "計算を確かめよう."), (pin(v / 2), r"$\sin^{-1}1=\dfrac{\pi}{2}$ である."), (num(k), r"$\sin^{-1}1=\dfrac{\pi}{2}$ である."), (pin(3 * v), "計算を確かめよう.")]
         an = rf"{co(k)}\sin^{{-1}}{'x' if a == 1 else rf'\dfrac{{x}}{{{a}}}'}"
         return prob("端の点で定義されない関数の広義積分", "基本", rf"広義積分 ${INT(f, A, a)}$ を求めよ.", pin(v), bad, [rf"不定積分の1つは ${an}$.", r"$\sin^{-1}1=\dfrac{\pi}{2}$, $\sin^{-1}(-1)=-\dfrac{\pi}{2}$."],
                     [rf"${r'x=\pm ' if two else 'x='}{a}$ で定義されないので, 極限を考える. 不定積分の1つは ${an}$.", rf"上端に近づけたときの極限は ${co(k)}\sin^{{-1}}1={pi_tex(F(k, 2))}$. 値は ${pi_tex(v)}$."], dict(kind="int", f=fe, a=str(A), b=str(a)), {**impr(fe, f"{k}*asin(x/{a})", "b", 0, a, (-a * 1.1, a * 1.1, 0, 4 * k / a)), **({"sym": 1} if two else {})})

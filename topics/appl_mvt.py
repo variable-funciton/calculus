@@ -4,6 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import C1, C2, C4, GRAY, layout, show
+from topics.practice import answer
 
 
 def _line(x, y, name=None, color=C1, width=3, dash="solid"):
@@ -129,7 +130,7 @@ def _practice():
         "**問1** 次の関数と区間について, 平均値の定理の $c$ を求めよ. (1) $f(x)=x^2-4x$ $(1\\leqq x\\leqq 5)$　(2) $f(x)=\\dfrac1x$ $(1\\leqq x\\leqq 4)$　(3) $f(x)=\\log x$ $(1\\leqq x\\leqq e)$\n\n"
         "**問2** すべての $a$, $b$ について $|\\sin b-\\sin a|\\leqq|b-a|$ が成り立つことを示せ.\n\n"
         "**問3** $x>0$ のとき $\\tan^{-1}x+\\tan^{-1}\\dfrac1x$ が定数であることを示し, その値を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_mv"):
+    if answer("pr_mv"):
         st.markdown(
             "**答1** (1) $\\dfrac{5-(-3)}{4}=2$, $2c-4=2$ より $c=3$. (2) $\\dfrac{\\frac14-1}{3}=-\\dfrac14$, $-\\dfrac{1}{c^2}=-\\dfrac14$, $1<c<4$ より $c=2$. "
             "(3) $\\dfrac{1-0}{e-1}=\\dfrac1c$ より $c=e-1$.\n\n"

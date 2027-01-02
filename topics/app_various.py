@@ -6,6 +6,7 @@ import streamlit as st
 from common import C1, C3, C4, GRAY, layout, show, trapz
 from topics.int_basic import _dot, _fill, _line, _signed
 from topics.int_tech import _poly
+from topics.practice import answer
 
 PI = float(np.pi)
 
@@ -81,7 +82,7 @@ def _pc_practice():
         "**問1** 曲線 $x=t^3$, $y=1-t^2$ $(-1\\leqq t\\leqq 1)$ と $x$ 軸で囲まれた図形の面積を求めよ.\n\n"
         "**問2** 曲線 $x=\\cos t+t\\sin t$, $y=\\sin t-t\\cos t$ $(0\\leqq t\\leqq\\pi)$ の長さを求めよ.\n\n"
         "**問3** 曲線 $x=2\\cos t$, $y=3\\sin t$ $(0\\leqq t\\leqq\\pi)$ と $x$ 軸で囲まれた図形を, $x$ 軸のまわりに回転してできる立体の体積を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_pc"):
+    if answer("pr_pc"):
         st.markdown(
             "**答1** $\\dfrac{dx}{dt}=3t^2\\geqq 0$. $\\displaystyle\\int_{-1}^1(1-t^2)\\cdot 3t^2\\,dt=2\\left[t^3-\\dfrac35t^5\\right]_0^1=\\dfrac45$.\n\n"
             "**答2** $\\dfrac{dx}{dt}=t\\cos t$, $\\dfrac{dy}{dt}=t\\sin t$ なので, 速さは $t$. $\\displaystyle\\int_0^\\pi t\\,dt=\\dfrac{\\pi^2}{2}$.\n\n"
@@ -165,7 +166,7 @@ def _pl_curve():
     st.markdown(f"$\\theta={deg}^\\circ$ のとき $r={r:.3f}$. ここまでの $\\displaystyle\\dfrac12\\int r^2\\,d\\theta={float(trapz(f(s) ** 2, s)) / 2:.3f}$, 曲線の長さ ${float(trapz(np.hypot(f(s), d(s)), s)):.3f}$.")
     st.markdown("**面積** $f(\\theta)$ が連続のとき, 曲線 $r=f(\\theta)$ $(\\alpha\\leqq\\theta\\leqq\\beta)$ と2つの半直線 $\\theta=\\alpha$, $\\theta=\\beta$ で囲まれた図形は, 中心角 $\\Delta\\theta$ の細いおうぎ形(面積 $\\dfrac12r^2\\Delta\\theta$)に分けられるので")
     st.latex(r"S=\frac12\int_\alpha^\beta\{f(\theta)\}^2\,d\theta=\frac12\int_\alpha^\beta r^2\,d\theta")
-    st.caption("この公式で1つの図形の面積になるのは, 動径が同じところを2度通らないとき(たとえば β − α ≦ 2π)である. うずまきの曲線で2周すると, 内側を2回数えてしまう.")
+    st.caption("この公式で1つの図形の面積になるのは, 動径が同じところを2度通らないとき(例えば β − α ≦ 2π)である. うずまきの曲線で2周すると, 内側を2回数えてしまう.")
     st.markdown("**長さ** $x=f(\\theta)\\cos\\theta$, $y=f(\\theta)\\sin\\theta$ を, $\\theta$ を媒介変数とする曲線とみると, $\\left(\\dfrac{dx}{d\\theta}\\right)^2+\\left(\\dfrac{dy}{d\\theta}\\right)^2=r^2+(r')^2$ となる. $f'(\\theta)$ が連続のとき")
     st.latex(r"l=\int_\alpha^\beta\sqrt{r^2+(r')^2}\,d\theta")
 
@@ -191,7 +192,7 @@ def _pl_practice():
         "(1) 曲線 $r=\\sin 3\\theta$ $\\left(0\\leqq\\theta\\leqq\\dfrac{\\pi}{3}\\right)$ で囲まれた図形\n\n"
         "(2) 曲線 $r=\\dfrac1\\theta$ $(1\\leqq\\theta\\leqq 2)$ と2つの半直線 $\\theta=1$, $\\theta=2$ で囲まれた図形\n\n"
         "**問3** 曲線 $r=\\theta^2$ $(0\\leqq\\theta\\leqq\\sqrt5)$ の長さを求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_pl"):
+    if answer("pr_pl"):
         st.markdown(
             "**答1** (1) $x=4\\cos\\dfrac{5\\pi}{6}=-2\\sqrt3$, $y=4\\sin\\dfrac{5\\pi}{6}=2$. 点 $(-2\\sqrt3,\\ 2)$. (2) $r=3\\sqrt2$, $\\cos\\theta=\\dfrac{1}{\\sqrt2}$, $\\sin\\theta=-\\dfrac{1}{\\sqrt2}$ より $\\left(3\\sqrt2,\\ \\dfrac{7\\pi}{4}\\right)$.\n\n"
             "**答2** (1) $\\displaystyle\\dfrac12\\int_0^{\\frac{\\pi}{3}}\\sin^23\\theta\\,d\\theta=\\dfrac14\\left[\\theta-\\dfrac16\\sin 6\\theta\\right]_0^{\\frac{\\pi}{3}}=\\dfrac{\\pi}{12}$. (2) $\\displaystyle\\dfrac12\\int_1^2\\dfrac{d\\theta}{\\theta^2}=\\dfrac12\\left[-\\dfrac1\\theta\\right]_1^2=\\dfrac14$.\n\n"
@@ -267,7 +268,7 @@ def _im_examples():
 &\int_0^\infty\frac{dx}{x^2+4}=\lim_{b\to\infty}\left[\frac12\tan^{-1}\frac x2\right]_0^b=\frac12\cdot\frac{\pi}{2}=\frac{\pi}{4}
 \end{aligned}""")
     st.markdown("慣れてきたら, 極限を考えながら $\\displaystyle\\int_0^\\infty\\dfrac{dx}{x^2+4}=\\left[\\dfrac12\\tan^{-1}\\dfrac x2\\right]_0^\\infty=\\dfrac{\\pi}{4}$ のように略記してよい.")
-    st.warning("区間の**途中**に定義されない点があるときは, そこで区間を分け, **両方とも存在するときだけ**値を定める. たとえば $\\dfrac{1}{x^2}$ は $x=0$ で定義されず, $\\displaystyle\\int_0^1\\dfrac{dx}{x^2}$ が存在しないので, $\\displaystyle\\int_{-1}^1\\dfrac{dx}{x^2}$ も存在しない. "
+    st.warning("区間の**途中**に定義されない点があるときは, そこで区間を分け, **両方とも存在するときだけ**値を定める. 例えば $\\dfrac{1}{x^2}$ は $x=0$ で定義されず, $\\displaystyle\\int_0^1\\dfrac{dx}{x^2}$ が存在しないので, $\\displaystyle\\int_{-1}^1\\dfrac{dx}{x^2}$ も存在しない. "
                "気づかずに $\\left[-\\dfrac1x\\right]_{-1}^1=-2$ とすると, 正の関数の積分が負になってしまう.")
 
 
@@ -277,7 +278,7 @@ def _im_practice():
         "次の広義積分を求めよ. 存在しないときは, そのように答えよ.\n\n"
         "**問1** (1) $\\displaystyle\\int_0^8\\dfrac{dx}{\\sqrt[3]{x}}$　(2) $\\displaystyle\\int_0^3\\dfrac{dx}{\\sqrt{9-x^2}}$　(3) $\\displaystyle\\int_1^\\infty\\dfrac{dx}{x^4}$　(4) $\\displaystyle\\int_1^\\infty\\dfrac{dx}{\\sqrt x}$\n\n"
         "**問2** (1) $\\displaystyle\\int_0^\\infty xe^{-x}\\,dx$　(2) $\\displaystyle\\int_0^1\\log x\\,dx$")
-    if st.toggle("解答・解説を表示", key="pr_im"):
+    if answer("pr_im"):
         st.markdown(
             "**答1** (1) $\\displaystyle\\lim_{\\varepsilon\\to+0}\\left[\\dfrac32x^{\\frac23}\\right]_\\varepsilon^8=\\dfrac32\\cdot 4=6$. (2) $\\displaystyle\\lim_{\\varepsilon\\to+0}\\left[\\sin^{-1}\\dfrac x3\\right]_0^{3-\\varepsilon}=\\sin^{-1}1=\\dfrac{\\pi}{2}$. "
             "(3) $\\displaystyle\\lim_{b\\to\\infty}\\left[-\\dfrac{1}{3x^3}\\right]_1^b=\\dfrac13$. (4) $\\displaystyle\\Bigl[2\\sqrt x\\Bigr]_1^b=2\\sqrt b-2\\to\\infty$. 存在しない.\n\n"
@@ -379,7 +380,7 @@ def _rt_practice():
         "(1) 時刻 $t$ における座標 $x(t)$ を求めよ.　(2) $t=0$ から $t=3$ までに動いた道のりを求めよ.\n\n"
         "**問2** 加速度が $\\alpha(t)=-10$ で, $t=0$ のとき速度が $20$, 座標が $0$ の点が, もとの位置にもどる時刻を求めよ.\n\n"
         "**問3** ある細菌の個数は, そのときの個数に比例する割合で増え, $3$ 時間で $2$ 倍になる. 最初の個数を $N_0$ とするとき, $t$ 時間後の個数 $N(t)$ を求めよ. また, $10$ 倍になるのは何時間後か.")
-    if st.toggle("解答・解説を表示", key="pr_rt"):
+    if answer("pr_rt"):
         st.markdown(
             "**答1** (1) $x(t)=2+t^3-6t^2+9t$. (2) $v=3(t-1)(t-3)$ なので, $0<t<1$ で $v>0$, $1<t<3$ で $v<0$. $x(0)=2$, $x(1)=6$, $x(3)=2$ より, 道のりは $4+4=8$.\n\n"
             "**答2** $v(t)=20-10t$, $x(t)=20t-5t^2=5t(4-t)$. $x(t)=0$, $t>0$ より $t=4$.\n\n"
@@ -457,7 +458,7 @@ def tab_column():
     st.markdown(
         "**問1** $x=r\\cos\\theta$, $y=r\\sin\\theta$ ($r$, $\\theta$ は $t$ の関数)から, $x\\dfrac{dy}{dt}-y\\dfrac{dx}{dt}=r^2\\dfrac{d\\theta}{dt}$ を導け.\n\n"
         "**問2** 長いほうの半径が, 地球の $4$ 倍の惑星があるとすると, その公転周期は何年か.")
-    if st.toggle("解答・解説を表示", key="pr_kp"):
+    if answer("pr_kp"):
         st.markdown(
             "**答1** $\\dfrac{dx}{dt}=\\dfrac{dr}{dt}\\cos\\theta-r\\sin\\theta\\dfrac{d\\theta}{dt}$, $\\dfrac{dy}{dt}=\\dfrac{dr}{dt}\\sin\\theta+r\\cos\\theta\\dfrac{d\\theta}{dt}$. これを代入すると $\\dfrac{dr}{dt}$ の項は打ち消し合い, $r^2(\\cos^2\\theta+\\sin^2\\theta)\\dfrac{d\\theta}{dt}=r^2\\dfrac{d\\theta}{dt}$.\n\n"
             "**答2** 地球の周期は $1$ 年なので $T^2=4^3=64$. よって $T=8$ 年.")

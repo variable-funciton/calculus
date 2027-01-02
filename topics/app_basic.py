@@ -6,6 +6,7 @@ import streamlit as st
 from common import C1, C2, C3, C4, GRAY, layout, show, trapz
 from topics.int_basic import _line
 from topics.int_tech import _poly
+from topics.practice import answer
 
 PI = float(np.pi)
 
@@ -78,7 +79,7 @@ def _ar_practice():
         "**問2** 曲線 $y=x^3-x$ と直線 $y=3x$ で囲まれた2つの図形の面積の和\n\n"
         "**問3** 2曲線 $y=e^x$, $y=e^{-x}$ と直線 $x=1$ で囲まれた図形\n\n"
         "**問4** 曲線 $y=x^2$, この曲線上の点 $(1,\\ 1)$ における接線, および $y$ 軸で囲まれた図形")
-    if st.toggle("解答・解説を表示", key="pr_ar"):
+    if answer("pr_ar"):
         st.markdown(
             "**答1** 共有点は $x=-1,\\ 3$. $\\displaystyle\\int_{-1}^3(2x+3-x^2)\\,dx=\\left[x^2+3x-\\dfrac13x^3\\right]_{-1}^3=9+\\dfrac53=\\dfrac{32}{3}$.\n\n"
             "**答2** 共有点は $x=0,\\ \\pm 2$. 差 $x^3-4x$ は奇関数なので, 2つの面積は等しい. $\\displaystyle2\\int_0^2(4x-x^3)\\,dx=2\\left[2x^2-\\dfrac14x^4\\right]_0^2=8$.\n\n"
@@ -149,7 +150,7 @@ def _ln_practice():
         "**問2** $y=\\dfrac13x^3+\\dfrac{1}{4x}$ $(1\\leqq x\\leqq 2)$\n\n"
         "**問3** $y=\\sqrt{4-x^2}$ $(0\\leqq x\\leqq 1)$\n\n"
         "**問4** $y=x^2$ $(0\\leqq x\\leqq 1)$")
-    if st.toggle("解答・解説を表示", key="pr_ln"):
+    if answer("pr_ln"):
         st.markdown(
             "**答1** $\\displaystyle\\int_0^{\\log 2}\\dfrac{e^x+e^{-x}}{2}\\,dx=\\left[\\dfrac{e^x-e^{-x}}{2}\\right]_0^{\\log 2}=\\dfrac12\\left(2-\\dfrac12\\right)=\\dfrac34$.\n\n"
             "**答2** $y'=x^2-\\dfrac{1}{4x^2}$, $1+(y')^2=\\left(x^2+\\dfrac{1}{4x^2}\\right)^2$. $\\displaystyle\\int_1^2\\left(x^2+\\dfrac{1}{4x^2}\\right)dx=\\left[\\dfrac13x^3-\\dfrac{1}{4x}\\right]_1^2=\\dfrac73+\\dfrac18=\\dfrac{59}{24}$.\n\n"
@@ -267,7 +268,7 @@ def _vl_practice():
         "(2) 曲線 $y=\\cos x$ $\\left(0\\leqq x\\leqq\\dfrac{\\pi}{2}\\right)$ と $x$ 軸, $y$ 軸で囲まれた図形\n\n"
         "(3) 曲線 $y=\\log x$ と $x$ 軸, 直線 $x=e$ で囲まれた図形\n\n"
         "**問3** 楕円 $\\dfrac{x^2}{9}+\\dfrac{y^2}{4}=1$ で囲まれた図形を, $x$ 軸のまわりに回転してできる回転体の体積を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_vl"):
+    if answer("pr_vl"):
         st.markdown(
             "**答1** $S(x)=\\dfrac12\\pi\\left(\\dfrac x2\\right)^2=\\dfrac{\\pi}{8}x^2$. $\\displaystyle V=\\dfrac{\\pi}{8}\\int_0^2x^2\\,dx=\\dfrac{\\pi}{3}$.\n\n"
             "**答2** (1) $\\displaystyle\\pi\\int_0^1(x^4+2x^2+1)\\,dx=\\pi\\left(\\dfrac15+\\dfrac23+1\\right)=\\dfrac{28\\pi}{15}$. (2) $\\displaystyle\\pi\\int_0^{\\frac{\\pi}{2}}\\cos^2x\\,dx=\\pi\\cdot\\dfrac12\\cdot\\dfrac{\\pi}{2}=\\dfrac{\\pi^2}{4}$. "

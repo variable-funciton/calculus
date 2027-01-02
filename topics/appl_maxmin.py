@@ -5,6 +5,7 @@ import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show
 from topics.appl_extrema import sign_table
+from topics.practice import answer
 
 
 def _line(x, y, name=None, color=C1, width=3, dash="solid"):
@@ -76,7 +77,7 @@ def _max_examples():
 
 def _box():
     st.subheader("応用1: 箱の容積")
-    st.markdown("1辺 $12\\ \\mathrm{cm}$ の正方形の厚紙の四隅から, 1辺 $x\\ \\mathrm{cm}$ の正方形を切り取って折り曲げ, ふたのない箱をつくる. 容積が最大になる $x$ を求めよう.")
+    st.markdown("1辺 $12\\ \\mathrm{cm}$ の正方形の厚紙の四隅から, 1辺 $x\\ \\mathrm{cm}$ の正方形を切り取って折り曲げ, ふたのない箱を作る. 容積が最大になる $x$ を求めよう.")
     c1, c2 = st.columns(2)
     with c1:
         x = st.slider("$x$ (cm)", 0.0, 6.0, 1.0, 0.1, key="mx_box")
@@ -129,7 +130,7 @@ def _max_steps():
     st.markdown("**文章題の手順**\n\n"
                 "1. 変数 $x$ を決め, 最大・最小を考える量を $x$ の式で表す.\n"
                 "2. $x$ のとりうる値の範囲(定義域)を求める.\n"
-                "3. 微分して増減表をつくる.")
+                "3. 微分して増減表を作る.")
 
 
 def _max_ineq():
@@ -146,7 +147,7 @@ def _max_practice():
     st.markdown(
         "**問1** 次の関数の最大値と最小値を求めよ. (1) $f(x)=x^3-12x+2$ $(-3\\leqq x\\leqq 3)$　(2) $f(x)=x\\sqrt{4-x^2}$ $(-2\\leqq x\\leqq 2)$　(3) $f(x)=xe^{-2x}$ $(0\\leqq x\\leqq 2)$\n\n"
         "**問2** 放物線 $y=3-x^2$ と $x$ 軸で囲まれた部分に, 1辺が $x$ 軸上にある長方形を内接させる. 長方形の面積の最大値を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_mx"):
+    if answer("pr_mx"):
         st.markdown(
             "**答1** (1) $f'(x)=3(x+2)(x-2)$. $f(-3)=11$, $f(-2)=18$, $f(2)=-14$, $f(3)=-7$ より, $x=-2$ で最大値 $18$, $x=2$ で最小値 $-14$.\n\n"
             "(2) $f'(x)=\\sqrt{4-x^2}-\\dfrac{x^2}{\\sqrt{4-x^2}}=\\dfrac{2(2-x^2)}{\\sqrt{4-x^2}}$. $f(\\pm 2)=0$, $f(\\sqrt2)=2$, $f(-\\sqrt2)=-2$ より, $x=\\sqrt2$ で最大値 $2$, $x=-\\sqrt2$ で最小値 $-2$.\n\n"
@@ -274,7 +275,7 @@ def _lh_practice():
         "次の極限を求めよ.\n\n"
         "**問1** (1) $\\displaystyle\\lim_{x\\to 0}\\dfrac{e^{2x}-e^{-x}}{\\sin x}$　(2) $\\displaystyle\\lim_{x\\to 1}\\dfrac{\\log x}{x^2-1}$　(3) $\\displaystyle\\lim_{x\\to 0}\\dfrac{1-\\cos 3x}{x^2}$\n\n"
         "**問2** (1) $\\displaystyle\\lim_{x\\to\\infty}\\dfrac{x^2+1}{e^{2x}}$　(2) $\\displaystyle\\lim_{x\\to\\infty}x\\left(\\dfrac{\\pi}{2}-\\tan^{-1}x\\right)$")
-    if st.toggle("解答・解説を表示", key="pr_lh"):
+    if answer("pr_lh"):
         st.markdown(
             "**答1** (1) $\\displaystyle\\lim_{x\\to 0}\\dfrac{2e^{2x}+e^{-x}}{\\cos x}=3$. (2) $\\displaystyle\\lim_{x\\to 1}\\dfrac{\\frac1x}{2x}=\\dfrac12$. "
             "(3) $\\displaystyle\\lim_{x\\to 0}\\dfrac{3\\sin 3x}{2x}=\\lim_{x\\to 0}\\dfrac{9\\cos 3x}{2}=\\dfrac92$.\n\n"
@@ -301,7 +302,7 @@ def tab_lhopital_extra():
         st.latex(r"\log y=\frac{\log(1+2x)}{x}\ \to\ \lim_{x\to 0}\frac{\dfrac{2}{1+2x}}{1}=2\quad\text{なので}\quad \lim_{x\to 0}(1+2x)^{\frac1x}=e^2")
     st.subheader("練習問題")
     st.markdown("次の極限を求めよ. (1) $\\displaystyle\\lim_{x\\to\\infty}x^{\\frac1x}$　(2) $\\displaystyle\\lim_{x\\to 0}\\left(\\dfrac{1}{\\sin x}-\\dfrac1x\\right)$")
-    if st.toggle("解答・解説を表示", key="pr_lhx"):
+    if answer("pr_lhx"):
         st.markdown("(1) $\\log x^{\\frac1x}=\\dfrac{\\log x}{x}\\to 0$ なので, 極限値は $e^0=1$.\n\n"
                     "(2) 通分して, 定理を2回使う.")
         st.latex(r"\lim_{x\to 0}\frac{x-\sin x}{x\sin x}=\lim_{x\to 0}\frac{1-\cos x}{\sin x+x\cos x}=\lim_{x\to 0}\frac{\sin x}{2\cos x-x\sin x}=0")

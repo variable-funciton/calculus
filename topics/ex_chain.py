@@ -34,7 +34,7 @@ def co(k):
 
 
 def pf(v):
-    """分数。負なら括弧を付ける"""
+    """分数。負ならかっこを付ける"""
     return rf"\left({tex_fr(v)}\right)" if v < 0 else tex_fr(v)
 
 

@@ -7,6 +7,7 @@ import streamlit as st
 
 from common import C1, C3, C4, GRAY, layout, show
 from topics.int_basic import _dot, _line
+from topics.practice import answer
 
 PI = float(np.pi)
 
@@ -85,7 +86,7 @@ def _a1_practice():
         "**問1** 次の関数の, ( ) 内の点における1次近似式と2次近似式を求めよ.\n\n"
         "(1) $e^{3x}$ $(x=0)$　(2) $\\dfrac1x$ $(x=1)$　(3) $\\tan x$ $\\left(x=\\dfrac{\\pi}{4}\\right)$\n\n"
         "**問2** $f(x)=\\dfrac{1}{\\sqrt{1+x}}$ の $x=0$ における2次近似式を求め, $\\dfrac{1}{\\sqrt{1.1}}$ の近似値を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_t1"):
+    if answer("pr_t1"):
         st.markdown(
             "**答1** 1次近似式は, それぞれの2次近似式から2次の項を除いたもの.\n\n"
             "(1) $1+3x+\\dfrac92x^2$. (2) $f'(1)=-1$, $f''(1)=2$ より $1-(x-1)+(x-1)^2$. (3) $f'(x)=\\dfrac{1}{\\cos^2x}$, $f''(x)=\\dfrac{2\\sin x}{\\cos^3x}$ より $f'\\left(\\dfrac{\\pi}{4}\\right)=2$, $f''\\left(\\dfrac{\\pi}{4}\\right)=4$. "
@@ -141,9 +142,12 @@ f(x)&=f(a)+f'(a)(x-a)+\frac{f''(a)}{2!}(x-a)^2+\cdots\\
     st.markdown("$x=0$ の近くでの, 代表的な関数の近似は次のようになる.")
     st.latex(r"""\begin{aligned}
 &e^x=1+x+\frac{1}{2!}x^2+\cdots+\frac{1}{n!}x^n+o(x^n)\\
-&\sin x=x-\frac{1}{3!}x^3+\frac{1}{5!}x^5-\cdots+\frac{(-1)^n}{(2n+1)!}x^{2n+1}+o(x^{2n+1})\\
-&\cos x=1-\frac{1}{2!}x^2+\frac{1}{4!}x^4-\cdots+\frac{(-1)^n}{(2n)!}x^{2n}+o(x^{2n})\\
-&\log(1+x)=x-\frac12x^2+\frac13x^3-\cdots+\frac{(-1)^{n-1}}{n}x^n+o(x^n)
+&\sin x=x-\frac{1}{3!}x^3+\frac{1}{5!}x^5-\cdots\\
+&\qquad+\frac{(-1)^n}{(2n+1)!}x^{2n+1}+o(x^{2n+1})\\
+&\cos x=1-\frac{1}{2!}x^2+\frac{1}{4!}x^4-\cdots\\
+&\qquad+\frac{(-1)^n}{(2n)!}x^{2n}+o(x^{2n})\\
+&\log(1+x)=x-\frac12x^2+\frac13x^3-\cdots\\
+&\qquad+\frac{(-1)^{n-1}}{n}x^n+o(x^n)
 \end{aligned}""")
     st.subheader("次数を上げて近づける")
     name, k, fig, f, P = taylor_figure("t2", 15)
@@ -170,7 +174,7 @@ def _a2_practice():
         "**問1** 次の関数の $x=0$ における3次近似式を求めよ. (1) $e^{-2x}$　(2) $\\dfrac{1}{(1-x)^2}$\n\n"
         "**問2** $e^x$ の3次近似式を用いて, $e^{0.1}$ の近似値を小数第4位まで求めよ.\n\n"
         "**問3** $f(x)=x^2e^{-x}$ の極値を, 第2次導関数を用いて調べよ.")
-    if st.toggle("解答・解説を表示", key="pr_t2"):
+    if answer("pr_t2"):
         st.markdown(
             "**答1** (1) $f^{(k)}(0)=(-2)^k$ より $1-2x+2x^2-\\dfrac43x^3$. (2) $f'(0)=2$, $f''(0)=6$, $f'''(0)=24$ より $1+2x+3x^2+4x^3$.\n\n"
             "**答2** $1+0.1+0.005+0.000166\\cdots=1.10516\\cdots$. よって $1.1052$.\n\n"
@@ -257,7 +261,7 @@ def _sq_practice():
         "**問1** (1) $\\dfrac{5n-2}{2n+7}$　(2) $\\dfrac{3n+1}{n^2+2}$　(3) $\\dfrac{n^3+1}{2n^2+n}$\n\n"
         "**問2** (1) $\\sqrt{n+2}-\\sqrt n$　(2) $\\sqrt{n^2+n}-\\sqrt{n^2-n}$\n\n"
         "**問3** (1) $\\left(-\\dfrac{2}{\\sqrt5}\\right)^n$　(2) $\\dfrac{4^{n+1}+3^n}{4^n-2^n}$")
-    if st.toggle("解答・解説を表示", key="pr_sq"):
+    if answer("pr_sq"):
         st.markdown(
             "**答1** (1) $\\dfrac52$ に収束. (2) $\\dfrac{\\frac3n+\\frac{1}{n^2}}{1+\\frac{2}{n^2}}\\to 0$. $0$ に収束. (3) $\\dfrac{n+\\frac{1}{n^2}}{2+\\frac1n}\\to\\infty$. $\\infty$ に発散.\n\n"
             "**答2** (1) $\\dfrac{2}{\\sqrt{n+2}+\\sqrt n}\\to 0$. (2) $\\dfrac{2n}{\\sqrt{n^2+n}+\\sqrt{n^2-n}}=\\dfrac{2}{\\sqrt{1+\\frac1n}+\\sqrt{1-\\frac1n}}\\to 1$.\n\n"
@@ -353,7 +357,7 @@ def _sr_practice():
         "**問2** 次の等比級数の収束・発散を調べ, 収束するときは和を求めよ.\n\n"
         "(1) $2-\\dfrac43+\\dfrac89-\\cdots$　(2) $1+\\sqrt2+2+\\cdots$\n\n"
         "**問3** 高さ $1$ m から落としたボールが, 床ではね返るたびに, 直前の高さの $\\dfrac34$ の高さまで上がる. ボールが動く距離の合計を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_sr"):
+    if answer("pr_sr"):
         st.markdown(
             "**答1** (1) $\\dfrac{1}{k(k+2)}=\\dfrac12\\left(\\dfrac1k-\\dfrac{1}{k+2}\\right)$ より $S_n=\\dfrac12\\left(1+\\dfrac12-\\dfrac{1}{n+1}-\\dfrac{1}{n+2}\\right)\\to\\dfrac34$. (2) $a_n\\to\\dfrac32\\neq 0$ なので発散. (3) $S_n=\\sqrt{n+1}-1\\to\\infty$ なので発散($a_n\\to 0$ だが収束しない例).\n\n"
             "**答2** (1) 公比 $-\\dfrac23$ なので収束し, 和は $\\dfrac{2}{1+\\frac23}=\\dfrac65$. (2) 公比 $\\sqrt2>1$ なので発散.\n\n"

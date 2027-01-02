@@ -7,6 +7,7 @@ from common import C1, C2, C3, C4, layout, show
 from topics.int_basic import _dot, _line
 from topics.partial_basic import curve3, scene3, surface
 from topics.partial_extrema import contour
+from topics.practice import answer
 
 PI = float(np.pi)
 
@@ -67,7 +68,7 @@ def _ip_practice():
         "**問1** 次の方程式で定まる $x$ の関数 $y$ について, $\\dfrac{dy}{dx}$ を求めよ. (1) $x^3+y^2=xy$　(2) $e^{xy}=x+y$\n\n"
         "**問2** $xyz+z^3=2$ で定まる $x,\\ y$ の関数 $z$ を偏微分せよ.\n\n"
         "**問3** 曲面 $xy+yz+zx=3$ 上の点 $(1,\\ 1,\\ 1)$ における接平面の方程式を求めよ.")
-    if st.toggle("解答・解説を表示", key="pr_ip"):
+    if answer("pr_ip"):
         st.markdown(
             "**答1** (1) $f=x^3+y^2-xy$ とおくと $\\dfrac{dy}{dx}=-\\dfrac{3x^2-y}{2y-x}$. (2) $f=e^{xy}-x-y$ とおくと $\\dfrac{dy}{dx}=-\\dfrac{ye^{xy}-1}{xe^{xy}-1}$.\n\n"
             "**答2** $f=xyz+z^3-2$ とおくと $f_x=yz,\\ f_y=xz,\\ f_z=xy+3z^2$. $z_x=-\\dfrac{yz}{xy+3z^2}$, $z_y=-\\dfrac{xz}{xy+3z^2}$.\n\n"
@@ -140,7 +141,7 @@ def _cx_practice():
     st.markdown(
         "**問1** $x^2+4y^2=8$ のとき, $z=xy$ の最大値と最小値を求めよ. ただし, 最大値と最小値をもつとしてよい.\n\n"
         "**問2** 正の数 $x,\\ y$ が $2x+3y=12$ を満たすとき, $z=xy$ の最大値を求めよ. ただし, 最大値をもつとしてよい.")
-    if st.toggle("解答・解説を表示", key="pr_cx"):
+    if answer("pr_cx"):
         st.markdown(
             "**答1** $\\dfrac{y}{2x}=\\dfrac{x}{8y}$ より $x^2=4y^2$. $8y^2=8$ から $y=\\pm 1,\\ x=\\pm 2$ (複号は任意の組合せ). $(2,\\ 1),\\ (-2,\\ -1)$ で最大値 $2$, $(2,\\ -1),\\ (-2,\\ 1)$ で最小値 $-2$. (等式の分母が $0$ になる $x=0$ または $y=0$ の点では $z=0$ で, 最大でも最小でもない.)\n\n"
             "**答2** $\\dfrac y2=\\dfrac x3$ より $3y=2x$. 条件に代入して $4x=12$, $x=3,\\ y=2$. 最大値は $6$.")
@@ -159,7 +160,7 @@ def tab_cond():
 # ------------------------------------------------------------
 def _nv_def():
     st.subheader("曲線群と包絡線")
-    st.markdown("$x,\\ y$ のほかに定数 $\\alpha$ をふくむ方程式 $f(x,\\ y,\\ \\alpha)=0$ は, $\\alpha$ の値を決めるごとに1つの曲線を表す. $\\alpha$ を変化させて得られる曲線の集まりを**曲線群**, $\\alpha$ を**パラメータ**という. 曲線群のすべての曲線に接する曲線(または直線)を, 曲線群の**包絡線**という.")
+    st.markdown("$x,\\ y$ のほかに定数 $\\alpha$ を含む方程式 $f(x,\\ y,\\ \\alpha)=0$ は, $\\alpha$ の値を決めるごとに1つの曲線を表す. $\\alpha$ を変化させて得られる曲線の集まりを**曲線群**, $\\alpha$ を**パラメータ**という. 曲線群のすべての曲線に接する曲線(または直線)を, 曲線群の**包絡線**という.")
     st.info("包絡線上の点は $f(x,\\ y,\\ \\alpha)=0,\\ f_\\alpha(x,\\ y,\\ \\alpha)=0$ を満たす. この2式から $\\alpha$ を**消去**すると, 包絡線の方程式が得られる.")
     with st.container(border=True):
         st.markdown("**例1** 直線群 $x\\cos\\alpha+y\\sin\\alpha=1$ の包絡線を求める. $\\alpha$ で偏微分すると $-x\\sin\\alpha+y\\cos\\alpha=0$. 2つの式をそれぞれ2乗してたすと")
@@ -213,7 +214,7 @@ def _nv_throw():
 def _nv_practice():
     st.subheader("練習問題")
     st.markdown("**問** $\\alpha$ をパラメータとする次の曲線群の包絡線の方程式を求めよ. (1) $y=\\alpha x+\\dfrac1\\alpha$　(2) $(x-\\alpha)^2+y^2=2\\alpha$")
-    if st.toggle("解答・解説を表示", key="pr_nv"):
+    if answer("pr_nv"):
         st.markdown(
             "**答** (1) $\\alpha$ で偏微分して $x-\\dfrac{1}{\\alpha^2}=0$. $x=\\dfrac{1}{\\alpha^2}$ を代入して $y=\\dfrac1\\alpha+\\dfrac1\\alpha=\\dfrac2\\alpha$. よって $y^2=\\dfrac{4}{\\alpha^2}=4x$.\n\n"
             "(2) $\\alpha$ で偏微分して $-2(x-\\alpha)=2$, $\\alpha=x+1$. もとの式に代入して $1+y^2=2(x+1)$, すなわち $y^2=2x+1$.")
