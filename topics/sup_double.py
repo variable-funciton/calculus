@@ -57,7 +57,8 @@ def _oc_ex():
     with st.container(border=True):
         st.markdown("**例1** $D:\\ x^2+y^2\\leqq 2x,\\ y\\geqq 0$ のとき")
         st.latex(r"""\begin{aligned}
-\iint_Dxy\,dxdy&=\int_0^{\frac{\pi}{2}}\left\{\int_0^{2\cos\theta}r^3\cos\theta\sin\theta\,dr\right\}d\theta\\
+&\iint_Dxy\,dxdy\\
+&=\int_0^{\frac{\pi}{2}}\left\{\int_0^{2\cos\theta}r^3\cos\theta\sin\theta\,dr\right\}d\theta\\
 &=\int_0^{\frac{\pi}{2}}\left[\frac{r^4}{4}\right]_0^{2\cos\theta}\cos\theta\sin\theta\,d\theta\\
 &=4\int_0^{\frac{\pi}{2}}\cos^5\theta\sin\theta\,d\theta\\
 &=4\left[-\frac{\cos^6\theta}{6}\right]_0^{\frac{\pi}{2}}=\frac23

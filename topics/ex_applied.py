@@ -83,11 +83,11 @@ def g_rms(rng):
     V = rng.choice([1, 2, 3, 4, 5, 6, 10])
     bd = []
     if k == "sin":
-        st, e, w = f"V={V}\\sin \\pi t", f"{V}*sin(pi*x)", 2
+        st, e, w = f"V={co1(V)}\\sin \\pi t", f"{V}*sin(pi*x)", 2
         m2, avg = F(V * V, 2), F(0)
         bd = [(num(F(V, 2)), "2乗の平均の平方根を求める."), (num(F(V)), "これは最大値である.")]
     elif k == "half":
-        st, e, w = f"V={V}\\sin \\pi t\\ (0\\leqq t\\leqq 1),\\ V=0\\ (1\\leqq t\\leqq 2)", None, 2
+        st, e, w = f"V={co1(V)}\\sin \\pi t\\ (0\\leqq t\\leqq 1),\\ V=0\\ (1\\leqq t\\leqq 2)", None, 2
         m2, avg = F(V * V, 4), F(0)
         bd = [(srt(F(V, 2), 2), "$1\\leqq t\\leqq 2$ では $V=0$ である. 1周期の長さ $2$ で割ろう."), (num(F(V, 4)), "平方根をとった値を確かめよう."), (num(F(V)), "これは最大値である.")]
     elif k == "saw":
@@ -117,7 +117,7 @@ def g_rms(rng):
         g["fs"] = [[a.replace("pi", "PI"), b] for a, b in g["fs"]]
     rng.shuffle(bad)
     return mk("交流の実効値", HI, f"周期 ${w}$ の電圧が, 1周期 $0\\leqq t\\leqq {w}$ で ${st}$ と表される. 実効値 $\\displaystyle\\sqrt{{\\dfrac{{1}}{{{w}}}\\int_0^{{{w}}}V^2\\,dt}}$ を求めよ." if w > 1 else f"周期 $1$ の電圧が, 1周期 $0\\leqq t\\leqq 1$ で ${st}$ と表される. 実効値 $\\displaystyle\\sqrt{{\\int_0^1V^2\\,dt}}$ を求めよ.", ok, bad, ["まず $V^2$ の平均を求め, 最後に平方根をとる."] + (["$\\sin^2\\pi t=\\dfrac{1-\\cos 2\\pi t}{2}$."] if k in ("sin", "off", "half") else []),
-              [f"$V^2$ の平均は ${tex_fr(m2)}$.", f"実効値は $\\sqrt{{{tex_fr(m2)}}}$" + ("." if ok[0] == rf"\sqrt{{{tex_fr(m2)}}}" else f"$={ok[0]}$.")], dict(m2=m2), g)
+              [f"$V^2$ の平均は ${tex_fr(m2)}$.", f"実効値は $\\sqrt{{{tex_fr(m2)}}}" + ("$." if ok[0] == rf"\sqrt{{{tex_fr(m2)}}}" else f"={ok[0]}$.")], dict(m2=m2), g)
 
 
 def g_factor(rng):
@@ -182,8 +182,9 @@ def g_ad(rng):
         raise Retry
     bad = [(dn(M), "売り上げが減る効果もあるので, 上限までは増えない."), (dn(a / lam), "広告の効果が, 売り上げとともに小さくなることも考えよう."), (dn(a), "右辺を $0$ とおいた方程式を解こう."), (dn(M - v), "右辺を $0$ とおいた方程式を解こう."), (dn(0), "広告を続けているので, $0$ にはならない."), (dn(v / 2), "計算を確かめよう.")]
     bad = [z for z in bad if (F(z[0][1]) * 100).denominator == 1]
-    return mk("広告と売り上げ", HI, f"広告を続けているときの商品の売り上げ $S$ が, 微分方程式 $\\dfrac{{dS}}{{dt}}={a}\\left(1-\\dfrac{{S}}{{{M}}}\\right)-{dec(lam)}S$ を満たす. 十分に時間がたつと, $S$ はどのような値に近づくか.", dn(v), bad, [f"右辺を整理すると ${a}-{dec(b)}S$.", "近づいていく値では $\\dfrac{dS}{dt}=0$."],
-              [f"$\\dfrac{{dS}}{{dt}}={a}-{dec(b)}S$. 解は $S=\\dfrac{{{a}}}{{{dec(b)}}}+Ce^{{-{dec(b)}t}}$.", f"$t\\to\\infty$ のとき $S\\to\\dfrac{{{a}}}{{{dec(b)}}}={dec(v)}$."], dict(a=a, b=b), field(f"{a}-{float(b)}*x", (0, 5 / float(b)), (0, 1.5 * float(v)), (0, float(v) / 5)))
+    bt, lim = ("", f"{a}") if b == 1 else (dec(b), f"\\dfrac{{{a}}}{{{dec(b)}}}")
+    return mk("広告と売り上げ", HI, f"広告を続けているときの商品の売り上げ $S$ が, 微分方程式 $\\dfrac{{dS}}{{dt}}={a}\\left(1-\\dfrac{{S}}{{{M}}}\\right)-{dec(lam)}S$ を満たす. 十分に時間がたつと, $S$ はどのような値に近づくか.", dn(v), bad, [f"右辺を整理すると ${a}-{bt}S$.", "近づいていく値では $\\dfrac{dS}{dt}=0$."],
+              [f"$\\dfrac{{dS}}{{dt}}={a}-{bt}S$. 解は $S={lim}+Ce^{{-{bt}t}}$.", f"$t\\to\\infty$ のとき $S\\to{lim}{'' if b == 1 else '=' + dec(v)}$."], dict(a=a, b=b), field(f"{a}-{float(b)}*x", (0, 5 / float(b)), (0, 1.5 * float(v)), (0, float(v) / 5)))
 
 
 def g_ads(rng):
@@ -316,7 +317,7 @@ def g_dmean(rng):
     t = (f"{b}+" if b else "") + f"{co1(c)}{pw}"
     bad = [(num(b + F(c * a ** n, n + 1)), "半径の方向だけの平均ではなく, 円板全体での平均を求める."), (num(b + F(c * a ** n, n + 2)), "$\\theta$ についての積分で $2\\pi$ が出る."), (num(b + F(c * a ** n, 2)), "中心と端の値の平均ではない."), (num(b + F(2 * c * a ** (n + 2), n + 2)) if a > 1 else num(b + 2 * c), "面積で割るのを忘れている." if a > 1 else "計算を確かめよう."), (num(b + c * a ** n), "これは端での値である.")]
     return mk("円板の上の平均", LO, f"半径 ${a}$ の円板 $D$ で, 中心からの距離が $r$ の点の温度が $T={t}$ (℃)であるとき, 円板全体の温度の平均 $\\displaystyle\\dfrac{{1}}{{S}}\\iint_DT\\,dxdy$ ($S$ は $D$ の面積)を求めよ.", (num(v)[0] + r"\ \text{℃}", num(v)[1]), [((z[0] + r"\ \text{℃}", z[1]), w) for z, w in bad], ["極座標を用いる. $dxdy$ は $r\\,drd\\theta$ になる.", f"$S={pit(a * a)[0]}$."],
-              [f"$\\displaystyle\\iint_DT\\,dxdy=2\\pi\\int_0^{{{a}}}({t})\\,r\\,dr={pit(v * a * a)[0]}$.", f"${pit(a * a)[0]}$ で割って ${tex_fr(v)}$ (℃)."], dict(a=a, b=b, c=c, n=n), trace(f"{b}+{c}*Abs(x)**{n}", (-a, a), a / 2, note="横軸は中心からの位置, 縦軸は温度. 外側ほど面積が広いので, 平均は端の値に近い."))
+              [f"$\\displaystyle\\iint_DT\\,dxdy=2\\pi\\int_0^{{{a}}}{f"({t})" if b else co1(c) + pw + chr(92) + "cdot "}{"" if not b else chr(92) + ","}r\\,dr={pit(v * a * a)[0]}$.", f"${pit(a * a)[0]}$ で割って ${tex_fr(v)}$ (℃)."], dict(a=a, b=b, c=c, n=n), trace(f"{b}+{c}*Abs(x)**{n}", (-a, a), a / 2, note="横軸は中心からの位置, 縦軸は温度. 外側ほど面積が広いので, 平均は端の値に近い."))
 
 
 # ------------------------------------------------------------
@@ -369,7 +370,7 @@ def g_feq(rng):
     if k == "add":
         eq = f"f(x+y)=f(x)+f(y)+{co1(m)}xy"
         ok = Y(lin_tex([(F(m, 2), "x^2"), (c, "x")]), f"({F(m, 2)})*x**2+({c})*x")
-        bad = [(Y(lin_tex([(m, "x^2"), (c, "x")]), f"{m}*x**2+({c})*x"), "$f'(x)=%sx+%d$ を積分しよう." % (co1(m), c)), (Y(lin_tex([(c, "x")]), f"({c})*x"), "$xy$ の項から, $f'(x)$ に $x$ の項が出る."), (Y(lin_tex([(F(m, 2), "x^2"), (c, "x")], 1), f"({F(m, 2)})*x**2+({c})*x+1"), "$x=y=0$ とおくと $f(0)=0$ である."), (Y(lin_tex([(m, "x")], c), f"{m}*x+({c})"), "これは $f'(x)$ である.")]
+        bad = [(Y(lin_tex([(m, "x^2"), (c, "x")]), f"{m}*x**2+({c})*x"), f"$f'(x)={lin_tex([(m, 'x')], c)}$ を積分しよう."), (Y(lin_tex([(c, "x")]), f"({c})*x"), "$xy$ の項から, $f'(x)$ に $x$ の項が出る."), (Y(lin_tex([(F(m, 2), "x^2"), (c, "x")], 1), f"({F(m, 2)})*x**2+({c})*x+1"), "$x=y=0$ とおくと $f(0)=0$ である."), (Y(lin_tex([(m, "x")], c), f"{m}*x+({c})"), "これは $f'(x)$ である.")]
         df, f0 = lin_tex([(m, "x")], c), 0
     elif k == "mul":
         eq = "f(x+y)=f(x)f(y)"

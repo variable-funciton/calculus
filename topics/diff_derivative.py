@@ -71,8 +71,10 @@ def _power():
     st.markdown("**証明** 定数関数 $f(x)=c$ では $f(x+h)-f(x)=c-c=0$ なので, 導関数は $0$ である.")
     st.markdown("$f(x)=x^n$ では, 二項定理で $(x+h)^n$ を展開すると")
     st.latex(r"""\begin{aligned}
-&(x+h)^n=x^n+nx^{n-1}h+\frac{n(n-1)}{2}x^{n-2}h^2+\cdots+h^n\\
-&\frac{(x+h)^n-x^n}{h}=nx^{n-1}+\frac{n(n-1)}{2}x^{n-2}h+\cdots+h^{n-1}
+&(x+h)^n=x^n+nx^{n-1}h\\
+&\qquad+\frac{n(n-1)}{2}x^{n-2}h^2+\cdots+h^n\\
+&\frac{(x+h)^n-x^n}{h}=nx^{n-1}\\
+&\qquad+\frac{n(n-1)}{2}x^{n-2}h+\cdots+h^{n-1}
 \end{aligned}""")
     st.markdown("2番目以降の項は, どれも $h$ を因数にもつので $h\\to 0$ で $0$ に近づく. よって $(x^n)'=nx^{n-1}$. "
                 "($n=1$ のときは, 2番目以降の項がなく $(x)'=1$ である.)")
@@ -127,9 +129,11 @@ def _rules():
     st.markdown("$f(x)$, $g(x)$ が**微分可能**であるとき, 次が成り立つ($c$ は定数).")
     st.latex(r"""\begin{aligned}
 \text{(1)}\quad&\{c\,f(x)\}'=c\,f'(x)\\
-\text{(2)}\quad&\{f(x)\pm g(x)\}'=f'(x)\pm g'(x)\quad(\text{複号同順})\\
+\text{(2)}\quad&\{f(x)\pm g(x)\}'=f'(x)\pm g'(x)\\
+&\qquad\quad(\text{複号同順})\\
 \text{(3)}\quad&\{f(x)g(x)\}'=f'(x)g(x)+f(x)g'(x)\\
-\text{(4)}\quad&\left\{\frac{f(x)}{g(x)}\right\}'=\frac{f'(x)g(x)-f(x)g'(x)}{\{g(x)\}^2}\quad(g(x)\neq 0)\\
+\text{(4)}\quad&\left\{\frac{f(x)}{g(x)}\right\}'=\frac{f'(x)g(x)-f(x)g'(x)}{\{g(x)\}^2}\\
+&\qquad\quad(g(x)\neq 0)\\
 &\left\{\frac{1}{g(x)}\right\}'=-\frac{g'(x)}{\{g(x)\}^2}\quad(g(x)\neq 0)
 \end{aligned}""")
     st.warning("積の導関数は $f'(x)g'(x)$ **ではなく**, 商の導関数は $\\dfrac{f'(x)}{g'(x)}$ **ではない**. "
@@ -177,7 +181,8 @@ def _proof():
         st.markdown("分子に $f(x)g(x+h)$ を引いて足す.")
         st.latex(r"""\begin{aligned}
 &\frac{f(x+h)g(x+h)-f(x)g(x)}{h}\\
-&=\frac{f(x+h)-f(x)}{h}\,g(x+h)+f(x)\,\frac{g(x+h)-g(x)}{h}\\
+&=\frac{f(x+h)-f(x)}{h}\,g(x+h)\\
+&\qquad+f(x)\,\frac{g(x+h)-g(x)}{h}\\
 &\to f'(x)g(x)+f(x)g'(x)\quad(h\to 0)
 \end{aligned}""")
     with st.expander("(4) 商の導関数の証明"):
@@ -189,7 +194,8 @@ def _proof():
 \end{aligned}""")
         st.markdown("これと積の導関数から")
         st.latex(r"""\begin{aligned}
-\left\{f(x)\cdot\frac{1}{g(x)}\right\}'&=f'(x)\cdot\frac{1}{g(x)}-f(x)\cdot\frac{g'(x)}{\{g(x)\}^2}\\
+&\left\{f(x)\cdot\frac{1}{g(x)}\right\}'\\
+&=f'(x)\cdot\frac{1}{g(x)}-f(x)\cdot\frac{g'(x)}{\{g(x)\}^2}\\
 &=\frac{f'(x)g(x)-f(x)g'(x)}{\{g(x)\}^2}
 \end{aligned}""")
 
@@ -236,7 +242,8 @@ def _linear():
     with st.expander("証明"):
         st.markdown("$u=ax+b$ とおく. $x$ が $h$ だけ増えると $u$ は $ah$ だけ増えるので, $k=ah$ とおくと, $h\\to 0$ のとき $k\\to 0$ で")
         st.latex(r"""\begin{aligned}
-\{f(ax+b)\}'&=\lim_{h\to 0}\frac{f(u+ah)-f(u)}{h}\\
+&\{f(ax+b)\}'\\
+&=\lim_{h\to 0}\frac{f(u+ah)-f(u)}{h}\\
 &=\lim_{k\to 0}a\cdot\frac{f(u+k)-f(u)}{k}=a\,f'(u)
 \end{aligned}""")
     st.markdown("**例**\n\n"

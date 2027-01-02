@@ -259,7 +259,7 @@ def g_plane(rng):
         if b0 <= 0:
             raise Retry
         x, y, n, v = f"{a}*t", f"{b0}*t-t**2", 1, F(c)
-        st = rf"座標平面上を動く点の, 時刻 $t$ における座標が $x={a}t$, $y={b0}t-t^2$ であるとき, $t={t}$ における速さを求めよ."
+        st = rf"座標平面上を動く点の, 時刻 $t$ における座標が $x={a}t$, $y={'' if b0 == 1 else b0}t-t^2$ であるとき, $t={t}$ における速さを求めよ."
         cands = [(F(a + b), "大きさは, 成分の2乗の和の平方根."), (F(up * b), r"それは $\dfrac{dy}{dt}$ の値. 横向きの速度も考える."), (F(c * c), "平方根をとるのを忘れていないか."), (F(a), r"それは $\dfrac{dx}{dt}$ の値. 縦向きの速度も考える.")]
         sol = [rf"$\vec v=({a},\ {b0}-2t)$. $t={t}$ のとき $\vec v=({a},\ {up * b})$.", rf"$|\vec v|=\sqrt{{{a * a}+{b * b}}}={c}$."]
         h, g, t = rf"$\vec v=\left(\dfrac{{dx}}{{dt}},\ \dfrac{{dy}}{{dt}}\right)=({a},\ {b0}-2t)$.", pgraph(x, y, (0, max(b0, t + 1)), 0.5, vec=True), str(t)

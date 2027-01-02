@@ -134,8 +134,10 @@ def _a2_formula():
     st.subheader("$n$ 次式による近似")
     st.markdown("$f(x)$ が $a$ を含む区間で何回でも微分可能とする. 1次, 2次の場合と同じ考え方をくり返すと, すべての自然数 $n$ について次の式が成り立つ.")
     st.latex(r"""\begin{aligned}
-f(x)&=f(a)+f'(a)(x-a)+\frac{f''(a)}{2!}(x-a)^2+\cdots\\
-&\quad+\frac{f^{(n)}(a)}{n!}(x-a)^n+\varepsilon_n,\qquad\lim_{x\to a}\frac{\varepsilon_n}{(x-a)^n}=0
+f(x)&=f(a)+f'(a)(x-a)\\
+&\quad+\frac{f''(a)}{2!}(x-a)^2+\cdots\\
+&\quad+\frac{f^{(n)}(a)}{n!}(x-a)^n+\varepsilon_n,\\
+&\qquad\lim_{x\to a}\frac{\varepsilon_n}{(x-a)^n}=0
 \end{aligned}""")
     st.markdown("右辺から $\\varepsilon_n$ を除いた式を, $x=a$ における $n$ 次**近似式**という.")
     st.markdown("**ランダウの記号** $\\displaystyle\\lim_{x\\to a}\\varepsilon=0$ で, さらに $\\displaystyle\\lim_{x\\to a}\\dfrac{\\varepsilon}{(x-a)^n}=0$ となる関数をまとめて $o\\left((x-a)^n\\right)$ と表す. 上の $\\varepsilon_n$ は $o\\left((x-a)^n\\right)$ と書ける.")
@@ -231,7 +233,8 @@ def _sq_rules():
     with st.container(border=True):
         st.markdown("**例2** 根号の差は, 分子を有理化する.")
         st.latex(r"""\begin{aligned}
-\lim_{n\to\infty}(\sqrt{n^2+3n}-n)&=\lim_{n\to\infty}\frac{(n^2+3n)-n^2}{\sqrt{n^2+3n}+n}\\
+&\lim_{n\to\infty}(\sqrt{n^2+3n}-n)\\
+&=\lim_{n\to\infty}\frac{(n^2+3n)-n^2}{\sqrt{n^2+3n}+n}\\
 &=\lim_{n\to\infty}\frac{3}{\sqrt{1+\dfrac3n}+1}=\frac32
 \end{aligned}""")
     st.warning("$\\infty-\\infty$ や $\\dfrac{\\infty}{\\infty}$ の形のままでは, 極限値は決まらない. 式を変形してから考える.")
@@ -312,7 +315,8 @@ def _sr_def():
     with st.container(border=True):
         st.markdown("**例1** 部分分数に分解すると, 途中の項が打ち消し合う.")
         st.latex(r"""\begin{aligned}
-S_n&=\sum_{k=1}^n\frac{1}{(2k-1)(2k+1)}=\frac12\sum_{k=1}^n\left(\frac{1}{2k-1}-\frac{1}{2k+1}\right)\\
+S_n&=\sum_{k=1}^n\frac{1}{(2k-1)(2k+1)}\\
+&=\frac12\sum_{k=1}^n\left(\frac{1}{2k-1}-\frac{1}{2k+1}\right)\\
 &=\frac12\left(1-\frac{1}{2n+1}\right)\to\frac12
 \end{aligned}""")
 

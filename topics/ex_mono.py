@@ -152,7 +152,7 @@ def g_prod(rng):
         cf = "" if c == 1 else str(c)
         tm = lambda j: rf"\left(1+\frac{{{'' if c == 1 and j == 'n' else ''}{(cf + j) if c != F(1, 2) else j}}}{{{'2' if c == F(1, 2) else ''}n}}\right)"          # noqa: E731
         t1, t2 = (rf"\left(1+\frac{{{1 if c == F(1, 2) else c}}}{{{'2' if c == F(1, 2) else ''}n}}\right)", rf"\left(1+\frac{{{2 if c == F(1, 2) else 2 * c}}}{{{'2' if c == F(1, 2) else ''}n}}\right)")
-        st = rf"\lim_{{n\to\infty}}\sqrt[n]{{{t1}{t2}\cdots{tm('n')}}}"
+        st = rf"\lim_{{n\to\infty}}\sqrt[n]{{{t1}{t2}\!\cdots\!{tm('n')}}}"
         V = {1: (r"\dfrac4e", "4*exp(-1)"), 2: (r"\dfrac{3\sqrt3}e", "3*sqrt(3)*exp(-1)"), 3: (r"\dfrac{4\sqrt[3]4}e", "4**(4/3)*exp(-1)"), F(1, 2): (r"\dfrac{27}{8e}", "27/8*exp(-1)")}
         ok = V[c]
         I = rf"\int_0^1\log\left(1+{'x' if c == 1 else r'\frac x2' if c == F(1, 2) else f'{c}x'}\right)dx"                                                    # noqa: E741
@@ -219,7 +219,7 @@ def g_rnon(rng):
               [f"極限値 $\\alpha$ は $\\alpha={r.replace('a_n', chr(92) + 'alpha ')}$ を満たす.", eq, f"すべての項が正なので $\\alpha={ok[0]}$."], dict(k=k, e=e, a1=a1), web(e, a1, (0, top), (0.1, top)))
 
 
-WAY = {0: r"\text{一方から近づき, 収束する}", 1: r"\text{両側を行き来しながら近づき, 収束する}", 2: r"\text{一方に限りなくはなれていき, 発散する}", 3: r"\text{両側を行き来しながらはなれていき, 発散する}"}
+WAY = {0: r"\text{一方から近づき, 収束する}", 1: r"\text{両側を行き来して近づき, 収束する}", 2: r"\text{一方に限りなくはなれ, 発散する}", 3: r"\text{両側を行き来してはなれ, 発散する}"}
 
 
 def g_rway(rng):

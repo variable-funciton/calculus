@@ -79,7 +79,8 @@ def _po_ex():
     with st.container(border=True):
         st.markdown("**例1** $D:\\ x\\geqq 0,\\ y\\geqq 0,\\ 1\\leqq x^2+y^2\\leqq 4$ のとき, $D$ は $1\\leqq r\\leqq 2,\\ 0\\leqq\\theta\\leqq\\dfrac{\\pi}{2}$ と表されるので")
         st.latex(r"""\begin{aligned}
-\iint_Dxy\,dxdy&=\int_0^{\frac{\pi}{2}}\left\{\int_1^2r\cos\theta\cdot r\sin\theta\cdot r\,dr\right\}d\theta\\
+&\iint_Dxy\,dxdy\\
+&=\int_0^{\frac{\pi}{2}}\left\{\int_1^2r\cos\theta\cdot r\sin\theta\cdot r\,dr\right\}d\theta\\
 &=\int_0^{\frac{\pi}{2}}\sin\theta\cos\theta\,d\theta\int_1^2r^3\,dr\\
 &=\frac12\cdot\frac{15}{4}=\frac{15}{8}
 \end{aligned}""")
@@ -322,7 +323,8 @@ def _ap_surface():
         st.latex(r"""\begin{aligned}
 S&=\iint_D\sqrt{4x^2+4y^2+1}\,dxdy\\
 &=\int_0^{2\pi}\left\{\int_0^{\sqrt2}\sqrt{4r^2+1}\,r\,dr\right\}d\theta\\
-&=2\pi\left[\frac{1}{12}(4r^2+1)^{\frac32}\right]_0^{\sqrt2}=\frac{\pi}{6}(27-1)=\frac{13}{3}\pi
+&=2\pi\left[\frac{1}{12}(4r^2+1)^{\frac32}\right]_0^{\sqrt2}\\
+&=\frac{\pi}{6}(27-1)=\frac{13}{3}\pi
 \end{aligned}""")
 
 
@@ -342,8 +344,10 @@ def _ap_center():
     with st.container(border=True):
         st.markdown("**例3** 曲線 $y=x^2$, $x$ 軸, 直線 $x=1$ で囲まれた図形 $D$ の重心. $D$ の面積は $\\displaystyle\\int_0^1x^2\\,dx=\\dfrac13$.")
         st.latex(r"""\begin{aligned}
-\iint_Dx\,dxdy&=\int_0^1\left\{\int_0^{x^2}x\,dy\right\}dx=\int_0^1x^3\,dx=\frac14\\
-\iint_Dy\,dxdy&=\int_0^1\left\{\int_0^{x^2}y\,dy\right\}dx=\int_0^1\frac12x^4\,dx=\frac1{10}
+\iint_Dx\,dxdy&=\int_0^1\left\{\int_0^{x^2}x\,dy\right\}dx\\
+&=\int_0^1x^3\,dx=\frac14\\
+\iint_Dy\,dxdy&=\int_0^1\left\{\int_0^{x^2}y\,dy\right\}dx\\
+&=\int_0^1\frac12x^4\,dx=\frac1{10}
 \end{aligned}""")
         st.markdown("よって, 重心は $\\left(\\dfrac34,\\ \\dfrac{3}{10}\\right)$.")
     c1, c2 = st.columns(2)

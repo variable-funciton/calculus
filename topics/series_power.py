@@ -41,10 +41,13 @@ def _pw_mac():
     st.markdown("以上の3つは, **すべての実数** $x$ について成り立つ. 次の5つは $|x|<1$ のとき成り立つ.")
     st.latex(r"""\begin{aligned}
 &\frac{1}{1-x}=1+x+x^2+\cdots+x^n+\cdots\\
-&\frac{1}{(1-x)^2}=1+2x+3x^2+\cdots+(n+1)x^n+\cdots\\
+&\frac{1}{(1-x)^2}=1+2x+3x^2\\
+&\qquad+\cdots+(n+1)x^n+\cdots\\
 &\frac{1}{1+x^2}=1-x^2+x^4-\cdots+(-1)^nx^{2n}+\cdots\\
-&\log(1+x)=x-\frac{x^2}{2}+\frac{x^3}{3}-\cdots+\frac{(-1)^{n-1}}{n}x^n+\cdots\\
-&\tan^{-1}x=x-\frac{x^3}{3}+\frac{x^5}{5}-\cdots+\frac{(-1)^n}{2n+1}x^{2n+1}+\cdots
+&\log(1+x)=x-\frac{x^2}{2}+\frac{x^3}{3}\\
+&\qquad-\cdots+\frac{(-1)^{n-1}}{n}x^n+\cdots\\
+&\tan^{-1}x=x-\frac{x^3}{3}+\frac{x^5}{5}\\
+&\qquad-\cdots+\frac{(-1)^n}{2n+1}x^{2n+1}+\cdots
 \end{aligned}""")
     st.subheader("収束する範囲を見る")
     name, k, fig, f, P = taylor_figure("pw", 30)

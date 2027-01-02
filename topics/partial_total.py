@@ -155,8 +155,10 @@ def _cr_two():
     with st.container(border=True):
         st.markdown("**例2** $z=x^2+3y,\\ x=u+v,\\ y=uv$ のとき $z_x=2x,\\ z_y=3$ なので")
         st.latex(r"""\begin{aligned}
-z_u&=2x\cdot 1+3\cdot v=2(u+v)+3v=2u+5v\\
-z_v&=2x\cdot 1+3\cdot u=2(u+v)+3u=5u+2v
+z_u&=2x\cdot 1+3\cdot v\\
+&=2(u+v)+3v=2u+5v\\
+z_v&=2x\cdot 1+3\cdot u\\
+&=2(u+v)+3u=5u+2v
 \end{aligned}""")
     with st.container(border=True):
         st.markdown("**例3** (極座標) $z=x^2-y^2,\\ x=r\\cos\\theta,\\ y=r\\sin\\theta$ のとき")

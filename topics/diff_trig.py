@@ -59,7 +59,8 @@ def _limits():
     with st.container(border=True):
         st.markdown("**例2** 分母と分子に $1+\\cos x$ をかける")
         st.latex(r"""\begin{aligned}
-\lim_{x\to 0}\frac{1-\cos x}{x^2}&=\lim_{x\to 0}\frac{1-\cos^2x}{x^2(1+\cos x)}\\
+&\lim_{x\to 0}\frac{1-\cos x}{x^2}\\
+&=\lim_{x\to 0}\frac{1-\cos^2x}{x^2(1+\cos x)}\\
 &=\lim_{x\to 0}\left(\frac{\sin x}{x}\right)^2\cdot\frac{1}{1+\cos x}=\frac12
 \end{aligned}""")
 
@@ -105,14 +106,16 @@ def _formulas():
 \end{aligned}""")
     st.markdown("**証明** ($\\sin x$) 差を積に直す公式 $\\sin A-\\sin B=2\\cos\\dfrac{A+B}{2}\\sin\\dfrac{A-B}{2}$ を使う.")
     st.latex(r"""\begin{aligned}
-\frac{\sin(x+h)-\sin x}{h}&=\frac{2}{h}\cos\left(x+\frac h2\right)\sin\frac h2\\
+&\frac{\sin(x+h)-\sin x}{h}\\
+&=\frac{2}{h}\cos\left(x+\frac h2\right)\sin\frac h2\\
 &=\cos\left(x+\frac h2\right)\cdot\frac{\sin\frac h2}{\frac h2}\\
 &\to\cos x\cdot 1=\cos x\quad(h\to 0)
 \end{aligned}""")
     with st.expander("$\\cos x$, $\\tan x$ の証明"):
         st.markdown("$\\cos A-\\cos B=-2\\sin\\dfrac{A+B}{2}\\sin\\dfrac{A-B}{2}$ から")
         st.latex(r"""\begin{aligned}
-\frac{\cos(x+h)-\cos x}{h}&=-\sin\left(x+\frac h2\right)\cdot\frac{\sin\frac h2}{\frac h2}\\
+&\frac{\cos(x+h)-\cos x}{h}\\
+&=-\sin\left(x+\frac h2\right)\cdot\frac{\sin\frac h2}{\frac h2}\\
 &\to-\sin x\quad(h\to 0)
 \end{aligned}""")
         st.markdown("$\\tan x$ は, 商の導関数の公式から")
